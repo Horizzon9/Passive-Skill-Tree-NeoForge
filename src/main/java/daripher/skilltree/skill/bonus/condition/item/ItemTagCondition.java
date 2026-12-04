@@ -126,7 +126,7 @@ public class ItemTagCondition implements ItemCondition {
         switch (id.getPath()) {
           case "tools/bows" -> "tools/bow";
           case "tools/crossbows" -> "tools/crossbow";
-          case "tools/tridents" -> "tools/spear";
+          case "tools/tridents" -> "tools/trident";
           case "tools/knives" -> "tools/knife";
           case "tools/shields" -> "tools/shield";
           default -> id.getPath();

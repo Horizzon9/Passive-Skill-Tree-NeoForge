@@ -11,11 +11,11 @@ import daripher.skilltree.init.PSTRecipeSerializers;
 import daripher.skilltree.item.gem.GemItem;
 import java.util.Collections;
 import java.util.List;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingBookCategory;
 import net.minecraft.world.item.crafting.CraftingInput;
@@ -76,8 +76,11 @@ public class GemUpgradeRecipe implements CraftingRecipe {
         new ShapedCraftingRecipeDisplay(
             3,
             3,
-            Collections.nCopies(9, new SlotDisplay.ItemStackSlotDisplay(ingStack)),
-            new SlotDisplay.ItemStackSlotDisplay(resStack),
+            Collections.nCopies(
+                9,
+                new SlotDisplay.ItemStackSlotDisplay(
+                    ItemStackTemplate.fromNonEmptyStack(ingStack))),
+            new SlotDisplay.ItemStackSlotDisplay(ItemStackTemplate.fromNonEmptyStack(resStack)),
             new SlotDisplay.ItemSlotDisplay(Items.CRAFTING_TABLE)));
   }
 
@@ -101,9 +104,13 @@ public class GemUpgradeRecipe implements CraftingRecipe {
   }
 
   @Override
-  public @NotNull ItemStack assemble(
-      CraftingInput input, @NotNull HolderLookup.Provider registries) {
+  public @NotNull ItemStack assemble(CraftingInput input) {
     return getResultStack().copy();
+  }
+
+  @Override
+  public boolean showNotification() {
+    return true;
   }
 
   @Override
@@ -116,38 +123,29 @@ public class GemUpgradeRecipe implements CraftingRecipe {
     return PSTRecipeSerializers.GEM_UPGRADE.get();
   }
 
-  public static class Serializer implements RecipeSerializer<GemUpgradeRecipe> {
-    public static final MapCodec<GemUpgradeRecipe> CODEC =
-        RecordCodecBuilder.mapCodec(
-            instance ->
-                instance
-                    .group(
-                        Codec.STRING
-                            .fieldOf("ingredient")
-                            .forGetter(recipe -> recipe.ingredient.toString()),
-                        Codec.STRING.fieldOf("result").forGetter(recipe -> recipe.result.toString()))
-                    .apply(
-                        instance,
-                        (ingredient, result) ->
-                            new GemUpgradeRecipe(
-                                Identifier.parse(ingredient), Identifier.parse(result))));
+  public static final MapCodec<GemUpgradeRecipe> MAP_CODEC =
+      RecordCodecBuilder.mapCodec(
+          instance ->
+              instance
+                  .group(
+                      Codec.STRING
+                          .fieldOf("ingredient")
+                          .forGetter(recipe -> recipe.ingredient.toString()),
+                      Codec.STRING.fieldOf("result").forGetter(recipe -> recipe.result.toString()))
+                  .apply(
+                      instance,
+                      (ingredient, result) ->
+                          new GemUpgradeRecipe(
+                              Identifier.parse(ingredient), Identifier.parse(result))));
 
-    public static final StreamCodec<RegistryFriendlyByteBuf, GemUpgradeRecipe> STREAM_CODEC =
-        StreamCodec.composite(
-            Identifier.STREAM_CODEC,
-            recipe -> recipe.ingredient,
-            Identifier.STREAM_CODEC,
-            recipe -> recipe.result,
-            GemUpgradeRecipe::new);
+  public static final StreamCodec<RegistryFriendlyByteBuf, GemUpgradeRecipe> STREAM_CODEC =
+      StreamCodec.composite(
+          Identifier.STREAM_CODEC,
+          recipe -> recipe.ingredient,
+          Identifier.STREAM_CODEC,
+          recipe -> recipe.result,
+          GemUpgradeRecipe::new);
 
-    @Override
-    public @NotNull MapCodec<GemUpgradeRecipe> codec() {
-      return CODEC;
-    }
-
-    @Override
-    public @NotNull StreamCodec<RegistryFriendlyByteBuf, GemUpgradeRecipe> streamCodec() {
-      return STREAM_CODEC;
-    }
-  }
+  public static final RecipeSerializer<GemUpgradeRecipe> SERIALIZER =
+      new RecipeSerializer<>(MAP_CODEC, STREAM_CODEC);
 }

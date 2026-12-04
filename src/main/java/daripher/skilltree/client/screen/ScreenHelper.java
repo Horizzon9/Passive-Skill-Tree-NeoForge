@@ -8,7 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.MutableComponent;
@@ -23,18 +23,18 @@ public class ScreenHelper {
   }
 
   public static void drawCenteredOutlinedText(
-      GuiGraphics graphics, String text, int x, int y, int color) {
+      GuiGraphicsExtractor graphics, String text, int x, int y, int color) {
     Font font = Minecraft.getInstance().font;
     x -= font.width(text) / 2;
-    graphics.drawString(font, text, x + 1, y, 0xFF000000, false);
-    graphics.drawString(font, text, x - 1, y, 0xFF000000, false);
-    graphics.drawString(font, text, x, y + 1, 0xFF000000, false);
-    graphics.drawString(font, text, x, y - 1, 0xFF000000, false);
-    graphics.drawString(font, text, x, y, adjustColor(color), false);
+    graphics.text(font, text, x + 1, y, 0xFF000000, false);
+    graphics.text(font, text, x - 1, y, 0xFF000000, false);
+    graphics.text(font, text, x, y + 1, 0xFF000000, false);
+    graphics.text(font, text, x, y - 1, 0xFF000000, false);
+    graphics.text(font, text, x, y, adjustColor(color), false);
   }
 
   public static void drawRectangle(
-      GuiGraphics graphics, int x, int y, int width, int height, int color) {
+      GuiGraphicsExtractor graphics, int x, int y, int width, int height, int color) {
     graphics.fill(x, y, x + width, y + 1, color);
     graphics.fill(x, y + height - 1, x + width, y + height, color);
     graphics.fill(x, y + 1, x + 1, y + height - 1, color);
@@ -60,7 +60,7 @@ public class ScreenHelper {
   public static void renderSkillTooltip(
       PassiveSkillTree skillTree,
       SkillButton button,
-      GuiGraphics graphics,
+      GuiGraphicsExtractor graphics,
       float x,
       float y,
       int width,
@@ -113,17 +113,17 @@ public class ScreenHelper {
       centerWidth -= partWidth;
     }
     MutableComponent title = tooltip.remove(0);
-    graphics.drawCenteredString(font, title, tooltipWidth / 2, textY, 0xFFFFFFFF);
+    graphics.centeredText(font, title, tooltipWidth / 2, textY, 0xFFFFFFFF);
     textY += 19;
     for (MutableComponent component : tooltip) {
-      graphics.drawString(font, component, textX, textY, 0xFFFFFFFF);
+      graphics.text(font, component, textX, textY, 0xFFFFFFFF);
       textY += font.lineHeight + 2;
     }
     graphics.pose().popMatrix();
   }
 
   public static void renderGatewayConnection(
-      GuiGraphics graphics,
+      GuiGraphicsExtractor graphics,
       double x,
       double y,
       SkillConnection connection,
@@ -152,7 +152,7 @@ public class ScreenHelper {
   }
 
   public static void renderOneWayConnection(
-      GuiGraphics graphics,
+      GuiGraphicsExtractor graphics,
       double x,
       double y,
       SkillConnection connection,
@@ -178,7 +178,7 @@ public class ScreenHelper {
   }
 
   public static void renderConnection(
-      GuiGraphics graphics,
+      GuiGraphicsExtractor graphics,
       double x,
       double y,
       SkillConnection connection,

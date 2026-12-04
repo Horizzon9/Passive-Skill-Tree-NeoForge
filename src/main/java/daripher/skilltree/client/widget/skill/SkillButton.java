@@ -13,7 +13,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Supplier;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
@@ -58,8 +58,8 @@ public class SkillButton extends Button {
   }
 
   @Override
-  protected void renderContents(
-      @NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+  protected void extractContents(
+      @NotNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
     graphics.pose().pushMatrix();
     graphics.pose().translate(x, y);
     renderFavoriteSkillHighlight(graphics);
@@ -91,7 +91,7 @@ public class SkillButton extends Button {
     graphics.pose().popMatrix();
   }
 
-  private void renderFavoriteSkillHighlight(GuiGraphics graphics) {
+  private void renderFavoriteSkillHighlight(GuiGraphicsExtractor graphics) {
     if (!ClientConfig.favorite_skills.contains(skill.getId())) return;
     Identifier texture = Identifier.parse("skilltree:textures/screen/favorite_skill.png");
     int color;
@@ -124,7 +124,7 @@ public class SkillButton extends Button {
     graphics.pose().popMatrix();
   }
 
-  private void renderFrame(GuiGraphics graphics, int color) {
+  private void renderFrame(GuiGraphicsExtractor graphics, int color) {
     Identifier texture = skill.getFrameTexture();
     graphics.blit(
         RenderPipelines.GUI_TEXTURED,
@@ -142,7 +142,7 @@ public class SkillButton extends Button {
         color);
   }
 
-  private void renderDarkening(GuiGraphics graphics, int color) {
+  private void renderDarkening(GuiGraphicsExtractor graphics, int color) {
     Identifier texture = skill.getFrameTexture();
     graphics.blit(
         RenderPipelines.GUI_TEXTURED,
@@ -160,7 +160,7 @@ public class SkillButton extends Button {
         color);
   }
 
-  private void renderIcon(GuiGraphics graphics) {
+  private void renderIcon(GuiGraphicsExtractor graphics) {
     Identifier texture = skill.getIconTexture();
     graphics.blit(
         RenderPipelines.GUI_TEXTURED,
@@ -177,7 +177,7 @@ public class SkillButton extends Button {
         height);
   }
 
-  private void renderBackground(GuiGraphics graphics) {
+  private void renderBackground(GuiGraphicsExtractor graphics) {
     Identifier texture = skill.getFrameTexture();
     graphics.blit(
         RenderPipelines.GUI_TEXTURED,

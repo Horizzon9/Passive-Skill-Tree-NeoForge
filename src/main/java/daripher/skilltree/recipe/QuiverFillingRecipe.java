@@ -1,14 +1,15 @@
 package daripher.skilltree.recipe;
 
+import com.mojang.serialization.MapCodec;
 import daripher.skilltree.init.PSTRecipeSerializers;
 import daripher.skilltree.item.ItemHelper;
 import daripher.skilltree.item.quiver.QuiverItem;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.CraftingBookCategory;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CustomRecipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
@@ -16,8 +17,15 @@ import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 
 public class QuiverFillingRecipe extends CustomRecipe {
-  public QuiverFillingRecipe(CraftingBookCategory category) {
-    super(category);
+  public static final QuiverFillingRecipe INSTANCE = new QuiverFillingRecipe();
+  public static final MapCodec<QuiverFillingRecipe> MAP_CODEC = MapCodec.unit(INSTANCE);
+  public static final StreamCodec<RegistryFriendlyByteBuf, QuiverFillingRecipe> STREAM_CODEC =
+      StreamCodec.unit(INSTANCE);
+  public static final RecipeSerializer<QuiverFillingRecipe> SERIALIZER =
+      new RecipeSerializer<>(MAP_CODEC, STREAM_CODEC);
+
+  public QuiverFillingRecipe() {
+    super();
   }
 
   @Override
@@ -40,8 +48,7 @@ public class QuiverFillingRecipe extends CustomRecipe {
   }
 
   @Override
-  public @NotNull ItemStack assemble(
-      CraftingInput input, @NotNull HolderLookup.Provider registries) {
+  public @NotNull ItemStack assemble(CraftingInput input) {
     ItemStack quiver = ItemStack.EMPTY;
     ItemStack arrows = ItemStack.EMPTY;
     for (int slot = 0; slot < input.size(); slot++) {
@@ -77,9 +84,9 @@ public class QuiverFillingRecipe extends CustomRecipe {
           remaining.set(slot, leftover);
         }
       } else {
-        ItemStack remainder = stack.getCraftingRemainder();
-        if (!remainder.isEmpty()) {
-          remaining.set(slot, remainder);
+        ItemStackTemplate remainder = stack.getCraftingRemainder();
+        if (remainder != null) {
+          remaining.set(slot, remainder.create());
         }
       }
     }
@@ -89,22 +96,5 @@ public class QuiverFillingRecipe extends CustomRecipe {
   @Override
   public @NotNull RecipeSerializer<QuiverFillingRecipe> getSerializer() {
     return PSTRecipeSerializers.QUIVER_FILLING.get();
-  }
-
-  public static class Serializer implements RecipeSerializer<QuiverFillingRecipe> {
-    private final RecipeSerializer<QuiverFillingRecipe> delegate =
-        new CustomRecipe.Serializer<>(QuiverFillingRecipe::new);
-
-    @Override
-    public @NotNull com.mojang.serialization.MapCodec<QuiverFillingRecipe> codec() {
-      return delegate.codec();
-    }
-
-    @Override
-    public @NotNull net.minecraft.network.codec.StreamCodec<
-            RegistryFriendlyByteBuf, QuiverFillingRecipe>
-        streamCodec() {
-      return delegate.streamCodec();
-    }
   }
 }

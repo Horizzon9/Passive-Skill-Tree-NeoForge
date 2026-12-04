@@ -25,7 +25,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.function.Function;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
@@ -64,13 +64,13 @@ public class SkillTreeEditor extends WidgetGroup<AbstractWidget> {
   }
 
   @Override
-  protected void renderWidget(
-      @NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-    skillMirrorer.render(graphics, mouseX, mouseY, partialTick);
+  protected void extractWidgetRenderState(
+      @NotNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    skillMirrorer.extractRenderState(graphics, mouseX, mouseY, partialTick);
     if (!skillSelector.getSelectedSkills().isEmpty()) {
       graphics.fill(getX(), getY(), getX() + width, getY() + height, 0xDD000000);
     }
-    super.renderWidget(graphics, mouseX, mouseY, partialTick);
+    super.extractWidgetRenderState(graphics, mouseX, mouseY, partialTick);
   }
 
   @Override

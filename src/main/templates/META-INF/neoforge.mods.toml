@@ -9,8 +9,8 @@ version = "${mod_version}"
 displayName = "${mod_name}"
 displayURL = "https://github.com/Horizzon9/Passive-Skill-Tree-NeoForge"
 authors = "${mod_authors}"
-credits = "Original mod by Daripher. Unofficial NeoForge 1.21.11 port. Socket tooltip renderer adapted from Apotheosis by Shadows_of_Fire. Item production hooks adapted from ItemProductionLib by Daripher."
-description = '''${mod_description}. Unofficial NeoForge 1.21.11 port of the original mod by Daripher.'''
+credits = "Original mod by Daripher. Unofficial NeoForge 26.1 port. Socket tooltip renderer adapted from Apotheosis by Shadows_of_Fire. Item production hooks adapted from ItemProductionLib by Daripher."
+description = '''${mod_description}. Unofficial NeoForge 26.1 port of the original mod by Daripher.'''
 
 [[mixins]]
 config = "${mod_id}.mixins.json"
@@ -18,41 +18,41 @@ config = "${mod_id}.mixins.json"
 [[dependencies.${mod_id}]]
 modId = "neoforge"
 type = "required"
-versionRange = "[21.11,)"
+versionRange = "[26.1.0,)"
 ordering = "NONE"
 side = "BOTH"
 
 [[dependencies.${mod_id}]]
 modId = "minecraft"
 type = "required"
-versionRange = "[1.21.11]"
+versionRange = "[26.1]"
 ordering = "NONE"
 side = "BOTH"
 
 [[dependencies.${mod_id}]]
 modId = "curios"
 type = "required"
-versionRange = "[14.0,)"
+versionRange = "[15.0,)"
 ordering = "NONE"
 side = "BOTH"
 
 [[dependencies.${mod_id}]]
 modId = "attributefix"
 type = "required"
-versionRange = "[21.11,)"
+versionRange = "[26.1,)"
 ordering = "NONE"
 side = "BOTH"
 
 [[dependencies.${mod_id}]]
 modId = "jei"
 type = "optional"
-versionRange = "[27.0,)"
+versionRange = "[29.0,)"
 ordering = "NONE"
 side = "BOTH"
 
 [[dependencies.${mod_id}]]
 modId = "easymagic"
 type = "optional"
-versionRange = "[21.11,)"
+versionRange = "[26.1,)"
 ordering = "NONE"
 side = "BOTH"

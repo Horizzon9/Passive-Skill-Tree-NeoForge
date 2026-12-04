@@ -4,7 +4,7 @@ import daripher.skilltree.client.screen.ScreenHelper;
 import daripher.skilltree.skill.PassiveSkill;
 import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
@@ -53,8 +53,8 @@ public class SkillMirrorer extends AbstractWidget {
   }
 
   @Override
-  protected void renderWidget(
-      @NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+  protected void extractWidgetRenderState(
+      @NotNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
     if (!active) return;
     graphics.pose().pushMatrix();
     int width = editor.getScreenWidth();

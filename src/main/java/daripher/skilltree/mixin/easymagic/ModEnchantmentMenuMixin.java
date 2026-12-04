@@ -3,7 +3,7 @@ package daripher.skilltree.mixin.easymagic;
 import daripher.skilltree.container.ContainerHelper;
 import daripher.skilltree.container.menu.EnchantmentMenuExtension;
 import daripher.skilltree.skill.bonus.SkillBonusHandler;
-import fuzs.easymagic.world.inventory.ModEnchantmentMenu;
+import fuzs.easymagic.common.world.inventory.ModEnchantmentMenu;
 import java.util.List;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.util.RandomSource;
@@ -18,7 +18,7 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
 
-@Mixin(targets = "fuzs.easymagic.world.inventory.ModEnchantmentMenu")
+@Mixin(targets = "fuzs.easymagic.common.world.inventory.ModEnchantmentMenu")
 public class ModEnchantmentMenuMixin {
   private @Shadow @Final DataSlot enchantmentSeed;
 
@@ -46,7 +46,7 @@ public class ModEnchantmentMenuMixin {
           @At(
               value = "INVOKE",
               target =
-                  "Lfuzs/easymagic/world/inventory/ModEnchantmentMenu;getEnchantmentList(Lnet/minecraft/core/RegistryAccess;Lnet/minecraft/world/item/ItemStack;II)Ljava/util/List;"))
+                  "Lfuzs/easymagic/common/world/inventory/ModEnchantmentMenu;getEnchantmentList(Lnet/minecraft/core/RegistryAccess;Lnet/minecraft/world/item/ItemStack;II)Ljava/util/List;"))
   private List<EnchantmentInstance> amplifyEnchantments(
       ModEnchantmentMenu menu,
       RegistryAccess registryAccess,

@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.CharacterEvent;
@@ -46,8 +46,8 @@ public class SelectionList<T> extends AbstractButton {
   }
 
   @Override
-  protected void renderContents(
-      @NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+  protected void extractContents(
+      @NotNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
     if (!visible) return;
     int y = this.getY();
     renderLineBackground(graphics, y, 42, LINE_HEIGHT / 2);
@@ -66,7 +66,7 @@ public class SelectionList<T> extends AbstractButton {
     renderScroll(graphics);
   }
 
-  private void renderLine(@NotNull GuiGraphics graphics, int line, int y, Font font) {
+  private void renderLine(@NotNull GuiGraphicsExtractor graphics, int line, int y, Font font) {
     List<T> values = getValues();
     if (line + scroll >= values.size()) return;
     String text = nameGetter.apply(values.get(line + scroll)).getString();
@@ -79,20 +79,25 @@ public class SelectionList<T> extends AbstractButton {
   }
 
   private void renderLine(
-      @NotNull GuiGraphics graphics, Font font, String line, int textX, int textY, int textColor) {
+      @NotNull GuiGraphicsExtractor graphics,
+      Font font,
+      String line,
+      int textX,
+      int textY,
+      int textColor) {
     String lowerCase = line.toLowerCase(java.util.Locale.ROOT);
     if (!search.isEmpty() && lowerCase.contains(search)) {
       String split1 = line.substring(0, lowerCase.indexOf(search));
-      graphics.drawString(font, split1, textX, textY, textColor);
+      graphics.text(font, split1, textX, textY, textColor);
       textX += font.width(split1);
       String split2 =
           line.substring(lowerCase.indexOf(search), lowerCase.indexOf(search) + search.length());
-      graphics.drawString(font, split2, textX, textY, 0xFFFFD642);
+      graphics.text(font, split2, textX, textY, 0xFFFFD642);
       textX += font.width(split2);
       String split3 = line.substring(lowerCase.indexOf(search) + search.length());
-      graphics.drawString(font, split3, textX, textY, textColor);
+      graphics.text(font, split3, textX, textY, textColor);
     } else {
-      graphics.drawString(font, line, textX, textY, textColor);
+      graphics.text(font, line, textX, textY, textColor);
     }
   }
 
@@ -108,7 +113,7 @@ public class SelectionList<T> extends AbstractButton {
   }
 
   private void renderLineBackground(
-      @NotNull GuiGraphics graphics, int rowY, int vOffset, int height) {
+      @NotNull GuiGraphicsExtractor graphics, int rowY, int vOffset, int height) {
     graphics.blit(
         RenderPipelines.GUI_TEXTURED,
         WIDGETS_TEXTURE,
@@ -133,7 +138,7 @@ public class SelectionList<T> extends AbstractButton {
         256);
   }
 
-  private void renderScroll(GuiGraphics graphics) {
+  private void renderScroll(GuiGraphicsExtractor graphics) {
     if (getValues().size() <= maxDisplayed) return;
     int maxScrollSize = height - 8;
     int scrollSize = maxScrollSize * maxDisplayed / getValues().size();

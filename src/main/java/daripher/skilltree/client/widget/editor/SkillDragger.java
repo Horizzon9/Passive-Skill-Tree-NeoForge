@@ -1,7 +1,7 @@
 package daripher.skilltree.client.widget.editor;
 
 import daripher.skilltree.skill.PassiveSkill;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -17,8 +17,8 @@ public class SkillDragger extends AbstractWidget {
   }
 
   @Override
-  protected void renderWidget(
-      @NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {}
+  protected void extractWidgetRenderState(
+      @NotNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {}
 
   @Override
   public boolean mouseDragged(@NotNull MouseButtonEvent event, double dragX, double dragY) {

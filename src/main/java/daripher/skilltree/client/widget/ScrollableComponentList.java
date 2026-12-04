@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
@@ -22,29 +22,29 @@ public class ScrollableComponentList extends AbstractWidget {
   }
 
   @Override
-  public void renderWidget(
-      @NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+  public void extractWidgetRenderState(
+      @NotNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
     if (components.isEmpty()) return;
     renderBackground(graphics);
     renderText(graphics);
     renderScrollBar(graphics);
   }
 
-  private void renderBackground(@NotNull GuiGraphics graphics) {
+  private void renderBackground(@NotNull GuiGraphicsExtractor graphics) {
     graphics.fill(getX(), getY(), getX() + width, getY() + height, 0xDD000000);
   }
 
-  private void renderText(@NotNull GuiGraphics graphics) {
+  private void renderText(@NotNull GuiGraphicsExtractor graphics) {
     Font font = Minecraft.getInstance().font;
     for (int i = scroll; i < maxLines + scroll; i++) {
       Component component = components.get(i);
       int x = getX() + 5;
       int y = getY() + 5 + (i - scroll) * (font.lineHeight + 3);
-      graphics.drawString(font, component, x, y, 0xFF7B7BE5);
+      graphics.text(font, component, x, y, 0xFF7B7BE5);
     }
   }
 
-  private void renderScrollBar(@NotNull GuiGraphics graphics) {
+  private void renderScrollBar(@NotNull GuiGraphicsExtractor graphics) {
     if (components.size() > maxLines) {
       int scrollSize = height * maxLines / components.size();
       int maxScroll = components.size() - maxLines;

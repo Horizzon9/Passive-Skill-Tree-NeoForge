@@ -36,7 +36,8 @@ public class PSTItemTagsProvider extends ItemTagsProvider {
     add(PSTTags.NUGGETS_COPPER, PSTItems.COPPER_NUGGET.get());
     tag(PSTTags.JEWELRY).addTags(PSTTags.RINGS, PSTTags.NECKLACES);
     tag(Tags.Items.TOOLS).addOptionalTag(TagKey.create(Registries.ITEM, KNIVES));
-    tag(PSTTags.MELEE_WEAPON).addTags(ItemTags.SWORDS, ItemTags.AXES, Tags.Items.TOOLS_SPEAR);
+    tag(PSTTags.MELEE_WEAPON)
+        .addTags(ItemTags.SWORDS, ItemTags.AXES, ItemTags.SPEARS, Tags.Items.TOOLS_TRIDENT);
     tag(PSTTags.RANGED_WEAPON).addTags(Tags.Items.TOOLS_BOW, Tags.Items.TOOLS_CROSSBOW);
   }
 

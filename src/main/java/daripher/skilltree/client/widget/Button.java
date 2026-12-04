@@ -3,7 +3,7 @@ package daripher.skilltree.client.widget;
 import java.util.function.Supplier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.renderer.RenderPipelines;
@@ -35,13 +35,13 @@ public class Button extends net.minecraft.client.gui.components.Button {
   }
 
   @Override
-  protected void renderContents(
-      @NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+  protected void extractContents(
+      @NotNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
     renderBackground(graphics);
     renderText(graphics);
   }
 
-  protected void renderBackground(@NotNull GuiGraphics graphics) {
+  protected void renderBackground(@NotNull GuiGraphicsExtractor graphics) {
     Identifier texture = Identifier.parse("skilltree:textures/screen/widgets.png");
     int v = getTextureVariant() * 14;
     graphics.blit(
@@ -59,11 +59,11 @@ public class Button extends net.minecraft.client.gui.components.Button {
         256);
   }
 
-  protected void renderText(@NotNull GuiGraphics graphics) {
+  protected void renderText(@NotNull GuiGraphicsExtractor graphics) {
     Minecraft minecraft = Minecraft.getInstance();
     Font font = minecraft.font;
     int textColor = ARGB.color(Mth.ceil(alpha * 255F), getFGColor());
-    graphics.drawCenteredString(
+    graphics.centeredText(
         font, getMessage(), getX() + width / 2, getY() + (height - 8) / 2, textColor);
   }
 

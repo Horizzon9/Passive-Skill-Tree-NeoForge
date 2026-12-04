@@ -47,7 +47,7 @@ public class PlayerHelper {
     if (shield.isEmpty()) {
       player.setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
       player.playSound(
-          SoundEvents.SHIELD_BREAK.value(), 0.8F, 0.8F + player.level().random.nextFloat() * 0.4F);
+          SoundEvents.SHIELD_BREAK.value(), 0.8F, 0.8F + player.level().getRandom().nextFloat() * 0.4F);
     }
   }
 

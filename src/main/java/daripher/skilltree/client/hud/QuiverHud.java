@@ -7,7 +7,7 @@ import java.util.Objects;
 import java.util.Optional;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
@@ -37,7 +37,7 @@ public enum QuiverHud implements GuiLayer {
   }
 
   @Override
-  public void render(GuiGraphics graphics, DeltaTracker deltaTracker) {
+  public void render(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
     LocalPlayer player = Minecraft.getInstance().player;
     Objects.requireNonNull(player);
     float partialTick = deltaTracker.getGameTimeDeltaPartialTick(false);
@@ -55,7 +55,7 @@ public enum QuiverHud implements GuiLayer {
   }
 
   private void renderArrows(
-      GuiGraphics graphics,
+      GuiGraphicsExtractor graphics,
       float partialTick,
       int screenWidth,
       int screenHeight,
@@ -87,7 +87,7 @@ public enum QuiverHud implements GuiLayer {
   }
 
   private void renderSlot(
-      GuiGraphics graphics,
+      GuiGraphicsExtractor graphics,
       int x,
       int y,
       float partialTick,
@@ -104,10 +104,10 @@ public enum QuiverHud implements GuiLayer {
       graphics.pose().scale(1f / f1, f1 / 2f + 0.5f);
       graphics.pose().translate(-x - 8, -y - 12);
     }
-    graphics.renderItem(player, stack, x, y, seed);
+    graphics.item(player, stack, x, y, seed);
     if (f > 0) {
       graphics.pose().popMatrix();
     }
-    graphics.renderItemDecorations(Minecraft.getInstance().font, stack, x, y, "" + count);
+    graphics.itemDecorations(Minecraft.getInstance().font, stack, x, y, "" + count);
   }
 }

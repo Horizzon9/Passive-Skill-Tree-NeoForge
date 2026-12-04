@@ -4,7 +4,7 @@ import daripher.skilltree.client.widget.TickingWidget;
 import java.awt.geom.Rectangle2D;
 import java.util.HashSet;
 import java.util.Set;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.CharacterEvent;
@@ -22,9 +22,9 @@ public class WidgetGroup<T extends AbstractWidget> extends AbstractWidget implem
   }
 
   @Override
-  protected void renderWidget(
-      @NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-    widgetsCopy().forEach(widget -> widget.render(graphics, mouseX, mouseY, partialTick));
+  protected void extractWidgetRenderState(
+      @NotNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    widgetsCopy().forEach(widget -> widget.extractRenderState(graphics, mouseX, mouseY, partialTick));
   }
 
   @Override

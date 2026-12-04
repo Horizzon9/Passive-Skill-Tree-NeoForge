@@ -6,7 +6,7 @@ import daripher.skilltree.client.data.SkillTreeClientData;
 import daripher.skilltree.client.screen.ScreenHelper;
 import java.util.function.Supplier;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.RenderPipelines;
@@ -33,15 +33,15 @@ public class ProgressBar extends Button {
   }
 
   @Override
-  protected void renderContents(
-      @NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+  protected void extractContents(
+      @NotNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
     renderBackground(graphics);
     renderCurrentLevel(graphics);
     renderNextLevel(graphics);
     renderProgress(graphics);
   }
 
-  protected void renderBackground(GuiGraphics graphics) {
+  protected void renderBackground(GuiGraphicsExtractor graphics) {
     float experienceProgress = getExperienceProgress();
     int filledBarWidth = (int) (experienceProgress * 183);
     Identifier texture = Identifier.parse("skilltree:textures/screen/progress_bars.png");
@@ -61,7 +61,7 @@ public class ProgressBar extends Button {
         256);
   }
 
-  protected void renderProgress(GuiGraphics graphics) {
+  protected void renderProgress(GuiGraphicsExtractor graphics) {
     if (showProgressInNumbers) {
       int cost = SkillTreeClientData.getSkillPointCost(getCurrentLevel());
       int exp = getLocalPlayer().totalExperience;
@@ -76,7 +76,7 @@ public class ProgressBar extends Button {
     }
   }
 
-  protected void renderNextLevel(GuiGraphics graphics) {
+  protected void renderNextLevel(GuiGraphicsExtractor graphics) {
     int currentLevel = getCurrentLevel();
     if (isMaxLevel(currentLevel)) currentLevel--;
     int nextLevel = currentLevel + 1;
@@ -84,7 +84,7 @@ public class ProgressBar extends Button {
         graphics, "" + nextLevel, getX() + width - 17, getTextY(), 0xFCE266);
   }
 
-  protected void renderCurrentLevel(GuiGraphics graphics) {
+  protected void renderCurrentLevel(GuiGraphicsExtractor graphics) {
     int currentLevel = getCurrentLevel();
     if (isMaxLevel(currentLevel)) currentLevel--;
     ScreenHelper.drawCenteredOutlinedText(

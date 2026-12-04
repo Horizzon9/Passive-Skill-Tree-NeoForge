@@ -13,7 +13,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.entries.LootPoolEntryContainer;
-import net.minecraft.world.level.storage.loot.entries.LootPoolEntryType;
 import net.minecraft.world.level.storage.loot.entries.LootPoolSingletonContainer;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
@@ -30,7 +29,6 @@ public class GemLootPoolEntry extends LootPoolSingletonContainer {
                           .forGetter(entry -> entry.gemTypeId))
                   .and(singletonFields(instance))
                   .apply(instance, GemLootPoolEntry::new));
-  public static final LootPoolEntryType TYPE = new LootPoolEntryType(CODEC);
   private final Identifier gemTypeId;
 
   private GemLootPoolEntry(
@@ -55,8 +53,8 @@ public class GemLootPoolEntry extends LootPoolSingletonContainer {
   }
 
   @Override
-  public @NotNull LootPoolEntryType getType() {
-    return TYPE;
+  public @NotNull MapCodec<GemLootPoolEntry> codec() {
+    return CODEC;
   }
 
   public static class Builder extends LootPoolSingletonContainer.Builder<GemLootPoolEntry.Builder> {

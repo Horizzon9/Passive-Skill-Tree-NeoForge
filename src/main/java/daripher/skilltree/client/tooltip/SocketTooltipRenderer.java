@@ -8,7 +8,7 @@ import java.util.List;
 import daripher.skilltree.item.gem.GemItem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
@@ -48,8 +48,8 @@ public class SocketTooltipRenderer implements ClientTooltipComponent {
   }
 
   @Override
-  public void renderImage(
-      @NotNull Font font, int x, int y, int width, int height, @NotNull GuiGraphics graphics) {
+  public void extractImage(
+      @NotNull Font font, int x, int y, int width, int height, @NotNull GuiGraphicsExtractor graphics) {
     Identifier texture =
         Identifier.fromNamespaceAndPath(SkillTreeMod.MOD_ID, "textures/screen/socket.png");
     for (int i = 0; i < component.sockets; i++) {
@@ -61,7 +61,7 @@ public class SocketTooltipRenderer implements ClientTooltipComponent {
         Matrix3x2fStack pose = graphics.pose();
         pose.pushMatrix();
         pose.scale(0.5f, 0.5f);
-        graphics.renderFakeItem(gem, 2 * x + 1, 2 * y + 1);
+        graphics.fakeItem(gem, 2 * x + 1, 2 * y + 1);
         pose.popMatrix();
       }
       y += spacing;
@@ -69,9 +69,9 @@ public class SocketTooltipRenderer implements ClientTooltipComponent {
   }
 
   @Override
-  public void renderText(@NotNull GuiGraphics graphics, @NotNull Font font, int x, int y) {
+  public void extractText(@NotNull GuiGraphicsExtractor graphics, @NotNull Font font, int x, int y) {
     for (int i = 0; i < component.sockets; i++) {
-      graphics.drawString(
+      graphics.text(
           font,
           getSocketDesc(component.stack, i),
           x + 12,

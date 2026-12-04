@@ -77,7 +77,9 @@ public class EquipmentCondition implements ItemCondition {
   public static boolean isTrident(ItemStack stack) {
     Identifier id = BuiltInRegistries.ITEM.getKey(stack.getItem());
     if (Objects.requireNonNull(id).toString().equals("tetra:modular_single")) return true;
-    return stack.getItem() instanceof TridentItem || stack.is(Tags.Items.TOOLS_SPEAR);
+    return stack.getItem() instanceof TridentItem
+        || stack.is(Tags.Items.TOOLS_TRIDENT)
+        || stack.is(ItemTags.SPEARS);
   }
 
   public static boolean isPickaxe(ItemStack stack) {

@@ -2,7 +2,7 @@ package daripher.skilltree.client.widget;
 
 import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.MultiLineEditBox;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
@@ -31,10 +31,10 @@ public class TextArea extends AbstractWidget implements TickingWidget {
   }
 
   @Override
-  protected void renderWidget(
-      @NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+  protected void extractWidgetRenderState(
+      @NotNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
     syncState();
-    editBox.render(graphics, mouseX, mouseY, partialTick);
+    editBox.extractRenderState(graphics, mouseX, mouseY, partialTick);
   }
 
   @Override

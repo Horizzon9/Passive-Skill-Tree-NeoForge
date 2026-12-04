@@ -8,13 +8,13 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.level.material.Fluids;
 
 public record UnderwaterCondition() implements LivingCondition {
   @Override
   public boolean met(LivingEntity living) {
-    return living.getEyeInFluidType() == Fluids.WATER.getFluidType();
+    return living.isEyeInFluid(FluidTags.WATER);
   }
 
   @Override

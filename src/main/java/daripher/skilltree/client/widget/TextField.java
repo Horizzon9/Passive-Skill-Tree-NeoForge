@@ -7,7 +7,7 @@ import java.util.function.Function;
 import java.util.function.Predicate;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
@@ -73,8 +73,8 @@ public class TextField extends EditBox implements TickingWidget {
   }
 
   @Override
-  public void renderWidget(
-      @NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+  public void extractWidgetRenderState(
+      @NotNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
     EditBoxAccessor accessor = (EditBoxAccessor) this;
     if (!isVisible()) return;
     Identifier texture = Identifier.parse("skilltree:textures/screen/widgets.png");
@@ -114,7 +114,7 @@ public class TextField extends EditBox implements TickingWidget {
       String s1 =
           isTextSplitByCursor ? visibleText.substring(0, cursorVisiblePosition) : visibleText;
       FormattedCharSequence formatted = accessor.invokeApplyFormat(s1, accessor.getDisplayPos());
-      graphics.drawString(font, formatted, textX, textY, textColor, true);
+      graphics.text(font, formatted, textX, textY, textColor, true);
       textX += font.width(formatted) + 1;
     }
     boolean isCursorSurrounded =
@@ -129,7 +129,7 @@ public class TextField extends EditBox implements TickingWidget {
     if (!visibleText.isEmpty()
         && isTextSplitByCursor
         && cursorVisiblePosition < visibleText.length()) {
-      graphics.drawString(
+      graphics.text(
           font,
           accessor.invokeApplyFormat(
               visibleText.substring(cursorVisiblePosition), getCursorPosition()),
@@ -139,11 +139,11 @@ public class TextField extends EditBox implements TickingWidget {
           true);
     }
     if (!isCursorSurrounded && accessor.getSuggestion() != null) {
-      graphics.drawString(font, accessor.getSuggestion(), cursorX - 1, textY, -8355712, true);
+      graphics.text(font, accessor.getSuggestion(), cursorX - 1, textY, -8355712, true);
     }
     if (isCursorVisible) {
       if (isCursorSurrounded) graphics.fill(cursorX, textY - 1, cursorX + 1, textY + 9, -3092272);
-      else graphics.drawString(font, "_", cursorX, textY, textColor, true);
+      else graphics.text(font, "_", cursorX, textY, textColor, true);
     }
     if (highlightWidth != cursorVisiblePosition) {
       int highlightEndX = textStartX + font.width(visibleText.substring(0, highlightWidth));
@@ -151,7 +151,7 @@ public class TextField extends EditBox implements TickingWidget {
     }
   }
 
-  private void renderHighlight(GuiGraphics graphics, int minX, int minY, int maxX, int maxY) {
+  private void renderHighlight(GuiGraphicsExtractor graphics, int minX, int minY, int maxX, int maxY) {
     if (minX < maxX) {
       int i = minX;
       minX = maxX;

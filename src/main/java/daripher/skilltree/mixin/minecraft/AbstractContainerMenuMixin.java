@@ -5,7 +5,7 @@ import daripher.itemproduction.block.entity.Interactive;
 import javax.annotation.Nullable;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -17,7 +17,7 @@ public class AbstractContainerMenuMixin implements Interactive {
 
   @Inject(method = "clicked", at = @At("HEAD"))
   private void setViewingPlayer(
-      int x, int y, ClickType click, Player player, CallbackInfo callback) {
+      int x, int y, ContainerInput click, Player player, CallbackInfo callback) {
     setUser(player);
   }
 

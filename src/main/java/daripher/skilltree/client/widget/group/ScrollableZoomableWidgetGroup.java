@@ -2,7 +2,7 @@ package daripher.skilltree.client.widget.group;
 
 import java.awt.geom.Rectangle2D;
 import javax.annotation.Nullable;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.input.MouseButtonEvent;
 import org.jetbrains.annotations.NotNull;
@@ -22,8 +22,8 @@ public class ScrollableZoomableWidgetGroup<T extends AbstractWidget> extends Wid
   }
 
   @Override
-  protected void renderWidget(
-      @NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+  protected void extractWidgetRenderState(
+      @NotNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
     updateScroll(partialTick);
     graphics.enableScissor(getX(), getY(), getX() + getWidth(), getY() + getHeight());
     graphics.pose().pushMatrix();
@@ -35,7 +35,7 @@ public class ScrollableZoomableWidgetGroup<T extends AbstractWidget> extends Wid
       graphics.pose().translate(widgetCenterX, widgetCenterY);
       graphics.pose().scale(zoom, zoom);
       graphics.pose().translate(-widgetCenterX, -widgetCenterY);
-      widget.render(graphics, mouseX, mouseY, partialTick);
+      widget.extractRenderState(graphics, mouseX, mouseY, partialTick);
       graphics.pose().popMatrix();
     }
     graphics.pose().popMatrix();

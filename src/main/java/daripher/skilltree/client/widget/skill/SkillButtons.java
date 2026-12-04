@@ -10,7 +10,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
 
@@ -39,13 +39,13 @@ public class SkillButtons extends ScrollableZoomableWidgetGroup<SkillButton> {
   }
 
   @Override
-  protected void renderWidget(
-      @NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+  protected void extractWidgetRenderState(
+      @NotNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
     renderConnections(graphics, mouseX, mouseY);
-    super.renderWidget(graphics, mouseX, mouseY, partialTick);
+    super.extractWidgetRenderState(graphics, mouseX, mouseY, partialTick);
   }
 
-  protected void renderConnections(GuiGraphics graphics, int mouseX, int mouseY) {
+  protected void renderConnections(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
     skillConnections.stream()
         .filter(c -> c.getType() == SkillConnection.Type.DIRECT)
         .forEach(c -> renderDirectConnection(graphics, c));
@@ -57,13 +57,13 @@ public class SkillButtons extends ScrollableZoomableWidgetGroup<SkillButton> {
         .forEach(c -> renderOneWayConnection(graphics, c));
   }
 
-  private void renderDirectConnection(GuiGraphics graphics, SkillConnection connection) {
+  private void renderDirectConnection(GuiGraphicsExtractor graphics, SkillConnection connection) {
     ScreenHelper.renderConnection(
         graphics, scrollX, scrollY, connection, getZoom(), animationFunc.get());
   }
 
   private void renderLongConnection(
-      GuiGraphics graphics, SkillConnection connection, int mouseX, int mouseY) {
+      GuiGraphicsExtractor graphics, SkillConnection connection, int mouseX, int mouseY) {
     SkillButton hoveredSkill = getWidgetAt(mouseX, mouseY);
     if (hoveredSkill != connection.getFirstButton()
         && hoveredSkill != connection.getSecondButton()) {
@@ -73,12 +73,12 @@ public class SkillButtons extends ScrollableZoomableWidgetGroup<SkillButton> {
         graphics, scrollX, scrollY, connection, true, getZoom(), animationFunc.get());
   }
 
-  private void renderOneWayConnection(GuiGraphics graphics, SkillConnection connection) {
+  private void renderOneWayConnection(GuiGraphicsExtractor graphics, SkillConnection connection) {
     ScreenHelper.renderOneWayConnection(
         graphics, scrollX, scrollY, connection, true, getZoom(), animationFunc.get());
   }
 
-  public void renderTooltip(GuiGraphics graphics, float tooltipX, float tooltipY) {
+  public void renderTooltip(GuiGraphicsExtractor graphics, float tooltipX, float tooltipY) {
     SkillButton skill = getWidgetAt(tooltipX, tooltipY);
     if (skill == null) return;
     ScreenHelper.renderSkillTooltip(skillTree, skill, graphics, tooltipX, tooltipY, width, height);

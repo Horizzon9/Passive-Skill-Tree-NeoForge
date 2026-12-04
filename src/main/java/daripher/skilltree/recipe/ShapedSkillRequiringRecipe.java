@@ -3,12 +3,13 @@ package daripher.skilltree.recipe;
 import com.mojang.serialization.MapCodec;
 import daripher.skilltree.init.PSTRecipeSerializers;
 import daripher.skilltree.mixin.ShapedRecipeAccessor;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.CraftingBookCategory;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.CraftingRecipe;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.ShapedRecipe;
 import net.minecraft.world.item.crafting.ShapedRecipePattern;
@@ -17,12 +18,11 @@ import org.jetbrains.annotations.NotNull;
 
 public class ShapedSkillRequiringRecipe extends ShapedRecipe implements SkillRequiringRecipe {
   public ShapedSkillRequiringRecipe(
-      String group,
-      CraftingBookCategory category,
+      Recipe.CommonInfo commonInfo,
+      CraftingRecipe.CraftingBookInfo bookInfo,
       ShapedRecipePattern pattern,
-      ItemStack result,
-      boolean showNotification) {
-    super(group, category, pattern, result, showNotification);
+      ItemStackTemplate result) {
+    super(commonInfo, bookInfo, pattern, result);
   }
 
   @Override
@@ -32,53 +32,39 @@ public class ShapedSkillRequiringRecipe extends ShapedRecipe implements SkillReq
   }
 
   @Override
-  public @NotNull ItemStack assemble(
-      @NotNull CraftingInput input, @NotNull HolderLookup.Provider registries) {
+  public @NotNull ItemStack assemble(@NotNull CraftingInput input) {
     if (isUncraftable(this)) return ItemStack.EMPTY;
-    return super.assemble(input, registries);
+    return super.assemble(input);
   }
 
   @Override
-  public @NotNull RecipeSerializer<? extends ShapedRecipe> getSerializer() {
-    return PSTRecipeSerializers.SHAPED_CRAFTING.get();
+  @SuppressWarnings("unchecked")
+  public @NotNull RecipeSerializer<ShapedRecipe> getSerializer() {
+    return (RecipeSerializer<ShapedRecipe>)
+        (RecipeSerializer<?>) PSTRecipeSerializers.SHAPED_CRAFTING.get();
   }
 
-  public static class Serializer implements RecipeSerializer<ShapedSkillRequiringRecipe> {
-    public static final MapCodec<ShapedSkillRequiringRecipe> CODEC =
-        RecipeSerializer.SHAPED_RECIPE
-            .codec()
-            .xmap(
-                recipe ->
-                    new ShapedSkillRequiringRecipe(
-                        recipe.group(),
-                        recipe.category(),
-                        recipe.pattern,
-                        ((ShapedRecipeAccessor) recipe).getResult(),
-                        recipe.showNotification()),
-                recipe -> recipe);
+  public static final MapCodec<ShapedSkillRequiringRecipe> MAP_CODEC =
+      ShapedRecipe.MAP_CODEC.xmap(
+          recipe ->
+              new ShapedSkillRequiringRecipe(
+                  new Recipe.CommonInfo(recipe.showNotification()),
+                  new CraftingRecipe.CraftingBookInfo(recipe.category(), recipe.group()),
+                  recipe.pattern,
+                  ((ShapedRecipeAccessor) recipe).getResult()),
+          recipe -> recipe);
 
-    public static final StreamCodec<RegistryFriendlyByteBuf, ShapedSkillRequiringRecipe>
-        STREAM_CODEC =
-            RecipeSerializer.SHAPED_RECIPE
-                .streamCodec()
-                .map(
-                    recipe ->
-                        new ShapedSkillRequiringRecipe(
-                            recipe.group(),
-                            recipe.category(),
-                            recipe.pattern,
-                            ((ShapedRecipeAccessor) recipe).getResult(),
-                            recipe.showNotification()),
-                    recipe -> recipe);
+  public static final StreamCodec<RegistryFriendlyByteBuf, ShapedSkillRequiringRecipe>
+      STREAM_CODEC =
+          ShapedRecipe.STREAM_CODEC.map(
+              recipe ->
+                  new ShapedSkillRequiringRecipe(
+                      new Recipe.CommonInfo(recipe.showNotification()),
+                      new CraftingRecipe.CraftingBookInfo(recipe.category(), recipe.group()),
+                      recipe.pattern,
+                      ((ShapedRecipeAccessor) recipe).getResult()),
+              recipe -> recipe);
 
-    @Override
-    public @NotNull MapCodec<ShapedSkillRequiringRecipe> codec() {
-      return CODEC;
-    }
-
-    @Override
-    public @NotNull StreamCodec<RegistryFriendlyByteBuf, ShapedSkillRequiringRecipe> streamCodec() {
-      return STREAM_CODEC;
-    }
-  }
+  public static final RecipeSerializer<ShapedSkillRequiringRecipe> SERIALIZER =
+      new RecipeSerializer<>(MAP_CODEC, STREAM_CODEC);
 }

@@ -115,7 +115,7 @@ public abstract class SmithingMenuMixin extends ItemCombinerMenu {
   }
 
   @Inject(
-      method = "lambda$createResult$1",
+      method = "lambda$createResult$0",
       at =
           @At(
               value = "INVOKE",

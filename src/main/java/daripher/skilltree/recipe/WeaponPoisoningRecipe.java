@@ -1,15 +1,15 @@
 package daripher.skilltree.recipe;
 
+import com.mojang.serialization.MapCodec;
 import daripher.skilltree.init.PSTRecipeSerializers;
 import daripher.skilltree.item.ItemHelper;
 import daripher.skilltree.potion.PotionHelper;
 import daripher.skilltree.skill.bonus.condition.item.EquipmentCondition;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.CraftingBookCategory;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CustomRecipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
@@ -17,8 +17,15 @@ import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 
 public class WeaponPoisoningRecipe extends CustomRecipe implements SkillRequiringRecipe {
-  public WeaponPoisoningRecipe(CraftingBookCategory category) {
-    super(category);
+  public static final WeaponPoisoningRecipe INSTANCE = new WeaponPoisoningRecipe();
+  public static final MapCodec<WeaponPoisoningRecipe> MAP_CODEC = MapCodec.unit(INSTANCE);
+  public static final StreamCodec<RegistryFriendlyByteBuf, WeaponPoisoningRecipe> STREAM_CODEC =
+      StreamCodec.unit(INSTANCE);
+  public static final RecipeSerializer<WeaponPoisoningRecipe> SERIALIZER =
+      new RecipeSerializer<>(MAP_CODEC, STREAM_CODEC);
+
+  public WeaponPoisoningRecipe() {
+    super();
   }
 
   @Override
@@ -43,8 +50,7 @@ public class WeaponPoisoningRecipe extends CustomRecipe implements SkillRequirin
   }
 
   @Override
-  public @NotNull ItemStack assemble(
-      @NotNull CraftingInput input, @NotNull HolderLookup.Provider registries) {
+  public @NotNull ItemStack assemble(@NotNull CraftingInput input) {
     if (isUncraftable(this)) return ItemStack.EMPTY;
     ItemStack weaponStack = ItemStack.EMPTY;
     ItemStack poisonStack = ItemStack.EMPTY;
@@ -71,22 +77,5 @@ public class WeaponPoisoningRecipe extends CustomRecipe implements SkillRequirin
               MobEffectInstance instance = effect;
               return instance.getEffect().value().getCategory() == MobEffectCategory.HARMFUL;
             });
-  }
-
-  public static class Serializer implements RecipeSerializer<WeaponPoisoningRecipe> {
-    private final RecipeSerializer<WeaponPoisoningRecipe> delegate =
-        new CustomRecipe.Serializer<>(WeaponPoisoningRecipe::new);
-
-    @Override
-    public @NotNull com.mojang.serialization.MapCodec<WeaponPoisoningRecipe> codec() {
-      return delegate.codec();
-    }
-
-    @Override
-    public @NotNull net.minecraft.network.codec.StreamCodec<
-            RegistryFriendlyByteBuf, WeaponPoisoningRecipe>
-        streamCodec() {
-      return delegate.streamCodec();
-    }
   }
 }

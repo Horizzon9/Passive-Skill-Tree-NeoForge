@@ -22,7 +22,7 @@ import java.util.stream.Stream;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.components.events.GuiEventListener;
@@ -161,10 +161,11 @@ public class SkillTreeScreen extends Screen {
   }
 
   @Override
-  public void render(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+  public void extractRenderState(
+      @NotNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
     updateScreen(partialTick);
     renderAnimation += partialTick;
-    // background is rendered by Screen#renderWithTooltipAndSubtitles since 1.21.6
+    // background is rendered by Screen#extractRenderStateWithTooltipAndSubtitles
     renderConnections(graphics, mouseX, mouseY);
     renderSkills(graphics, mouseX, mouseY, partialTick);
     renderOverlay(graphics);
@@ -174,7 +175,8 @@ public class SkillTreeScreen extends Screen {
     prevMouseY = mouseY;
   }
 
-  private void renderWidgets(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+  private void renderWidgets(
+      GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
     MutableComponent pointsLeft =
         Component.literal("" + skillPoints).withStyle(Style.EMPTY.withColor(0xFCE266));
     pointsInfo.setMessage(Component.translatable("widget.skill_points_left", pointsLeft));
@@ -182,11 +184,12 @@ public class SkillTreeScreen extends Screen {
     statsInfo.visible = showStats;
     for (Renderable widget : renderables) {
       if (widget instanceof SkillButton) continue;
-      widget.render(graphics, mouseX, mouseY, partialTick);
+      widget.extractRenderState(graphics, mouseX, mouseY, partialTick);
     }
   }
 
-  private void renderSkillTooltip(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+  private void renderSkillTooltip(
+      GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
     if (getWidgetAt(mouseX, mouseY).isPresent()) return;
     SkillButton skill = getSkillAt(mouseX, mouseY);
     if (skill == null) return;
@@ -195,7 +198,8 @@ public class SkillTreeScreen extends Screen {
     ScreenHelper.renderSkillTooltip(skillTree, skill, graphics, tooltipX, tooltipY, width, height);
   }
 
-  private void renderSkills(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+  private void renderSkills(
+      GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
     graphics.pose().pushMatrix();
     graphics.pose().translate((float) scrollX, (float) scrollY);
     for (SkillButton widget : skillButtons.values()) {
@@ -207,7 +211,7 @@ public class SkillTreeScreen extends Screen {
       graphics
           .pose()
           .translate(-widget.x - widget.getWidth() / 2f, -widget.y - widget.getHeight() / 2f);
-      widget.render(graphics, mouseX, mouseY, partialTick);
+      widget.extractRenderState(graphics, mouseX, mouseY, partialTick);
       graphics.pose().popMatrix();
     }
     graphics.pose().popMatrix();
@@ -524,7 +528,7 @@ public class SkillTreeScreen extends Screen {
     buyButton.active = getPlayer().totalExperience >= pointCost;
   }
 
-  private void renderOverlay(GuiGraphics graphics) {
+  private void renderOverlay(GuiGraphicsExtractor graphics) {
     Identifier texture =
         Identifier.parse("skilltree:textures/screen/skill_tree_overlay.png");
     graphics.blit(
@@ -532,8 +536,8 @@ public class SkillTreeScreen extends Screen {
   }
 
   @Override
-  public void renderBackground(
-      @NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+  public void extractBackground(
+      @NotNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
     Identifier texture =
         Identifier.parse("skilltree:textures/screen/skill_tree_background.png");
     graphics.pose().pushMatrix();
@@ -574,7 +578,7 @@ public class SkillTreeScreen extends Screen {
     return super.mouseScrolled(mouseX, mouseY, scrollX, amount);
   }
 
-  protected void renderConnections(GuiGraphics graphics, int mouseX, int mouseY) {
+  protected void renderConnections(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
     skillConnections.stream()
         .filter(c -> c.getType() == SkillConnection.Type.DIRECT)
         .forEach(c -> renderDirectConnection(graphics, c));
@@ -586,12 +590,12 @@ public class SkillTreeScreen extends Screen {
         .forEach(c -> renderOneWayConnection(graphics, c));
   }
 
-  private void renderDirectConnection(GuiGraphics graphics, SkillConnection c) {
+  private void renderDirectConnection(GuiGraphicsExtractor graphics, SkillConnection c) {
     ScreenHelper.renderConnection(graphics, scrollX, scrollY, c, zoom, renderAnimation);
   }
 
   private void renderLongConnection(
-      GuiGraphics graphics, SkillConnection connection, int mouseX, int mouseY) {
+      GuiGraphicsExtractor graphics, SkillConnection connection, int mouseX, int mouseY) {
     SkillButton button1 = connection.getFirstButton();
     SkillButton button2 = connection.getSecondButton();
     SkillButton hoveredSkill = getSkillAt(mouseX, mouseY);
@@ -603,7 +607,7 @@ public class SkillTreeScreen extends Screen {
     }
   }
 
-  private void renderOneWayConnection(GuiGraphics graphics, SkillConnection connection) {
+  private void renderOneWayConnection(GuiGraphicsExtractor graphics, SkillConnection connection) {
     boolean highlighted = isSkillLearned(connection.getFirstButton().skill);
     ScreenHelper.renderOneWayConnection(
         graphics, scrollX, scrollY, connection, highlighted, zoom, renderAnimation);

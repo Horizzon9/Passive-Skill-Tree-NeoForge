@@ -7,7 +7,7 @@ import daripher.skilltree.client.widget.editor.menu.SkillNodeEditor;
 import daripher.skilltree.client.widget.skill.SkillButtons;
 import daripher.skilltree.skill.PassiveSkill;
 import daripher.skilltree.skill.PassiveSkillTree;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
@@ -80,11 +80,12 @@ public class SkillTreeEditorScreen extends Screen {
   }
 
   @Override
-  public void render(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-    // background is rendered by Screen#renderWithTooltipAndSubtitles since 1.21.6
-    skillButtons.render(graphics, mouseX, mouseY, partialTick);
+  public void extractRenderState(
+      @NotNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    // background is rendered by Screen#extractRenderStateWithTooltipAndSubtitles
+    skillButtons.extractRenderState(graphics, mouseX, mouseY, partialTick);
     renderOverlay(graphics);
-    editorWidgets.render(graphics, mouseX, mouseY, partialTick);
+    editorWidgets.extractRenderState(graphics, mouseX, mouseY, partialTick);
     if (mouseX < editorWidgets.getX() || mouseY > editorWidgets.getHeight()) {
       float tooltipX = mouseX + (prevMouseX - mouseX) * partialTick;
       float tooltipY = mouseY + (prevMouseY - mouseY) * partialTick;
@@ -123,7 +124,7 @@ public class SkillTreeEditorScreen extends Screen {
     editorWidgets.onWidgetTick();
   }
 
-  private void renderOverlay(GuiGraphics graphics) {
+  private void renderOverlay(GuiGraphicsExtractor graphics) {
     Identifier texture =
         Identifier.parse("skilltree:textures/screen/skill_tree_overlay.png");
     graphics.blit(
@@ -131,8 +132,8 @@ public class SkillTreeEditorScreen extends Screen {
   }
 
   @Override
-  public void renderBackground(
-      @NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+  public void extractBackground(
+      @NotNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
     Identifier texture =
         Identifier.parse("skilltree:textures/screen/skill_tree_background.png");
     graphics.pose().pushMatrix();

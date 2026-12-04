@@ -216,7 +216,7 @@ public class SkillTreeClientData {
       for (ChatFormatting style : styles) {
         component.withStyle(style);
       }
-      player.displayClientMessage(component, false);
+      player.sendSystemMessage(component);
     }
   }
 }

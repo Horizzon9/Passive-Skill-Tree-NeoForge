@@ -1,8 +1,45 @@
-# PORTING NOTES — Passive Skill Tree 1.20.1 Forge → 1.21.11 NeoForge
+# PORTING NOTES — Passive Skill Tree 1.20.1 Forge → 26.1 NeoForge
 
 Unofficial port. Original mod by Daripher (GPL): https://github.com/Daripher/Passive-Skill-Tree
-Source reference: original v0.6.14a sources (exact match for `PassiveSkillTree-1.20.1-BETA-0.6.14a-all.jar`), ported to 1.21.1 NeoForge and then migrated to 1.21.11 NeoForge (`0.6.14a.2`).
-Target: Minecraft 1.21.11, NeoForge 21.11.48, Java 21, ModDevGradle 2.0.149, Parchment 1.21.11-2025.12.20.
+Source reference: original v0.6.14a sources (exact match for `PassiveSkillTree-1.20.1-BETA-0.6.14a-all.jar`), ported through 1.21.1 and 1.21.11 NeoForge to 26.1 NeoForge (`0.6.14a.2`).
+Target: Minecraft 26.1, NeoForge 26.1.0.19-beta, Java 25, Gradle 9.2.1, ModDevGradle 2.0.149 (vanilla unobfuscated — no Parchment).
+
+## 1.21.11 → 26.1 Migration Summary
+- **Build & Toolchain**: Upgraded Gradle wrapper to `9.2.1`, Java toolchain to `25` (with `org.gradle.toolchains.foojay-resolver-convention` `1.0.0`), `minecraft_version=26.1`, `neo_version=26.1.0.19-beta`, removed Parchment block/properties (26.1 ships unobfuscated official names), `skilltree.mixins.json` `compatibilityLevel` → `JAVA_25`, `neoforge.mods.toml` updated for `26.1` (`neoforge [26.1.0,)`, `minecraft [26.1]`, `curios [15.0,)`, `attributefix [26.1,)`, `jei [29.0,)`, `easymagic [26.1,)`).
+- **Dependencies**:
+  - `curios` 15.0.0+26.1.2 (required)
+  - `attributefix` 26.1.2.3 + `prickle` 26.1.2.6 (required)
+  - `jei` 29.54.0.123 (optional)
+  - `easy-magic` 26.1.0 + `puzzles-lib` 26.1.16 (optional): `ModEnchantmentMenu` moved to `fuzs.easymagic.common.world.inventory.ModEnchantmentMenu`; `ModEnchantmentMenuMixin` target & redirect updated.
+  - `apothic_attributes` / `placebo`: **disabled** (no 26.1 release exists).
+- **Loot Type Unrolling & Validation Overhaul**:
+  - `LootPoolEntryType` removed; `BuiltInRegistries.LOOT_POOL_ENTRY_TYPE` now registers `MapCodec<? extends LootPoolEntryContainer>` directly (`PSTLootPoolEntries`, `GemLootPoolEntry#codec()`).
+  - `PSTLootTablesProvider#validate` updated to take `ValidationContextSource`.
+- **Recipes, Serializers & `ItemStackTemplate`**:
+  - `RecipeSerializer` is now a `record(MapCodec, StreamCodec)`; all 7 custom recipes (`GemInsertionRecipe`, `GemUpgradeRecipe`, `MixtureRecipe`, `WeaponPoisoningRecipe`, `QuiverFillingRecipe`, `ShapedSkillRequiringRecipe`, `ShapelessSkillRequiringRecipe`) migrated to `new RecipeSerializer<>(MAP_CODEC, STREAM_CODEC)` and registered via `PSTRecipeSerializers`.
+  - `Recipe#assemble` dropped `HolderLookup.Provider`; `GemInsertionRecipe` and `GemUpgradeRecipe` implement `group()` / `showNotification()`.
+  - `CustomRecipe` constructor is now no-arg; `QuiverFillingRecipe#getRemainingItems` converts `@Nullable ItemStackTemplate` from `ItemStack#getCraftingRemainder()` via `.create()`.
+  - `ShapedSkillRequiringRecipe` & `ShapelessSkillRequiringRecipe` pass `Recipe.CommonInfo`, `CraftingRecipe.CraftingBookInfo`, and `ItemStackTemplate` (via `ShapedRecipe.MAP_CODEC`/`STREAM_CODEC` and `ShapelessRecipe.MAP_CODEC`/`STREAM_CODEC`); `ShapedRecipeAccessor` & `ShapelessRecipeAccessor` return `ItemStackTemplate`.
+  - `GemUpgradeRecipe#display` wraps stacks with `ItemStackTemplate.fromNonEmptyStack(...)` for `SlotDisplay.ItemStackSlotDisplay`.
+- **GUI Extractor & Client APIs**:
+  - `GuiGraphics` → `GuiGraphicsExtractor` across all 22 client GUI/HUD/tooltip/widget files (`SkillTreeScreen`, `SkillTreeEditorScreen`, `ScreenHelper`, `QuiverHud`, `SocketTooltipRenderer`, `Button`, `CheckBox`, `Label`, `ProgressBar`, `ScrollableComponentList`, `SelectionList`, `TextArea`, `TextField`, `WidgetGroup`, `ScrollableZoomableWidgetGroup`, `SkillButton`, `SkillButtons`, `SkillTreeEditor`, `SkillSelector`, `SkillMirrorer`, `SkillDragger`).
+  - `GuiGraphicsExtractor` method renames: `drawString` → `text`, `drawCenteredString` → `centeredText`, `renderItem` → `item`, `renderFakeItem` → `fakeItem`, `renderItemDecorations` → `itemDecorations`.
+  - Lifecycle renames: `Screen#render`/`Renderable#render` → `extractRenderState`, `Screen#renderBackground` → `extractBackground`, `AbstractWidget#renderWidget` → `extractWidgetRenderState`, `AbstractButton#renderContents` → `extractContents`, `ClientTooltipComponent#renderImage`/`renderText` → `extractImage`/`extractText`.
+  - `SkillTreeClientData`: `LocalPlayer#displayClientMessage` → `sendSystemMessage`.
+- **Core / Tags / Mixins**:
+  - `PlayerHelper`: `Level#random` is protected → `player.level().getRandom()`.
+  - `UnderwaterCondition`: `getEyeInFluidType()` removed → `living.isEyeInFluid(FluidTags.WATER)`.
+  - `Tags.Items.TOOLS_SPEAR` removed in NeoForge 26.1 → replaced with `ItemTags.SPEARS` + `Tags.Items.TOOLS_TRIDENT` in `PSTItemTagsProvider`, `EquipmentCondition`, `ItemTagCondition`, and `data/skilltree/tags/item/melee_weapon.json`.
+  - `AbstractContainerMenuMixin`: `ClickType` → `ContainerInput`.
+  - `AbstractFurnaceBlockEntityMixin`: `AbstractFurnaceBlockEntity#burn` changed to `(NonNullList, ItemStack, ItemStack)V`; simplified to `@ModifyArg` on `serverTick` index 2.
+  - `SmithingMenuMixin` & `SmithingMenuProductionMixin`: lambda target updated `lambda$createResult$1` → `lambda$createResult$0`.
+  - `EnchantmentMenuMixin`: lambda target updated `lambda$clickMenuButton$1` → `lambda$clickMenuButton$0`.
+- **Verification**:
+  - `./gradlew build`: exit 0 (`build/libs/PassiveSkillTree-26.1-NeoForge-0.6.14a.2.jar`).
+  - `./gradlew runServer`: clean startup (`Done (0.642s)!`), 588 passive skills, 31 gem types, 1 skill tree, 1565 recipes, 1638 advancements, 12 Curios slots, zero mod/mixin errors.
+  - `./gradlew runClient`: clean startup to title screen, all 15 texture atlases built, zero `ERROR`/`FATAL`/`Exception`/`Missing`/`Couldn't` lines in `run/logs/latest.log`.
+
+---
 
 ## 1.21.1 → 1.21.11 Migration Summary
 - **Build & Metadata**: ModDevGradle `2.0.149`, NeoForge `21.11.48`, Parchment `1.21.11`/`2025.12.20`, `pack.mcmeta` `pack_format: 15` (compatible with both client resource and server data pack validation in 1.21.11; avoids the format-65+ `supported_formats` conflict), `neoforge.mods.toml` updated for `1.21.11` (`curios [14.0,)`, `attributefix [21.11,)`, `jei [27.0,)`, `easymagic [21.11,)`).

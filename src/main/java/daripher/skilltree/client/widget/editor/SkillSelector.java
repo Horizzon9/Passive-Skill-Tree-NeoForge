@@ -8,7 +8,7 @@ import java.awt.geom.Rectangle2D;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -33,15 +33,15 @@ public class SkillSelector extends AbstractWidget {
   }
 
   @Override
-  protected void renderWidget(
-      @NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+  protected void extractWidgetRenderState(
+      @NotNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
     if (active) {
       renderSelectionArea(graphics, mouseX, mouseY);
     }
     renderSelectedSkillsHighlight(graphics);
   }
 
-  private void renderSelectedSkillsHighlight(@NotNull GuiGraphics graphics) {
+  private void renderSelectedSkillsHighlight(@NotNull GuiGraphicsExtractor graphics) {
     graphics.pose().pushMatrix();
     graphics.pose().translate(skillButtons.getScrollX(), skillButtons.getScrollY());
     float zoom = skillButtons.getZoom();
@@ -51,7 +51,8 @@ public class SkillSelector extends AbstractWidget {
     graphics.pose().popMatrix();
   }
 
-  private void renderSkillSelection(@NotNull GuiGraphics graphics, SkillButton widget, float zoom) {
+  private void renderSkillSelection(
+      @NotNull GuiGraphicsExtractor graphics, SkillButton widget, float zoom) {
     graphics.pose().pushMatrix();
     float widgetCenterX = widget.getX() + widget.getWidth() / 2f;
     float widgetCenterY = widget.getY() + widget.getHeight() / 2f;
@@ -66,7 +67,7 @@ public class SkillSelector extends AbstractWidget {
     graphics.pose().popMatrix();
   }
 
-  private void renderSelectionArea(@NotNull GuiGraphics graphics, int mouseX, int mouseY) {
+  private void renderSelectionArea(@NotNull GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
     ScreenHelper.drawRectangle(
         graphics,
         selectionStartX,

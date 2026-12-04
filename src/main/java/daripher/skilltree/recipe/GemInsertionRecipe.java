@@ -7,7 +7,6 @@ import daripher.skilltree.init.PSTRecipeSerializers;
 import daripher.skilltree.item.gem.GemItem;
 import java.util.Objects;
 import java.util.Optional;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.entity.player.Player;
@@ -31,8 +30,7 @@ public class GemInsertionRecipe implements SmithingRecipe {
   }
 
   @Override
-  public @NotNull ItemStack assemble(
-      @NotNull SmithingRecipeInput input, @NotNull HolderLookup.Provider registries) {
+  public @NotNull ItemStack assemble(@NotNull SmithingRecipeInput input) {
     if (SkillTreeMod.apotheosisEnabled() || !canCraftIn(input)) return ItemStack.EMPTY;
     ItemStack base = input.base();
     ItemStack ingredient = input.addition();
@@ -82,23 +80,23 @@ public class GemInsertionRecipe implements SmithingRecipe {
   }
 
   @Override
+  public boolean showNotification() {
+    return false;
+  }
+
+  @Override
+  public @NotNull String group() {
+    return "";
+  }
+
+  @Override
   public @NotNull RecipeSerializer<GemInsertionRecipe> getSerializer() {
     return PSTRecipeSerializers.GEM_INSERTION.get();
   }
 
-  public static class Serializer implements RecipeSerializer<GemInsertionRecipe> {
-    public static final MapCodec<GemInsertionRecipe> CODEC = MapCodec.unit(GemInsertionRecipe::new);
-    public static final StreamCodec<RegistryFriendlyByteBuf, GemInsertionRecipe> STREAM_CODEC =
-        StreamCodec.of((buf, recipe) -> {}, buf -> new GemInsertionRecipe());
-
-    @Override
-    public @NotNull MapCodec<GemInsertionRecipe> codec() {
-      return CODEC;
-    }
-
-    @Override
-    public @NotNull StreamCodec<RegistryFriendlyByteBuf, GemInsertionRecipe> streamCodec() {
-      return STREAM_CODEC;
-    }
-  }
+  public static final MapCodec<GemInsertionRecipe> MAP_CODEC = MapCodec.unit(GemInsertionRecipe::new);
+  public static final StreamCodec<RegistryFriendlyByteBuf, GemInsertionRecipe> STREAM_CODEC =
+      StreamCodec.of((buf, recipe) -> {}, buf -> new GemInsertionRecipe());
+  public static final RecipeSerializer<GemInsertionRecipe> SERIALIZER =
+      new RecipeSerializer<>(MAP_CODEC, STREAM_CODEC);
 }

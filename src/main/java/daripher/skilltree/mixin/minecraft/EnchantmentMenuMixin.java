@@ -59,7 +59,7 @@ public abstract class EnchantmentMenuMixin implements EnchantmentMenuExtension {
   }
 
   @Redirect(
-      method = "lambda$clickMenuButton$1",
+      method = "lambda$clickMenuButton$0",
       at =
           @At(
               value = "INVOKE",

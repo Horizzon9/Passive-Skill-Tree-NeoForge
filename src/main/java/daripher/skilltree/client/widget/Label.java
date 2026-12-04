@@ -2,7 +2,7 @@ package daripher.skilltree.client.widget;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.renderer.RenderPipelines;
@@ -28,7 +28,8 @@ public class Label extends AbstractWidget {
   }
 
   @Override
-  public void renderWidget(@NotNull GuiGraphics graphics, int m, int pMouseY, float partialTick) {
+  public void extractWidgetRenderState(
+      @NotNull GuiGraphicsExtractor graphics, int m, int pMouseY, float partialTick) {
     Minecraft minecraft = Minecraft.getInstance();
     Font font = minecraft.font;
     if (hasBackground) {
@@ -55,10 +56,10 @@ public class Label extends AbstractWidget {
           256,
           256);
       int textColor = ARGB.color(Mth.ceil(alpha * 255F), getFGColor());
-      graphics.drawCenteredString(
+      graphics.centeredText(
           font, getMessage(), getX() + width / 2, getY() + (height - 8) / 2, textColor);
     } else {
-      graphics.drawString(
+      graphics.text(
           font, getMessage(), getX(), getY() + 3, ScreenHelper.adjustColor(getFGColor()));
     }
   }
