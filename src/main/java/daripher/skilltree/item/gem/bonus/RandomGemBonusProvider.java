@@ -36,6 +36,8 @@ public class RandomGemBonusProvider implements GemBonusProvider {
 
   @Override
   public boolean canApply(Player player, ItemStack itemStack, ItemStack gemStack) {
+    int maxSockets = ItemHelper.getMaximumSockets(itemStack, player);
+    if (maxSockets <= 0 || ItemHelper.getGemsAmount(itemStack) >= maxSockets) return false;
     int socket = ItemHelper.getFirstEmptySocket(itemStack, player);
     if (GemItem.hasGem(itemStack, socket)) return false;
     return getBonus(player, itemStack, gemStack) != null;

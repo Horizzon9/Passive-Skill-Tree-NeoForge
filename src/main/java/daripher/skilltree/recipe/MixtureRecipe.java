@@ -27,13 +27,12 @@ public class MixtureRecipe extends CustomRecipe implements SkillRequiringRecipe 
     for (int slot = 0; slot < input.size(); slot++) {
       ItemStack stackInSlot = input.getItem(slot);
       if (stackInSlot.isEmpty()) continue;
-      if (PotionHelper.isPotion(stackInSlot) && !PotionHelper.isMixture(stackInSlot)) {
-        potionsCount++;
-        if (potionStack1.isEmpty()) {
-          potionStack1 = stackInSlot;
-        } else {
-          potionStack2 = stackInSlot;
-        }
+      if (!PotionHelper.isPotion(stackInSlot) || PotionHelper.isMixture(stackInSlot)) return false;
+      potionsCount++;
+      if (potionStack1.isEmpty()) {
+        potionStack1 = stackInSlot;
+      } else {
+        potionStack2 = stackInSlot;
       }
     }
     if (PotionHelper.getMobEffects(potionStack1).isEmpty()

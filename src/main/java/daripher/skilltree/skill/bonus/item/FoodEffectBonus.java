@@ -28,7 +28,7 @@ public final class FoodEffectBonus implements ItemBonus<FoodEffectBonus> {
   @Override
   public boolean canMerge(ItemBonus<?> other) {
     if (!(other instanceof FoodEffectBonus otherBonus)) return false;
-    return otherBonus.effect.getEffect() == effect.getEffect();
+    return otherBonus.effect.getEffect().equals(effect.getEffect());
   }
 
   @Override

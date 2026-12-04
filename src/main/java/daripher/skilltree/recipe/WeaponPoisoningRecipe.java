@@ -34,7 +34,11 @@ public class WeaponPoisoningRecipe extends CustomRecipe implements SkillRequirin
         weaponsCount++;
         continue;
       }
-      if (isPoison(stackInSlot)) poisonsCount++;
+      if (isPoison(stackInSlot)) {
+        poisonsCount++;
+        continue;
+      }
+      return false;
     }
     return weaponsCount == 1 && poisonsCount == 1;
   }

@@ -45,6 +45,7 @@ public class GemInsertionRecipe extends SmithingTransformRecipe {
   }
 
   private boolean canCraftIn(@NotNull SmithingRecipeInput input) {
+    if (!input.template().isEmpty()) return false;
     Player player = RecipePlayerHolder.get();
     if (player == null) return false;
     ItemStack base = input.base();

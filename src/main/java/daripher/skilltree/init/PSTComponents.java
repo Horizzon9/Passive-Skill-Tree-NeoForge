@@ -69,7 +69,7 @@ public class PSTComponents {
           "arrows",
           builder ->
               builder
-                  .persistent(ItemStack.CODEC)
+                  .persistent(ItemStack.OPTIONAL_CODEC)
                   .networkSynchronized(ItemStack.OPTIONAL_STREAM_CODEC));
   public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> ARROWS_COUNT =
       REGISTRY.registerComponentType(

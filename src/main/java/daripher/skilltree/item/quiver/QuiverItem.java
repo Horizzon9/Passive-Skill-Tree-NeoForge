@@ -152,13 +152,26 @@ public class QuiverItem extends Item implements ICurioItem, ItemBonusProvider {
   }
 
   public static void setArrows(ItemStack stack, ItemStack arrows, int count) {
+    if (arrows.isEmpty() || count <= 0) {
+      clearArrows(stack);
+      return;
+    }
     arrows = arrows.copy();
     arrows.setCount(1);
     stack.set(PSTComponents.ARROWS.get(), arrows);
     setArrowsCount(stack, count);
   }
 
+  public static void clearArrows(ItemStack stack) {
+    stack.remove(PSTComponents.ARROWS.get());
+    stack.remove(PSTComponents.ARROWS_COUNT.get());
+  }
+
   public static void setArrows(ItemStack stack, ItemStack arrow) {
+    if (arrow.isEmpty()) {
+      stack.remove(PSTComponents.ARROWS.get());
+      return;
+    }
     stack.set(PSTComponents.ARROWS.get(), arrow.copy());
   }
 
@@ -167,7 +180,12 @@ public class QuiverItem extends Item implements ICurioItem, ItemBonusProvider {
   }
 
   public static void addArrows(ItemStack stack, int count) {
-    setArrowsCount(stack, getArrowsCount(stack) + count);
+    int total = getArrowsCount(stack) + count;
+    if (total <= 0) {
+      clearArrows(stack);
+      return;
+    }
+    setArrowsCount(stack, total);
   }
 
   @Override
