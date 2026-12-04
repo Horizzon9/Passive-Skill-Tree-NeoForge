@@ -45,7 +45,7 @@
           "skill_bonus": {
             "type": "skilltree:attribute",
             "amount": 0.1,
-            "attribute": "minecraft:generic.luck",
+            "attribute": "minecraft:luck",
             "id": "e5e35d64-db74-4caf-9c89-6c963ef612ad",
             "name": "Citrine",
             "operation": 0,
@@ -117,7 +117,7 @@
           "skill_bonus": {
             "type": "skilltree:attribute",
             "amount": 0.01,
-            "attribute": "minecraft:generic.luck",
+            "attribute": "minecraft:luck",
             "id": "a4fe4ee6-9340-457a-bd04-0965911198e9",
             "name": "Citrine",
             "operation": 1,

@@ -28,7 +28,7 @@ public abstract class ResultSlotMixin extends Slot {
   public ItemStack getItem() {
     ItemStack stack = super.getItem();
     if (stack.isEmpty() || stack == skilltree$processedStack) return stack;
-    if (player == null || player.level().isClientSide) return stack;
+    if (player == null || player.level().isClientSide()) return stack;
     ItemStack processed = ItemProductionLib.itemProduced(stack.copy(), player);
     skilltree$processedStack = processed;
     container.setItem(getContainerSlot(), processed);

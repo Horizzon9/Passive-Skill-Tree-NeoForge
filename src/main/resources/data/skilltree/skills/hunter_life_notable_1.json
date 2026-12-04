@@ -4,7 +4,7 @@
     {
       "type": "skilltree:attribute",
       "amount": 0.1,
-      "attribute": "minecraft:generic.max_health",
+      "attribute": "minecraft:max_health",
       "id": "b81f4f48-f81c-409b-a4bc-a13b560e0e3f",
       "name": "SkillBonus",
       "operation": 0,

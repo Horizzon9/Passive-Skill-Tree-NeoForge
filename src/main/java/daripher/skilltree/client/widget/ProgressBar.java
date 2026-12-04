@@ -9,8 +9,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
 
 public class ProgressBar extends Button {
@@ -32,7 +33,7 @@ public class ProgressBar extends Button {
   }
 
   @Override
-  public void renderWidget(
+  protected void renderContents(
       @NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
     renderBackground(graphics);
     renderCurrentLevel(graphics);
@@ -43,10 +44,21 @@ public class ProgressBar extends Button {
   protected void renderBackground(GuiGraphics graphics) {
     float experienceProgress = getExperienceProgress();
     int filledBarWidth = (int) (experienceProgress * 183);
-    ResourceLocation texture = ResourceLocation.parse("skilltree:textures/screen/progress_bars.png");
-    graphics.blit(texture, getX() + 26, getY() + 7, 0, 0, 182, 5);
+    Identifier texture = Identifier.parse("skilltree:textures/screen/progress_bars.png");
+    graphics.blit(
+        RenderPipelines.GUI_TEXTURED, texture, getX() + 26, getY() + 7, 0, 0, 182, 5, 256, 256);
     if (filledBarWidth == 0) return;
-    graphics.blit(texture, getX() + 26, getY() + 7, 0, 5, filledBarWidth, 5);
+    graphics.blit(
+        RenderPipelines.GUI_TEXTURED,
+        texture,
+        getX() + 26,
+        getY() + 7,
+        0,
+        5,
+        filledBarWidth,
+        5,
+        256,
+        256);
   }
 
   protected void renderProgress(GuiGraphics graphics) {

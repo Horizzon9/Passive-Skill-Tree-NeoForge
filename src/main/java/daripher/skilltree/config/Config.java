@@ -3,7 +3,7 @@ package daripher.skilltree.config;
 import daripher.skilltree.SkillTreeMod;
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import net.neoforged.neoforge.common.ModConfigSpec.ConfigValue;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -138,7 +138,7 @@ public class Config {
 
   static boolean validateItemName(Object object) {
     return object instanceof String name
-        && BuiltInRegistries.ITEM.containsKey(ResourceLocation.parse(name));
+        && BuiltInRegistries.ITEM.containsKey(Identifier.parse(name));
   }
 
   @SubscribeEvent

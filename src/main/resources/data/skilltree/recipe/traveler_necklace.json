@@ -3,12 +3,8 @@
   "category": "misc",
   "group": "traveler_necklace",
   "key": {
-    "#": {
-      "item": "minecraft:feather"
-    },
-    "n": {
-      "tag": "c:nuggets/gold"
-    }
+    "#": "minecraft:feather",
+    "n": "#c:nuggets/gold"
   },
   "pattern": [
     "nnn",

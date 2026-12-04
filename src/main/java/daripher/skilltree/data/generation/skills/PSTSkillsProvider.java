@@ -34,7 +34,7 @@ import net.minecraft.data.DataGenerator;
 import net.minecraft.data.DataProvider;
 import net.minecraft.data.PackOutput;
 import net.minecraft.core.Holder;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -45,7 +45,7 @@ import org.jetbrains.annotations.NotNull;
 import top.theillusivec4.curios.api.SlotAttribute;
 
 public class PSTSkillsProvider implements DataProvider {
-  private final Map<ResourceLocation, PassiveSkill> skills = new HashMap<>();
+  private final Map<Identifier, PassiveSkill> skills = new HashMap<>();
   private final PackOutput packOutput;
   private final String[] playerClasses =
       new String[] {"alchemist", "hunter", "enchanter", "cook", "blacksmith", "miner"};
@@ -297,7 +297,7 @@ public class PSTSkillsProvider implements DataProvider {
             new PotionCondition(PotionCondition.Type.HARMFUL), new PotionAmplificationBonus(0.5f)));
     addSkillBonus(
         "alchemist_offensive_crafting_keystone_1",
-        new RecipeUnlockBonus(ResourceLocation.parse("skilltree:weapon_poisoning")));
+        new RecipeUnlockBonus(Identifier.parse("skilltree:weapon_poisoning")));
     addSkillBranchBonuses("alchemist_healing", new HealingBonus(1f, 0.1f), 1, 4);
     addSkillBonus(
         "alchemist_healing_notable_1",
@@ -305,7 +305,7 @@ public class PSTSkillsProvider implements DataProvider {
             1f, 2f, new ItemUsedEventListener(new PotionCondition(PotionCondition.Type.ANY))));
     addSkillBonus(
         "alchemist_crafting_notable_1",
-        new RecipeUnlockBonus(ResourceLocation.parse("skilltree:potion_mixing")));
+        new RecipeUnlockBonus(Identifier.parse("skilltree:potion_mixing")));
     addSkillBonus(
         "alchemist_defensive_keystone_1",
         createAttributeBonus(EVASION, 2, ADD_VALUE)
@@ -1375,8 +1375,8 @@ public class PSTSkillsProvider implements DataProvider {
     getSkill(playerClass + "_" + skillName1).connect(getSkill(playerClass + "_" + skillName2));
   }
 
-  private ResourceLocation getSkillId(String skillName) {
-    return ResourceLocation.fromNamespaceAndPath(SkillTreeMod.MOD_ID, skillName);
+  private Identifier getSkillId(String skillName) {
+    return Identifier.fromNamespaceAndPath(SkillTreeMod.MOD_ID, skillName);
   }
 
   private void addSkill(String playerClass, String skillName, String iconName, int buttonSize) {
@@ -1384,36 +1384,36 @@ public class PSTSkillsProvider implements DataProvider {
   }
 
   private void addGateway(String playerClass) {
-    ResourceLocation skillId = ResourceLocation.fromNamespaceAndPath(SkillTreeMod.MOD_ID, playerClass + "_gateway");
-    ResourceLocation backgroundTexture =
-        ResourceLocation.fromNamespaceAndPath(SkillTreeMod.MOD_ID, "textures/icons/background/gateway.png");
-    ResourceLocation iconTexture =
-        ResourceLocation.fromNamespaceAndPath(SkillTreeMod.MOD_ID, "textures/icons/void.png");
-    ResourceLocation borderTexture =
-        ResourceLocation.fromNamespaceAndPath(SkillTreeMod.MOD_ID, "textures/tooltip/gateway.png");
+    Identifier skillId = Identifier.fromNamespaceAndPath(SkillTreeMod.MOD_ID, playerClass + "_gateway");
+    Identifier backgroundTexture =
+        Identifier.fromNamespaceAndPath(SkillTreeMod.MOD_ID, "textures/icons/background/gateway.png");
+    Identifier iconTexture =
+        Identifier.fromNamespaceAndPath(SkillTreeMod.MOD_ID, "textures/icons/void.png");
+    Identifier borderTexture =
+        Identifier.fromNamespaceAndPath(SkillTreeMod.MOD_ID, "textures/tooltip/gateway.png");
     PassiveSkill skill =
         new PassiveSkill(skillId, 30, backgroundTexture, iconTexture, borderTexture, false);
     skills.put(skillId, skill);
   }
 
   private void addGatewayConnection(String gatewayId1, String gatewayId2) {
-    getSkill(gatewayId1).getLongConnections().add(ResourceLocation.fromNamespaceAndPath("skilltree", gatewayId2));
+    getSkill(gatewayId1).getLongConnections().add(Identifier.fromNamespaceAndPath("skilltree", gatewayId2));
   }
 
   private void addSkill(String name, String icon, int size) {
-    ResourceLocation skillId = ResourceLocation.fromNamespaceAndPath(SkillTreeMod.MOD_ID, name);
+    Identifier skillId = Identifier.fromNamespaceAndPath(SkillTreeMod.MOD_ID, name);
     String background =
         name.endsWith("class") || name.endsWith("subclass_1") || name.endsWith("subclass_2")
             ? "class"
             : size == 32 ? "keystone" : size == 20 ? "notable" : "lesser";
-    ResourceLocation backgroundTexture =
-        ResourceLocation.fromNamespaceAndPath(
+    Identifier backgroundTexture =
+        Identifier.fromNamespaceAndPath(
             SkillTreeMod.MOD_ID, "textures/icons/background/" + background + ".png");
-    ResourceLocation iconTexture =
-        ResourceLocation.fromNamespaceAndPath(SkillTreeMod.MOD_ID, "textures/icons/" + icon + ".png");
+    Identifier iconTexture =
+        Identifier.fromNamespaceAndPath(SkillTreeMod.MOD_ID, "textures/icons/" + icon + ".png");
     String border = size == 32 ? "keystone" : size == 20 ? "notable" : "lesser";
-    ResourceLocation borderTexture =
-        ResourceLocation.fromNamespaceAndPath(SkillTreeMod.MOD_ID, "textures/tooltip/" + border + ".png");
+    Identifier borderTexture =
+        Identifier.fromNamespaceAndPath(SkillTreeMod.MOD_ID, "textures/tooltip/" + border + ".png");
     skills.put(
         skillId,
         new PassiveSkill(
@@ -1437,11 +1437,11 @@ public class PSTSkillsProvider implements DataProvider {
   }
 
   public String getPath(PassiveSkill skill) {
-    ResourceLocation id = skill.getId();
+    Identifier id = skill.getId();
     return "data/%s/skills/%s.json".formatted(id.getNamespace(), id.getPath());
   }
 
-  public Map<ResourceLocation, PassiveSkill> getSkills() {
+  public Map<Identifier, PassiveSkill> getSkills() {
     return skills;
   }
 

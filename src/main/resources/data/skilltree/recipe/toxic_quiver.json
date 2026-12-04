@@ -3,15 +3,9 @@
   "category": "equipment",
   "group": "toxic_quiver",
   "key": {
-    "#": {
-      "item": "minecraft:fermented_spider_eye"
-    },
-    "l": {
-      "item": "minecraft:leather"
-    },
-    "s": {
-      "item": "minecraft:string"
-    }
+    "#": "minecraft:fermented_spider_eye",
+    "l": "minecraft:leather",
+    "s": "minecraft:string"
   },
   "pattern": [
     "#ls",

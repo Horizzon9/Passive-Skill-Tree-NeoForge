@@ -1,7 +1,7 @@
 plugins {
     id 'java-library'
     id 'idea'
-    id 'net.neoforged.moddev' version '2.0.148'
+    id 'net.neoforged.moddev' version '2.0.149'
 }
 
 version = project.mod_version
@@ -37,6 +37,10 @@ neoForge {
     }
 
     runs {
+        configureEach {
+            systemProperty 'user.language', 'en'
+            systemProperty 'user.country', 'US'
+        }
         client {
             client()
             gameDirectory = project.file('run')
@@ -47,7 +51,7 @@ neoForge {
             programArgument '--nogui'
         }
         data {
-            data()
+            clientData()
             gameDirectory = project.file('run')
             programArguments.addAll '--mod', project.mod_id, '--all', '--output', file('src/generated/resources/').getAbsolutePath(), '--existing', file('src/main/resources/').getAbsolutePath()
         }
@@ -66,14 +70,11 @@ sourceSets.main.resources {
 
 dependencies {
     compileOnly "maven.modrinth:curios:${curios_version}"
-    compileOnly "maven.modrinth:apothic-attributes:${apothic_attributes_version}"
-    compileOnly "maven.modrinth:placebo:${placebo_version}"
     compileOnly "maven.modrinth:jei:${jei_version}"
     compileOnly "maven.modrinth:easy-magic:${easymagic_version}"
     runtimeOnly "maven.modrinth:curios:${curios_version}"
     runtimeOnly "maven.modrinth:attributefix:${attributefix_version}"
     runtimeOnly "maven.modrinth:prickle:${prickle_version}"
-    runtimeOnly "maven.modrinth:bookshelf-lib:${bookshelf_version}"
 }
 
 var generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {

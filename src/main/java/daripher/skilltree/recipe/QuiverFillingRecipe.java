@@ -12,7 +12,6 @@ import net.minecraft.world.item.crafting.CraftingBookCategory;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CustomRecipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
-import net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 
@@ -41,7 +40,8 @@ public class QuiverFillingRecipe extends CustomRecipe {
   }
 
   @Override
-  public @NotNull ItemStack assemble(CraftingInput input, @NotNull HolderLookup.Provider registries) {
+  public @NotNull ItemStack assemble(
+      CraftingInput input, @NotNull HolderLookup.Provider registries) {
     ItemStack quiver = ItemStack.EMPTY;
     ItemStack arrows = ItemStack.EMPTY;
     for (int slot = 0; slot < input.size(); slot++) {
@@ -76,26 +76,24 @@ public class QuiverFillingRecipe extends CustomRecipe {
           leftover.setCount(stack.getCount() - arrowsTaken);
           remaining.set(slot, leftover);
         }
-      } else if (stack.hasCraftingRemainingItem()) {
-        remaining.set(slot, stack.getCraftingRemainingItem());
+      } else {
+        ItemStack remainder = stack.getCraftingRemainder();
+        if (!remainder.isEmpty()) {
+          remaining.set(slot, remainder);
+        }
       }
     }
     return remaining;
   }
 
   @Override
-  public boolean canCraftInDimensions(int width, int height) {
-    return width * height >= 2;
-  }
-
-  @Override
-  public @NotNull RecipeSerializer<?> getSerializer() {
+  public @NotNull RecipeSerializer<QuiverFillingRecipe> getSerializer() {
     return PSTRecipeSerializers.QUIVER_FILLING.get();
   }
 
   public static class Serializer implements RecipeSerializer<QuiverFillingRecipe> {
     private final RecipeSerializer<QuiverFillingRecipe> delegate =
-        new SimpleCraftingRecipeSerializer<>(QuiverFillingRecipe::new);
+        new CustomRecipe.Serializer<>(QuiverFillingRecipe::new);
 
     @Override
     public @NotNull com.mojang.serialization.MapCodec<QuiverFillingRecipe> codec() {

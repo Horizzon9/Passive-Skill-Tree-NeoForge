@@ -5,7 +5,7 @@ import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -14,7 +14,7 @@ import com.mojang.serialization.Codec;
 
 public class PSTComponents {
   public static final DeferredRegister.DataComponents REGISTRY =
-      DeferredRegister.createDataComponents(SkillTreeMod.MOD_ID);
+      DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, SkillTreeMod.MOD_ID);
 
   public static final DeferredHolder<DataComponentType<?>, DataComponentType<java.util.List<CompoundTag>>>
       SKILL_BONUSES =
@@ -40,22 +40,22 @@ public class PSTComponents {
                   builder
                       .persistent(Codec.list(CompoundTag.CODEC))
                       .networkSynchronized(ByteBufCodecs.COMPOUND_TAG.apply(ByteBufCodecs.list())));
-  public static final DeferredHolder<DataComponentType<?>, DataComponentType<java.util.List<ResourceLocation>>>
+  public static final DeferredHolder<DataComponentType<?>, DataComponentType<java.util.List<Identifier>>>
       GEMS =
           REGISTRY.registerComponentType(
               "gems",
               builder ->
                   builder
-                      .persistent(Codec.list(ResourceLocation.CODEC))
-                      .networkSynchronized(ResourceLocation.STREAM_CODEC.apply(ByteBufCodecs.list())));
-  public static final DeferredHolder<DataComponentType<?>, DataComponentType<ResourceLocation>>
+                      .persistent(Codec.list(Identifier.CODEC))
+                      .networkSynchronized(Identifier.STREAM_CODEC.apply(ByteBufCodecs.list())));
+  public static final DeferredHolder<DataComponentType<?>, DataComponentType<Identifier>>
       GEM_TYPE =
           REGISTRY.registerComponentType(
               "gem_type",
               builder ->
                   builder
-                      .persistent(ResourceLocation.CODEC)
-                      .networkSynchronized(ResourceLocation.STREAM_CODEC));
+                      .persistent(Identifier.CODEC)
+                      .networkSynchronized(Identifier.STREAM_CODEC));
   public static final DeferredHolder<DataComponentType<?>, DataComponentType<java.util.List<MobEffectInstance>>>
       POISONS =
           REGISTRY.registerComponentType(

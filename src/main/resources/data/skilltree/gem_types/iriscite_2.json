@@ -12,7 +12,7 @@
                 "skill_bonus": {
                   "type": "skilltree:attribute",
                   "amount": 0.30000000447034836,
-                  "attribute": "minecraft:generic.luck",
+                  "attribute": "minecraft:luck",
                   "id": "6a1fa37c-e653-4284-bcae-9578421d506f",
                   "name": "Citrine",
                   "operation": 0,
@@ -34,7 +34,7 @@
                 "skill_bonus": {
                   "type": "skilltree:attribute",
                   "amount": 0.029999999329447746,
-                  "attribute": "minecraft:generic.luck",
+                  "attribute": "minecraft:luck",
                   "id": "79a48ae7-e425-42ba-99da-cc74af7e217c",
                   "name": "Citrine",
                   "operation": 1,
@@ -248,7 +248,7 @@
                 "skill_bonus": {
                   "type": "skilltree:attribute",
                   "amount": 0.029999999329447746,
-                  "attribute": "minecraft:generic.max_health",
+                  "attribute": "minecraft:max_health",
                   "id": "707a838a-afd5-491f-ad5b-3646d296c63e",
                   "name": "Ruby",
                   "operation": 1,
@@ -336,7 +336,7 @@
                 "skill_bonus": {
                   "type": "skilltree:attribute",
                   "amount": 0.029999999329447746,
-                  "attribute": "minecraft:generic.attack_speed",
+                  "attribute": "minecraft:attack_speed",
                   "id": "0688a35e-a715-45c3-bdb7-1e7f05294853",
                   "name": "Jade",
                   "operation": 1,
@@ -358,7 +358,7 @@
                 "skill_bonus": {
                   "type": "skilltree:attribute",
                   "amount": 0.029999999329447746,
-                  "attribute": "minecraft:generic.movement_speed",
+                  "attribute": "minecraft:movement_speed",
                   "id": "545b7b99-939d-4c9b-b110-e68fc0e3d61e",
                   "name": "Jade",
                   "operation": 1,
@@ -393,7 +393,7 @@
                 "skill_bonus": {
                   "type": "skilltree:attribute",
                   "amount": 0.30000000447034836,
-                  "attribute": "minecraft:generic.armor_toughness",
+                  "attribute": "minecraft:armor_toughness",
                   "id": "bdddbdca-7bcc-493a-90f9-d3542df4b0c2",
                   "name": "Sapphire",
                   "operation": 0,
@@ -475,7 +475,7 @@
                 "skill_bonus": {
                   "type": "skilltree:attribute",
                   "amount": 0.029999999329447746,
-                  "attribute": "minecraft:generic.knockback_resistance",
+                  "attribute": "minecraft:knockback_resistance",
                   "id": "4aeb6b19-fe82-415e-8490-ca7b310d14c8",
                   "name": "Sapphire",
                   "operation": 0,
@@ -497,7 +497,7 @@
                 "skill_bonus": {
                   "type": "skilltree:attribute",
                   "amount": 0.029999999329447746,
-                  "attribute": "minecraft:generic.armor",
+                  "attribute": "minecraft:armor",
                   "id": "1985fa1a-8e3b-4f55-b106-8ed41f93d378",
                   "name": "Sapphire",
                   "operation": 1,

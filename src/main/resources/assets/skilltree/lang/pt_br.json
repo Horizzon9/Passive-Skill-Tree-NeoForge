@@ -109,6 +109,7 @@
   "item.skilltree.wisdom_scroll": "Pergaminho da Sabedoria",
   "item.skilltree.wisdom_scroll.tooltip": "Consede um ponto de Abilidade Passiva",
   "key.categories.skilltree": "Arvore de Abilidade Passiva",
+  "key.category.skilltree.skilltree": "Arvore de Abilidade Passiva",
   "key.display_skill_tree": "Arvore de Abilidade Aberta",
   "player.armor_per_evasion_bonus": "Armadura por chance de evasão",
   "player.armor_per_gem_in_chestplate": "Armadura por Gema no Peitoral",

@@ -24,6 +24,9 @@ import daripher.skilltree.item.quiver.ToxicQuiverItem;
 import daripher.skilltree.item.ring.CopperRingItem;
 import daripher.skilltree.item.ring.GoldenRingItem;
 import daripher.skilltree.item.ring.IronRingItem;
+import java.util.function.Function;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Item;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -33,48 +36,55 @@ public class PSTItems {
   public static final DeferredRegister<Item> REGISTRY =
       DeferredRegister.create(BuiltInRegistries.ITEM, SkillTreeMod.MOD_ID);
 
-  public static final DeferredHolder<Item, Item> GEM = REGISTRY.register("gem", GemItem::new);
+  public static final DeferredHolder<Item, Item> GEM = register("gem", GemItem::new);
   public static final DeferredHolder<Item, Item> WISDOM_SCROLL =
-      REGISTRY.register("wisdom_scroll", WisdomScrollItem::new);
+      register("wisdom_scroll", WisdomScrollItem::new);
   public static final DeferredHolder<Item, Item> AMNESIA_SCROLL =
-      REGISTRY.register("amnesia_scroll", AmnesiaScrollItem::new);
+      register("amnesia_scroll", AmnesiaScrollItem::new);
   public static final DeferredHolder<Item, Item> COPPER_RING =
-      REGISTRY.register("copper_ring", CopperRingItem::new);
+      register("copper_ring", CopperRingItem::new);
   public static final DeferredHolder<Item, Item> IRON_RING =
-      REGISTRY.register("iron_ring", IronRingItem::new);
+      register("iron_ring", IronRingItem::new);
   public static final DeferredHolder<Item, Item> GOLDEN_RING =
-      REGISTRY.register("golden_ring", GoldenRingItem::new);
+      register("golden_ring", GoldenRingItem::new);
   public static final DeferredHolder<Item, Item> SIMPLE_NECKLACE =
-      REGISTRY.register("simple_necklace", SimpleNecklace::new);
+      register("simple_necklace", SimpleNecklace::new);
   public static final DeferredHolder<Item, Item> TRAVELER_NECKLACE =
-      REGISTRY.register("traveler_necklace", TravelerNecklace::new);
+      register("traveler_necklace", TravelerNecklace::new);
   public static final DeferredHolder<Item, Item> FISHERMAN_NECKLACE =
-      REGISTRY.register("fisherman_necklace", FishermanNecklace::new);
+      register("fisherman_necklace", FishermanNecklace::new);
   public static final DeferredHolder<Item, Item> ASSASSIN_NECKLACE =
-      REGISTRY.register("assassin_necklace", AssassinNecklace::new);
+      register("assassin_necklace", AssassinNecklace::new);
   public static final DeferredHolder<Item, Item> HEALER_NECKLACE =
-      REGISTRY.register("healer_necklace", HealerNecklace::new);
+      register("healer_necklace", HealerNecklace::new);
   public static final DeferredHolder<Item, Item> SCHOLAR_NECKLACE =
-      REGISTRY.register("scholar_necklace", ScholarNecklace::new);
+      register("scholar_necklace", ScholarNecklace::new);
   public static final DeferredHolder<Item, Item> ARSONIST_NECKLACE =
-      REGISTRY.register("arsonist_necklace", ArsonistNecklace::new);
-  public static final DeferredHolder<Item, Item> QUIVER = REGISTRY.register("quiver", () -> new QuiverItem());
+      register("arsonist_necklace", ArsonistNecklace::new);
+  public static final DeferredHolder<Item, Item> QUIVER = register("quiver", QuiverItem::new);
   public static final DeferredHolder<Item, Item> FIERY_QUIVER =
-      REGISTRY.register("fiery_quiver", FieryQuiverItem::new);
+      register("fiery_quiver", FieryQuiverItem::new);
   public static final DeferredHolder<Item, Item> ARMORED_QUIVER =
-      REGISTRY.register("armored_quiver", ArmoredQuiverItem::new);
+      register("armored_quiver", ArmoredQuiverItem::new);
   public static final DeferredHolder<Item, Item> GILDED_QUIVER =
-      REGISTRY.register("gilded_quiver", GildedQuiverItem::new);
+      register("gilded_quiver", GildedQuiverItem::new);
   public static final DeferredHolder<Item, Item> TOXIC_QUIVER =
-      REGISTRY.register("toxic_quiver", ToxicQuiverItem::new);
+      register("toxic_quiver", ToxicQuiverItem::new);
   public static final DeferredHolder<Item, Item> DIAMOND_QUIVER =
-      REGISTRY.register("diamond_quiver", DiamondQuiverItem::new);
+      register("diamond_quiver", DiamondQuiverItem::new);
   public static final DeferredHolder<Item, Item> HEALING_QUIVER =
-      REGISTRY.register("healing_quiver", HealingQuiverItem::new);
+      register("healing_quiver", HealingQuiverItem::new);
   public static final DeferredHolder<Item, Item> SILENT_QUIVER =
-      REGISTRY.register("silent_quiver", SilentQuiverItem::new);
+      register("silent_quiver", SilentQuiverItem::new);
   public static final DeferredHolder<Item, Item> BONE_QUIVER =
-      REGISTRY.register("bone_quiver", BoneQuiverItem::new);
+      register("bone_quiver", BoneQuiverItem::new);
   public static final DeferredHolder<Item, Item> COPPER_NUGGET =
-      REGISTRY.register("copper_nugget", ResourceItem::new);
+      register("copper_nugget", ResourceItem::new);
+
+  private static DeferredHolder<Item, Item> register(
+      String name, Function<Item.Properties, ? extends Item> factory) {
+    return REGISTRY.register(
+        name,
+        id -> factory.apply(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id))));
+  }
 }

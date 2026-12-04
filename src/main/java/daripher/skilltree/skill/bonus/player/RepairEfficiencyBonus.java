@@ -165,7 +165,7 @@ public final class RepairEfficiencyBonus implements SkillBonus<RepairEfficiencyB
     @Override
     public RepairEfficiencyBonus deserialize(CompoundTag tag) {
       ItemCondition condition = SerializationHelper.deserializeItemCondition(tag);
-      float multiplier = tag.getFloat("multiplier");
+      float multiplier = tag.getFloatOr("multiplier", 0f);
       return new RepairEfficiencyBonus(condition, multiplier);
     }
 

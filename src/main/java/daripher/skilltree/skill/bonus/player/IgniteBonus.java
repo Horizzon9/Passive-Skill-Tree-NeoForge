@@ -187,8 +187,8 @@ public final class IgniteBonus implements EventListenerBonus<IgniteBonus> {
 
     @Override
     public IgniteBonus deserialize(CompoundTag tag) {
-      float chance = tag.getFloat("chance");
-      int duration = tag.getInt("duration");
+      float chance = tag.getFloatOr("chance", 0f);
+      int duration = tag.getIntOr("duration", 0);
       IgniteBonus bonus = new IgniteBonus(chance, duration);
       bonus.eventListener = SerializationHelper.deserializeEventListener(tag);
       return bonus;

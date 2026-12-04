@@ -16,6 +16,7 @@ import daripher.skilltree.skill.bonus.event.EvasionEventListener;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
@@ -27,8 +28,8 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.AbstractArrow;
-import net.minecraft.world.entity.projectile.ThrownTrident;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
+import net.minecraft.world.entity.projectile.arrow.ThrownTrident;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.event.GrindstoneEvent;
@@ -46,7 +47,7 @@ public class AttributeEvents {
   @SubscribeEvent
   public static void applyLifeRegenerationBonus(PlayerTickEvent.Pre event) {
     Player player = event.getEntity();
-    if (player.level().isClientSide) return;
+    if (player.level().isClientSide()) return;
     if (player.getFoodData().getFoodLevel() == 0) return;
     float lifeRegeneration = (float) player.getAttributeValue(PSTAttributes.REGENERATION);
     if (player.getHealth() != player.getMaxHealth() && player.tickCount % 20 == 0) {
@@ -93,8 +94,10 @@ public class AttributeEvents {
     PlayerHelper.hurtShield(player, shield, damage);
     if (damageSource.is(DamageTypeTags.IS_PROJECTILE)) return;
     if (!(attacker instanceof LivingEntity livingAttacker)) return;
-    LivingEntityAccessor entityAccessor = (LivingEntityAccessor) player;
-    entityAccessor.invokeBlockUsingShield(livingAttacker);
+    if (player.level() instanceof ServerLevel serverLevel) {
+      LivingEntityAccessor entityAccessor = (LivingEntityAccessor) player;
+      entityAccessor.invokeBlockUsingItem(serverLevel, livingAttacker);
+    }
   }
 
   @SubscribeEvent
@@ -138,7 +141,7 @@ public class AttributeEvents {
   @SubscribeEvent
   public static void applyExperiencePerMinuteBonus(PlayerTickEvent.Pre event) {
     Player player = event.getEntity();
-    if (player.level().isClientSide) return;
+    if (player.level().isClientSide()) return;
     float bonus = (float) (player.getAttributeValue(PSTAttributes.EXP_PER_MINUTE));
     int frequency = Math.max((int) (1200 / bonus), 1);
     if (player.tickCount % frequency == 0) {

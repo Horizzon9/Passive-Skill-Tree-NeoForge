@@ -5,7 +5,7 @@ import daripher.skilltree.client.tooltip.TooltipHelper;
 import daripher.skilltree.client.widget.editor.SkillTreeEditor;
 import daripher.skilltree.skill.PassiveSkill;
 import net.minecraft.ChatFormatting;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public class SkillTexturesEditor extends EditorMenu {
   public SkillTexturesEditor(SkillTreeEditor editor, EditorMenu previousMenu) {
@@ -50,17 +50,17 @@ public class SkillTexturesEditor extends EditorMenu {
     }
   }
 
-  private void setFrameTextures(ResourceLocation value) {
+  private void setFrameTextures(Identifier value) {
     editor.getSelectedSkills().forEach(s -> s.setBackgroundTexture(value));
     editor.saveSelectedSkills();
   }
 
-  private void setTooltipFrameTextures(ResourceLocation value) {
+  private void setTooltipFrameTextures(Identifier value) {
     editor.getSelectedSkills().forEach(s -> s.setBorderTexture(value));
     editor.saveSelectedSkills();
   }
 
-  private void setIconTextures(ResourceLocation value) {
+  private void setIconTextures(Identifier value) {
     editor.getSelectedSkills().forEach(s -> s.setIconTexture(value));
     editor.saveSelectedSkills();
   }

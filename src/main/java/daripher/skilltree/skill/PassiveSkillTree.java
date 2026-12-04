@@ -2,22 +2,22 @@ package daripher.skilltree.skill;
 
 import java.util.*;
 import javax.annotation.Nullable;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public class PassiveSkillTree {
-  private final List<ResourceLocation> skillIds = new ArrayList<>();
-  private final ResourceLocation id;
+  private final List<Identifier> skillIds = new ArrayList<>();
+  private final Identifier id;
   private @Nullable Map<String, Integer> skillLimitations;
 
-  public PassiveSkillTree(ResourceLocation id) {
+  public PassiveSkillTree(Identifier id) {
     this.id = id;
   }
 
-  public ResourceLocation getId() {
+  public Identifier getId() {
     return id;
   }
 
-  public List<ResourceLocation> getSkillIds() {
+  public List<Identifier> getSkillIds() {
     return skillIds;
   }
 

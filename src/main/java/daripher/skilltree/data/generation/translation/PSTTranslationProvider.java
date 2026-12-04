@@ -14,7 +14,7 @@ import java.util.Arrays;
 import javax.annotation.Nullable;
 import net.minecraft.core.Holder;
 import net.minecraft.data.DataGenerator;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -64,110 +64,110 @@ public abstract class PSTTranslationProvider extends LanguageProvider {
   }
 
   protected void add(LivingCondition.Serializer condition, String value) {
-    ResourceLocation id = PSTRegistries.LIVING_CONDITIONS.get().getKey(condition);
+    Identifier id = PSTRegistries.LIVING_CONDITIONS.get().getKey(condition);
     assert id != null;
     String key = "living_condition.%s.%s".formatted(id.getNamespace(), id.getPath());
     add(key, value);
   }
 
   protected void add(LivingCondition.Serializer condition, String type, String value) {
-    ResourceLocation id = PSTRegistries.LIVING_CONDITIONS.get().getKey(condition);
+    Identifier id = PSTRegistries.LIVING_CONDITIONS.get().getKey(condition);
     assert id != null;
     String key = "living_condition.%s.%s.%s".formatted(id.getNamespace(), id.getPath(), type);
     add(key, value);
   }
 
   protected void add(SkillEventListener.Serializer condition, String value) {
-    ResourceLocation id = PSTRegistries.EVENT_LISTENERS.get().getKey(condition);
+    Identifier id = PSTRegistries.EVENT_LISTENERS.get().getKey(condition);
     assert id != null;
     String key = "event_listener.%s.%s".formatted(id.getNamespace(), id.getPath());
     add(key, value);
   }
 
   protected void add(SkillEventListener.Serializer condition, String type, String value) {
-    ResourceLocation id = PSTRegistries.EVENT_LISTENERS.get().getKey(condition);
+    Identifier id = PSTRegistries.EVENT_LISTENERS.get().getKey(condition);
     assert id != null;
     String key = "event_listener.%s.%s.%s".formatted(id.getNamespace(), id.getPath(), type);
     add(key, value);
   }
 
   protected void add(DamageCondition.Serializer condition, String type, String value) {
-    ResourceLocation id = PSTRegistries.DAMAGE_CONDITIONS.get().getKey(condition);
+    Identifier id = PSTRegistries.DAMAGE_CONDITIONS.get().getKey(condition);
     assert id != null;
     String key = "damage_condition.%s.%s.%s".formatted(id.getNamespace(), id.getPath(), type);
     add(key, value);
   }
 
   protected void add(DamageCondition.Serializer condition, String value) {
-    ResourceLocation id = PSTRegistries.DAMAGE_CONDITIONS.get().getKey(condition);
+    Identifier id = PSTRegistries.DAMAGE_CONDITIONS.get().getKey(condition);
     assert id != null;
     String key = "damage_condition.%s.%s".formatted(id.getNamespace(), id.getPath());
     add(key, value);
   }
 
   protected void add(LivingMultiplier.Serializer multiplier, String value) {
-    ResourceLocation id = PSTRegistries.LIVING_MULTIPLIERS.get().getKey(multiplier);
+    Identifier id = PSTRegistries.LIVING_MULTIPLIERS.get().getKey(multiplier);
     assert id != null;
     String key = "skill_bonus_multiplier.%s.%s".formatted(id.getNamespace(), id.getPath());
     add(key, value);
   }
 
   protected void add(LivingMultiplier.Serializer multiplier, String type, String value) {
-    ResourceLocation id = PSTRegistries.LIVING_MULTIPLIERS.get().getKey(multiplier);
+    Identifier id = PSTRegistries.LIVING_MULTIPLIERS.get().getKey(multiplier);
     assert id != null;
     String key = "skill_bonus_multiplier.%s.%s.%s".formatted(id.getNamespace(), id.getPath(), type);
     add(key, value);
   }
 
   protected void add(SkillBonus.Serializer serializer, String value) {
-    ResourceLocation id = PSTRegistries.SKILL_BONUSES.get().getKey(serializer);
+    Identifier id = PSTRegistries.SKILL_BONUSES.get().getKey(serializer);
     assert id != null;
     String key = "skill_bonus.%s.%s".formatted(id.getNamespace(), id.getPath());
     add(key, value);
   }
 
   protected void add(SkillBonus.Serializer serializer, String type, String value) {
-    ResourceLocation id = PSTRegistries.SKILL_BONUSES.get().getKey(serializer);
+    Identifier id = PSTRegistries.SKILL_BONUSES.get().getKey(serializer);
     assert id != null;
     String key = "skill_bonus.%s.%s.%s".formatted(id.getNamespace(), id.getPath(), type);
     add(key, value);
   }
 
   protected void add(ItemBonus.Serializer serializer, String value) {
-    ResourceLocation id = PSTRegistries.ITEM_BONUSES.get().getKey(serializer);
+    Identifier id = PSTRegistries.ITEM_BONUSES.get().getKey(serializer);
     assert id != null;
     String key = "item_bonus.%s.%s".formatted(id.getNamespace(), id.getPath());
     add(key, value);
   }
 
   protected void add(ItemCondition.Serializer serializer, String type, String value) {
-    ResourceLocation id = PSTRegistries.ITEM_CONDITIONS.get().getKey(serializer);
+    Identifier id = PSTRegistries.ITEM_CONDITIONS.get().getKey(serializer);
     assert id != null;
     String key = "item_condition.%s.%s.%s".formatted(id.getNamespace(), id.getPath(), type);
     add(key, value);
   }
 
   protected void add(ItemCondition.Serializer serializer, String value) {
-    ResourceLocation id = PSTRegistries.ITEM_CONDITIONS.get().getKey(serializer);
+    Identifier id = PSTRegistries.ITEM_CONDITIONS.get().getKey(serializer);
     assert id != null;
     String key = "item_condition.%s.%s".formatted(id.getNamespace(), id.getPath());
     add(key, value);
   }
 
   protected void addItemTag(TagKey<Item> itemTag, String value) {
-    ResourceLocation id = itemTag.location();
+    Identifier id = itemTag.location();
     String key = "item_tag.%s".formatted(id.toString());
     add(key, value);
   }
 
   protected void add(TagKey<Item> itemTag, String type, String value) {
-    ResourceLocation id = itemTag.location();
+    Identifier id = itemTag.location();
     String key = "item_tag.%s.%s".formatted(id.toString(), type);
     add(key, value);
   }
 
   protected void add(EnchantmentCondition.Serializer serializer, String value) {
-    ResourceLocation id = PSTRegistries.ENCHANTMENT_CONDITIONS.get().getKey(serializer);
+    Identifier id = PSTRegistries.ENCHANTMENT_CONDITIONS.get().getKey(serializer);
     assert id != null;
     String key = "enchantment_condition.%s.%s".formatted(id.getNamespace(), id.getPath());
     add(key, value);

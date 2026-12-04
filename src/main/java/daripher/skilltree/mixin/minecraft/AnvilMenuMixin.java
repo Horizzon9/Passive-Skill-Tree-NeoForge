@@ -13,21 +13,21 @@ import org.spongepowered.asm.mixin.injection.At;
 public abstract class AnvilMenuMixin extends ItemCombinerMenu {
   @SuppressWarnings("DataFlowIssue")
   public AnvilMenuMixin() {
-    super(null, 0, null, null);
+    super(null, 0, null, null, null);
   }
 
   @ModifyExpressionValue(
-      method = "createResult",
+      method = "createResultInternal",
       at =
           @At(
               value = "INVOKE",
-              target = "Lnet/minecraft/world/item/enchantment/Enchantment;getMaxLevel()I"),
-      require = 0)
+              target = "Lnet/minecraft/world/item/enchantment/Enchantment;getMaxLevel()I"))
   private int uncapEnchantmentLevel(int original) {
     ItemStack base = inputSlots.getItem(0);
     if (base.getItem() == Items.ENCHANTED_BOOK) return original;
     ItemStack addition = inputSlots.getItem(1);
-    if (EnchantmentHelper.getEnchantmentsForCrafting(base).isEmpty() && addition.getItem() == Items.ENCHANTED_BOOK) {
+    if (EnchantmentHelper.getEnchantmentsForCrafting(base).isEmpty()
+        && addition.getItem() == Items.ENCHANTED_BOOK) {
       return Integer.MAX_VALUE;
     }
     return original;

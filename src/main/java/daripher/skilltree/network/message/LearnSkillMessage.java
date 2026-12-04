@@ -10,16 +10,16 @@ import io.netty.buffer.ByteBuf;
 import java.util.Objects;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-public record LearnSkillMessage(ResourceLocation skillId) implements CustomPacketPayload {
+public record LearnSkillMessage(Identifier skillId) implements CustomPacketPayload {
   public static final Type<LearnSkillMessage> TYPE =
-      new Type<>(ResourceLocation.fromNamespaceAndPath(SkillTreeMod.MOD_ID, "learn_skill"));
+      new Type<>(Identifier.fromNamespaceAndPath(SkillTreeMod.MOD_ID, "learn_skill"));
   public static final StreamCodec<ByteBuf, LearnSkillMessage> STREAM_CODEC =
       StreamCodec.composite(
-          ResourceLocation.STREAM_CODEC, LearnSkillMessage::skillId, LearnSkillMessage::new);
+          Identifier.STREAM_CODEC, LearnSkillMessage::skillId, LearnSkillMessage::new);
 
   public LearnSkillMessage(PassiveSkill skill) {
     this(skill.getId());

@@ -16,12 +16,12 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.fml.loading.FMLPaths;
 
 public class SkillTreeClientData {
-  private static final Map<ResourceLocation, PassiveSkill> EDITOR_PASSIVE_SKILLS = new HashMap<>();
-  private static final Map<ResourceLocation, PassiveSkillTree> EDITOR_TREES = new HashMap<>();
+  private static final Map<Identifier, PassiveSkill> EDITOR_PASSIVE_SKILLS = new HashMap<>();
+  private static final Map<Identifier, PassiveSkillTree> EDITOR_TREES = new HashMap<>();
   public static int[] skill_points_costs;
   public static int first_skill_cost;
   public static int last_skill_cost;
@@ -39,11 +39,11 @@ public class SkillTreeClientData {
     return first_skill_cost + (last_skill_cost - first_skill_cost) * level / max_skill_points;
   }
 
-  public static PassiveSkill getEditorSkill(ResourceLocation id) {
+  public static PassiveSkill getEditorSkill(Identifier id) {
     return EDITOR_PASSIVE_SKILLS.get(id);
   }
 
-  public static @Nullable PassiveSkillTree getOrCreateEditorTree(ResourceLocation treeId) {
+  public static @Nullable PassiveSkillTree getOrCreateEditorTree(Identifier treeId) {
     try {
       File folder = getSkillTreeSavesFolder(treeId);
       if (!folder.exists()) {
@@ -61,7 +61,7 @@ public class SkillTreeClientData {
         loadEditorSkillTree(treeId);
       }
       PassiveSkillTree skillTree = EDITOR_TREES.getOrDefault(treeId, new PassiveSkillTree(treeId));
-      for (ResourceLocation skillId : skillTree.getSkillIds()) {
+      for (Identifier skillId : skillTree.getSkillIds()) {
         try {
           loadOrCreateEditorSkill(skillId);
         } catch (Exception exception) {
@@ -114,7 +114,7 @@ public class SkillTreeClientData {
     }
   }
 
-  private static void loadOrCreateEditorSkill(ResourceLocation skillId) {
+  private static void loadOrCreateEditorSkill(Identifier skillId) {
     File skillSavesFolder = getSkillSavesFolder(skillId);
     if (!skillSavesFolder.exists()) {
       skillSavesFolder.mkdirs();
@@ -138,7 +138,7 @@ public class SkillTreeClientData {
     }
   }
 
-  public static void loadEditorSkillTree(ResourceLocation treeId) throws IOException {
+  public static void loadEditorSkillTree(Identifier treeId) throws IOException {
     File file = getSkillTreeSaveFile(treeId);
     PassiveSkillTree skillTree;
     try {
@@ -162,7 +162,7 @@ public class SkillTreeClientData {
     }
   }
 
-  public static void loadEditorSkill(ResourceLocation skillId) {
+  public static void loadEditorSkill(Identifier skillId) {
     PassiveSkill skill;
     try {
       skill = readFromFile(PassiveSkill.class, getSkillSaveFile(skillId));
@@ -187,19 +187,19 @@ public class SkillTreeClientData {
     return new File(FMLPaths.GAMEDIR.get().toFile(), "skilltree/editor");
   }
 
-  private static File getSkillSavesFolder(ResourceLocation skillId) {
+  private static File getSkillSavesFolder(Identifier skillId) {
     return new File(getSavesFolder(), skillId.getNamespace() + "/skills");
   }
 
-  private static File getSkillTreeSavesFolder(ResourceLocation skillTreeId) {
+  private static File getSkillTreeSavesFolder(Identifier skillTreeId) {
     return new File(getSavesFolder(), skillTreeId.getNamespace() + "/skill_trees");
   }
 
-  private static File getSkillSaveFile(ResourceLocation skillId) {
+  private static File getSkillSaveFile(Identifier skillId) {
     return new File(getSkillSavesFolder(skillId), skillId.getPath() + ".json");
   }
 
-  private static File getSkillTreeSaveFile(ResourceLocation skillTreeId) {
+  private static File getSkillTreeSaveFile(Identifier skillTreeId) {
     return new File(getSkillTreeSavesFolder(skillTreeId), skillTreeId.getPath() + ".json");
   }
 
@@ -216,7 +216,7 @@ public class SkillTreeClientData {
       for (ChatFormatting style : styles) {
         component.withStyle(style);
       }
-      player.sendSystemMessage(component);
+      player.displayClientMessage(component, false);
     }
   }
 }

@@ -10,6 +10,10 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation;
 import org.jetbrains.annotations.NotNull;
 
 public class FieryQuiverItem extends QuiverItem implements ItemBonusProvider {
+  public FieryQuiverItem(Properties properties) {
+    super(properties);
+  }
+
   @Override
   public @NotNull List<ItemBonus<?>> getItemBonuses() {
     return List.of(

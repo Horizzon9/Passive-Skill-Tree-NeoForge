@@ -40,7 +40,7 @@ public class ScrollableComponentList extends AbstractWidget {
       Component component = components.get(i);
       int x = getX() + 5;
       int y = getY() + 5 + (i - scroll) * (font.lineHeight + 3);
-      graphics.drawString(font, component, x, y, 0x7B7BE5);
+      graphics.drawString(font, component, x, y, 0xFF7B7BE5);
     }
   }
 

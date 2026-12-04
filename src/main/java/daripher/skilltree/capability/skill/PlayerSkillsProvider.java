@@ -25,14 +25,13 @@ public class PlayerSkillsProvider {
 
   @SubscribeEvent
   public static void syncSkills(PlayerLoggedInEvent event) {
-    if (event.getEntity().level().isClientSide) return;
+    if (event.getEntity().level().isClientSide()) return;
     NetworkDispatcher.sendToPlayer((ServerPlayer) event.getEntity(), new SyncServerDataMessage());
   }
 
   @SubscribeEvent
   public static void sendTreeResetMessage(EntityJoinLevelEvent event) {
-    if (!(event.getEntity() instanceof Player player)) return;
-    if (event.getEntity().level().isClientSide) return;
+    if (!(event.getEntity() instanceof ServerPlayer player)) return;
     IPlayerSkills skills = get(player);
     if (skills.isTreeReset()) {
       player.sendSystemMessage(

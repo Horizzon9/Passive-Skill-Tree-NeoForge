@@ -3,9 +3,7 @@
   "category": "misc",
   "group": "copper_ingot",
   "key": {
-    "#": {
-      "tag": "c:nuggets/copper"
-    }
+    "#": "#c:nuggets/copper"
   },
   "pattern": [
     "###",

@@ -3,6 +3,7 @@ package daripher.skilltree.effect;
 import daripher.skilltree.skill.bonus.SkillBonus;
 import java.util.HashMap;
 import java.util.Map;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
@@ -43,7 +44,7 @@ public abstract class SkillBonusEffect extends MobEffect {
   }
 
   @Override
-  public boolean applyEffectTick(@NotNull LivingEntity entity, int amplifier) {
+  public boolean applyEffectTick(@NotNull ServerLevel level, @NotNull LivingEntity entity, int amplifier) {
     if (entity instanceof ServerPlayer player && bonus instanceof SkillBonus.Ticking ticking) {
       ticking.tick(player);
     }

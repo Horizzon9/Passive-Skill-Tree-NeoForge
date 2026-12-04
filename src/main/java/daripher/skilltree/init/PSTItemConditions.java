@@ -5,13 +5,13 @@ import daripher.skilltree.client.tooltip.TooltipHelper;
 import daripher.skilltree.skill.bonus.condition.item.*;
 import java.util.List;
 import java.util.Objects;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 public class PSTItemConditions {
-  public static final ResourceLocation REGISTRY_ID =
-      ResourceLocation.fromNamespaceAndPath(SkillTreeMod.MOD_ID, "item_conditions");
+  public static final Identifier REGISTRY_ID =
+      Identifier.fromNamespaceAndPath(SkillTreeMod.MOD_ID, "item_conditions");
   public static final DeferredRegister<ItemCondition.Serializer> REGISTRY =
       DeferredRegister.create(REGISTRY_ID, SkillTreeMod.MOD_ID);
 
@@ -37,7 +37,7 @@ public class PSTItemConditions {
   }
 
   public static String getName(ItemCondition condition) {
-    ResourceLocation id = PSTRegistries.ITEM_CONDITIONS.get().getKey(condition.getSerializer());
+    Identifier id = PSTRegistries.ITEM_CONDITIONS.get().getKey(condition.getSerializer());
     return TooltipHelper.idToName(Objects.requireNonNull(id).getPath());
   }
 }

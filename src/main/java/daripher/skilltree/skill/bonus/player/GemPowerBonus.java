@@ -163,7 +163,7 @@ public final class GemPowerBonus implements SkillBonus<GemPowerBonus> {
     @Override
     public GemPowerBonus deserialize(CompoundTag tag) {
       ItemCondition condition = SerializationHelper.deserializeItemCondition(tag);
-      float multiplier = tag.getFloat("multiplier");
+      float multiplier = tag.getFloatOr("multiplier", 0f);
       return new GemPowerBonus(condition, multiplier);
     }
 

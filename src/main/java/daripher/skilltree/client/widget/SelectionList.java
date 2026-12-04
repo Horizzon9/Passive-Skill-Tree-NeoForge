@@ -6,21 +6,24 @@ import java.util.Collection;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Function;
-import net.minecraft.SharedConstants;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.input.CharacterEvent;
+import net.minecraft.client.input.InputWithModifiers;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import org.jetbrains.annotations.NotNull;
 import org.lwjgl.glfw.GLFW;
 
 public class SelectionList<T> extends AbstractButton {
-  public static final ResourceLocation WIDGETS_TEXTURE =
-      ResourceLocation.parse("skilltree:textures/screen/widgets.png");
+  public static final Identifier WIDGETS_TEXTURE =
+      Identifier.parse("skilltree:textures/screen/widgets.png");
   private static final int LINE_HEIGHT = 14;
   private Function<T, Component> nameGetter = t -> Component.literal(t.toString());
   private Consumer<T> responder = t -> {};
@@ -38,12 +41,12 @@ public class SelectionList<T> extends AbstractButton {
   }
 
   @Override
-  public void onPress() {
+  public void onPress(@NotNull InputWithModifiers input) {
     responder.accept(value);
   }
 
   @Override
-  public void renderWidget(
+  protected void renderContents(
       @NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
     if (!visible) return;
     int y = this.getY();
@@ -55,7 +58,7 @@ public class SelectionList<T> extends AbstractButton {
     y += (maxDisplayed - 1) * LINE_HEIGHT + LINE_HEIGHT / 2;
     renderLineBackground(graphics, y, 42 + LINE_HEIGHT / 2, LINE_HEIGHT / 2);
     y -= (maxDisplayed - 1) * LINE_HEIGHT + LINE_HEIGHT / 2;
-    Minecraft minecraft = Minecraft.getInstance();
+    net.minecraft.client.Minecraft minecraft = net.minecraft.client.Minecraft.getInstance();
     Font font = minecraft.font;
     for (int i = 0; i < maxDisplayed; i++) {
       renderLine(graphics, i, y, font);
@@ -68,7 +71,7 @@ public class SelectionList<T> extends AbstractButton {
     if (line + scroll >= values.size()) return;
     String text = nameGetter.apply(values.get(line + scroll)).getString();
     String selectedText = nameGetter.apply(value).getString();
-    int textColor = text.equals(selectedText) ? 0x55ff55 : 0xe0e0e0;
+    int textColor = text.equals(selectedText) ? 0xFF55FF55 : 0xFFE0E0E0;
     text = TooltipHelper.getTrimmedString(text, width - 10);
     int textX = getX() + 5;
     int textY = y + 3 + line * LINE_HEIGHT;
@@ -84,7 +87,7 @@ public class SelectionList<T> extends AbstractButton {
       textX += font.width(split1);
       String split2 =
           line.substring(lowerCase.indexOf(search), lowerCase.indexOf(search) + search.length());
-      graphics.drawString(font, split2, textX, textY, 0xFFD642);
+      graphics.drawString(font, split2, textX, textY, 0xFFFFD642);
       textX += font.width(split2);
       String split3 = line.substring(lowerCase.indexOf(search) + search.length());
       graphics.drawString(font, split3, textX, textY, textColor);
@@ -106,9 +109,28 @@ public class SelectionList<T> extends AbstractButton {
 
   private void renderLineBackground(
       @NotNull GuiGraphics graphics, int rowY, int vOffset, int height) {
-    graphics.blit(WIDGETS_TEXTURE, getX(), rowY, 0, vOffset, width / 2, height);
     graphics.blit(
-        WIDGETS_TEXTURE, getX() + width / 2, rowY, -width / 2, vOffset, width / 2, height);
+        RenderPipelines.GUI_TEXTURED,
+        WIDGETS_TEXTURE,
+        getX(),
+        rowY,
+        0,
+        vOffset,
+        width / 2,
+        height,
+        256,
+        256);
+    graphics.blit(
+        RenderPipelines.GUI_TEXTURED,
+        WIDGETS_TEXTURE,
+        getX() + width / 2,
+        rowY,
+        -width / 2,
+        vOffset,
+        width / 2,
+        height,
+        256,
+        256);
   }
 
   private void renderScroll(GuiGraphics graphics) {
@@ -121,13 +143,24 @@ public class SelectionList<T> extends AbstractButton {
   }
 
   @Override
-  public void onClick(double mouseX, double mouseY) {
+  public void onClick(@NotNull MouseButtonEvent event, boolean doubleClick) {
+    double mouseX = event.x();
+    double mouseY = event.y();
     if (!clicked(mouseX, mouseY)) return;
     int clickedLine = ((int) mouseY - getY()) / LINE_HEIGHT + scroll;
     List<T> values = getValues();
     if (clickedLine >= values.size()) return;
     value = values.get(clickedLine);
-    onPress();
+    responder.accept(value);
+  }
+
+  private boolean clicked(double mouseX, double mouseY) {
+    return active
+        && visible
+        && mouseX >= getX()
+        && mouseY >= getY()
+        && mouseX < getX() + width
+        && mouseY < getY() + height;
   }
 
   @Override
@@ -145,16 +178,17 @@ public class SelectionList<T> extends AbstractButton {
   }
 
   @Override
-  public boolean charTyped(char codePoint, int modifiers) {
+  public boolean charTyped(@NotNull CharacterEvent event) {
     if (!isHoveredOrFocused()) return false;
-    if (!net.minecraft.util.StringUtil.isAllowedChatCharacter(codePoint)) return false;
-    search += Character.toLowerCase(codePoint);
+    if (!event.isAllowedChatCharacter()) return false;
+    search += new String(Character.toChars(Character.toLowerCase(event.codepoint())));
     setScrollToSelection();
     return true;
   }
 
   @Override
-  public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+  public boolean keyPressed(@NotNull KeyEvent event) {
+    int keyCode = event.key();
     if (search.isEmpty()) return false;
     if (keyCode == GLFW.GLFW_KEY_BACKSPACE) {
       search = search.substring(0, search.length() - 1);

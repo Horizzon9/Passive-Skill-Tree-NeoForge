@@ -26,13 +26,13 @@ import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.data.DataProvider;
 import net.minecraft.data.PackOutput;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import org.jetbrains.annotations.NotNull;
 
 public class PSTGemTypesProvider implements DataProvider {
-  private final Map<ResourceLocation, GemType> gemTypes = new HashMap<>();
+  private final Map<Identifier, GemType> gemTypes = new HashMap<>();
   private final PackOutput packOutput;
 
   public PSTGemTypesProvider(DataGenerator dataGenerator) {
@@ -153,12 +153,12 @@ public class PSTGemTypesProvider implements DataProvider {
           irisciteBonuses.put(gemTier, providers);
         });
     for (int i = 0; i < 6; i++) {
-      ResourceLocation id = ResourceLocation.fromNamespaceAndPath(SkillTreeMod.MOD_ID, "iriscite_" + i);
+      Identifier id = Identifier.fromNamespaceAndPath(SkillTreeMod.MOD_ID, "iriscite_" + i);
       Map<ItemCondition, GemBonusProvider> bonuses =
           Map.of(NoneItemCondition.INSTANCE, new RandomGemBonusProvider(irisciteBonuses.get(i)));
       gemTypes.put(id, new GemType(id, bonuses));
     }
-    ResourceLocation vacuciteId = ResourceLocation.fromNamespaceAndPath(SkillTreeMod.MOD_ID, "vacucite_3");
+    Identifier vacuciteId = Identifier.fromNamespaceAndPath(SkillTreeMod.MOD_ID, "vacucite_3");
     Map<ItemCondition, GemBonusProvider> vacuciteBonuses =
         Map.of(NoneItemCondition.INSTANCE, new GemRemovalBonusProvider());
     gemTypes.put(vacuciteId, new GemType(vacuciteId, vacuciteBonuses));
@@ -166,7 +166,7 @@ public class PSTGemTypesProvider implements DataProvider {
 
   private void addSimpleGems(String name, Map<ItemCondition, ItemBonus<?>> bonuses) {
     for (int i = 0; i < 6; i++) {
-      ResourceLocation id = ResourceLocation.fromNamespaceAndPath(SkillTreeMod.MOD_ID, "%s_%d".formatted(name, i));
+      Identifier id = Identifier.fromNamespaceAndPath(SkillTreeMod.MOD_ID, "%s_%d".formatted(name, i));
       HashMap<ItemCondition, GemBonusProvider> bonusProviders = new HashMap<>();
       int tier = i;
       bonuses.forEach(
@@ -211,11 +211,11 @@ public class PSTGemTypesProvider implements DataProvider {
   }
 
   public String getPath(GemType gemType) {
-    ResourceLocation id = gemType.id();
+    Identifier id = gemType.id();
     return "data/%s/gem_types/%s.json".formatted(id.getNamespace(), id.getPath());
   }
 
-  public Map<ResourceLocation, GemType> getGemTypes() {
+  public Map<Identifier, GemType> getGemTypes() {
     return gemTypes;
   }
 

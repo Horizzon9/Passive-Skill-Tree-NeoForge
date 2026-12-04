@@ -11,6 +11,10 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation;
 import org.jetbrains.annotations.NotNull;
 
 public class ToxicQuiverItem extends QuiverItem implements ItemBonusProvider {
+  public ToxicQuiverItem(Properties properties) {
+    super(properties);
+  }
+
   @Override
   public @NotNull List<ItemBonus<?>> getItemBonuses() {
     return List.of(

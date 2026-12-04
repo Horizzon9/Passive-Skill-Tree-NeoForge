@@ -99,4 +99,10 @@ public abstract class EnchantmentMenuMixin implements EnchantmentMenuExtension {
   public int getEnchantmentSeed() {
     return enchantmentSeed.get();
   }
+
+  @Override
+  public List<EnchantmentInstance> skilltree$getEnchantmentList(
+      RegistryAccess registryAccess, ItemStack stack, int slot, int cost) {
+    return getEnchantmentList(registryAccess, stack, slot, cost);
+  }
 }

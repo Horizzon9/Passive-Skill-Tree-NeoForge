@@ -1,6 +1,5 @@
 package daripher.skilltree.client.screen;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import daripher.skilltree.SkillTreeMod;
 import daripher.skilltree.client.data.SkillTreeClientData;
 import daripher.skilltree.client.widget.editor.SkillTreeEditor;
@@ -8,11 +7,14 @@ import daripher.skilltree.client.widget.editor.menu.SkillNodeEditor;
 import daripher.skilltree.client.widget.skill.SkillButtons;
 import daripher.skilltree.skill.PassiveSkill;
 import daripher.skilltree.skill.PassiveSkillTree;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.CharacterEvent;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import org.jetbrains.annotations.NotNull;
 import org.lwjgl.glfw.GLFW;
@@ -25,9 +27,8 @@ public class SkillTreeEditorScreen extends Screen {
   private int prevMouseX;
   private int prevMouseY;
 
-  public SkillTreeEditorScreen(ResourceLocation skillTreeId) {
+  public SkillTreeEditorScreen(Identifier skillTreeId) {
     super(Component.empty());
-    this.minecraft = Minecraft.getInstance();
     this.skillTree = SkillTreeClientData.getOrCreateEditorTree(skillTreeId);
     this.skillButtons = new SkillButtons(skillTree, () -> 0f);
     this.editorWidgets = new SkillTreeEditor(skillButtons);
@@ -59,7 +60,7 @@ public class SkillTreeEditorScreen extends Screen {
 
   @Override
   protected void rebuildWidgets() {
-    getMinecraft().tell(super::rebuildWidgets);
+    getMinecraft().schedule(super::rebuildWidgets);
   }
 
   private void calculateMaxScroll() {
@@ -80,7 +81,7 @@ public class SkillTreeEditorScreen extends Screen {
 
   @Override
   public void render(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-    renderBackground(graphics, mouseX, mouseY, partialTick);
+    // background is rendered by Screen#renderWithTooltipAndSubtitles since 1.21.6
     skillButtons.render(graphics, mouseX, mouseY, partialTick);
     renderOverlay(graphics);
     editorWidgets.render(graphics, mouseX, mouseY, partialTick);
@@ -94,12 +95,12 @@ public class SkillTreeEditorScreen extends Screen {
   }
 
   private void createBlankSkill() {
-    ResourceLocation background =
-        ResourceLocation.fromNamespaceAndPath(SkillTreeMod.MOD_ID, "textures/icons/background/lesser.png");
-    ResourceLocation icon = ResourceLocation.fromNamespaceAndPath(SkillTreeMod.MOD_ID, "textures/icons/void.png");
-    ResourceLocation border =
-        ResourceLocation.fromNamespaceAndPath(SkillTreeMod.MOD_ID, "textures/tooltip/lesser.png");
-    ResourceLocation skillId = SkillNodeEditor.createNewSkillId();
+    Identifier background =
+        Identifier.fromNamespaceAndPath(SkillTreeMod.MOD_ID, "textures/icons/background/lesser.png");
+    Identifier icon = Identifier.fromNamespaceAndPath(SkillTreeMod.MOD_ID, "textures/icons/void.png");
+    Identifier border =
+        Identifier.fromNamespaceAndPath(SkillTreeMod.MOD_ID, "textures/tooltip/lesser.png");
+    Identifier skillId = SkillNodeEditor.createNewSkillId();
     PassiveSkill skill = new PassiveSkill(skillId, 16, background, icon, border, false);
     skill.setPosition(0, 0);
     SkillTreeClientData.saveEditorSkill(skill);
@@ -123,34 +124,42 @@ public class SkillTreeEditorScreen extends Screen {
   }
 
   private void renderOverlay(GuiGraphics graphics) {
-    ResourceLocation texture =
-        ResourceLocation.parse("skilltree:textures/screen/skill_tree_overlay.png");
-    RenderSystem.enableBlend();
-    graphics.blit(texture, 0, 0, 0, 0F, 0F, width, height, width, height);
-    RenderSystem.disableBlend();
+    Identifier texture =
+        Identifier.parse("skilltree:textures/screen/skill_tree_overlay.png");
+    graphics.blit(
+        RenderPipelines.GUI_TEXTURED, texture, 0, 0, 0F, 0F, width, height, width, height);
   }
 
   @Override
   public void renderBackground(
       @NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-    ResourceLocation texture =
-        ResourceLocation.parse("skilltree:textures/screen/skill_tree_background.png");
-    graphics.pose().pushPose();
-    graphics.pose().translate(skillButtons.getScrollX() / 3F, skillButtons.getScrollY() / 3F, 0);
+    Identifier texture =
+        Identifier.parse("skilltree:textures/screen/skill_tree_background.png");
+    graphics.pose().pushMatrix();
+    graphics.pose().translate(skillButtons.getScrollX() / 3F, skillButtons.getScrollY() / 3F);
     int size = SkillTreeScreen.BACKGROUND_SIZE;
     graphics.blit(
-        texture, (width - size) / 2, (height - size) / 2, 0, 0F, 0F, size, size, size, size);
-    graphics.pose().popPose();
+        RenderPipelines.GUI_TEXTURED,
+        texture,
+        (width - size) / 2,
+        (height - size) / 2,
+        0F,
+        0F,
+        size,
+        size,
+        size,
+        size);
+    graphics.pose().popMatrix();
   }
 
   @Override
-  public boolean mouseClicked(double mouseX, double mouseY, int button) {
-    return editorWidgets.mouseClicked(mouseX, mouseY, button);
+  public boolean mouseClicked(@NotNull MouseButtonEvent event, boolean doubleClick) {
+    return editorWidgets.mouseClicked(event, doubleClick);
   }
 
   @Override
-  public boolean mouseReleased(double mouseX, double mouseY, int button) {
-    return editorWidgets.mouseReleased(mouseX, mouseY, button);
+  public boolean mouseReleased(@NotNull MouseButtonEvent event) {
+    return editorWidgets.mouseReleased(event);
   }
 
   @Override
@@ -160,15 +169,15 @@ public class SkillTreeEditorScreen extends Screen {
   }
 
   @Override
-  public boolean mouseDragged(
-      double mouseX, double mouseY, int button, double dragX, double dragY) {
-    return editorWidgets.mouseDragged(mouseX, mouseY, button, dragX, dragY)
-        | skillButtons.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+  public boolean mouseDragged(@NotNull MouseButtonEvent event, double dragX, double dragY) {
+    return editorWidgets.mouseDragged(event, dragX, dragY)
+        | skillButtons.mouseDragged(event, dragX, dragY);
   }
 
   @Override
-  public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-    if (editorWidgets.keyPressed(keyCode, scanCode, modifiers)) {
+  public boolean keyPressed(@NotNull KeyEvent event) {
+    int keyCode = event.key();
+    if (editorWidgets.keyPressed(event)) {
       if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
         shouldCloseOnEsc = false;
       }
@@ -180,7 +189,7 @@ public class SkillTreeEditorScreen extends Screen {
         return true;
       }
     }
-    if (keyCode == GLFW.GLFW_KEY_N && Screen.hasControlDown()) {
+    if (keyCode == GLFW.GLFW_KEY_N && event.hasControlDown()) {
       createBlankSkill();
       rebuildWidgets();
       return true;
@@ -189,7 +198,7 @@ public class SkillTreeEditorScreen extends Screen {
   }
 
   @Override
-  public boolean charTyped(char codePoint, int modifiers) {
-    return editorWidgets.charTyped(codePoint, modifiers);
+  public boolean charTyped(@NotNull CharacterEvent event) {
+    return editorWidgets.charTyped(event);
   }
 }

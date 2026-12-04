@@ -155,7 +155,7 @@ public final class EnchantmentAmplificationBonus
     @Override
     public EnchantmentAmplificationBonus deserialize(CompoundTag tag) {
       EnchantmentCondition condition = SerializationHelper.deserializeEnchantmentCondition(tag);
-      float multiplier = tag.getFloat("chance");
+      float multiplier = tag.getFloatOr("chance", 0f);
       return new EnchantmentAmplificationBonus(condition, multiplier);
     }
 

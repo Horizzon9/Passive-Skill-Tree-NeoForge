@@ -2,12 +2,15 @@ package daripher.skilltree.recipe;
 
 import com.mojang.serialization.MapCodec;
 import daripher.skilltree.init.PSTRecipeSerializers;
+import daripher.skilltree.mixin.ShapelessRecipeAccessor;
+import java.util.List;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingBookCategory;
 import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.ShapelessRecipe;
 import net.minecraft.world.level.Level;
@@ -18,7 +21,7 @@ public class ShapelessSkillRequiringRecipe extends ShapelessRecipe implements Sk
       String group,
       CraftingBookCategory category,
       ItemStack result,
-      net.minecraft.core.NonNullList<net.minecraft.world.item.crafting.Ingredient> ingredients) {
+      List<Ingredient> ingredients) {
     super(group, category, result, ingredients);
   }
 
@@ -36,31 +39,37 @@ public class ShapelessSkillRequiringRecipe extends ShapelessRecipe implements Sk
   }
 
   @Override
-  public @NotNull RecipeSerializer<?> getSerializer() {
-    return PSTRecipeSerializers.SHAPELESS_CRAFTING.get();
+  @SuppressWarnings("unchecked")
+  public @NotNull RecipeSerializer<ShapelessRecipe> getSerializer() {
+    return (RecipeSerializer<ShapelessRecipe>)
+        (RecipeSerializer<?>) PSTRecipeSerializers.SHAPELESS_CRAFTING.get();
   }
 
   public static class Serializer implements RecipeSerializer<ShapelessSkillRequiringRecipe> {
     public static final MapCodec<ShapelessSkillRequiringRecipe> CODEC =
-        RecipeSerializer.SHAPELESS_RECIPE.codec().xmap(
-            recipe ->
-                new ShapelessSkillRequiringRecipe(
-                    recipe.getGroup(),
-                    recipe.category(),
-                    recipe.getResultItem(null),
-                    recipe.getIngredients()),
-            recipe -> recipe);
+        RecipeSerializer.SHAPELESS_RECIPE
+            .codec()
+            .xmap(
+                recipe ->
+                    new ShapelessSkillRequiringRecipe(
+                        recipe.group(),
+                        recipe.category(),
+                        ((ShapelessRecipeAccessor) recipe).getResult(),
+                        ((ShapelessRecipeAccessor) recipe).getIngredients()),
+                recipe -> recipe);
 
     public static final StreamCodec<RegistryFriendlyByteBuf, ShapelessSkillRequiringRecipe>
         STREAM_CODEC =
-            RecipeSerializer.SHAPELESS_RECIPE.streamCodec().map(
-                recipe ->
-                    new ShapelessSkillRequiringRecipe(
-                        recipe.getGroup(),
-                        recipe.category(),
-                        recipe.getResultItem(null),
-                        recipe.getIngredients()),
-                recipe -> recipe);
+            RecipeSerializer.SHAPELESS_RECIPE
+                .streamCodec()
+                .map(
+                    recipe ->
+                        new ShapelessSkillRequiringRecipe(
+                            recipe.group(),
+                            recipe.category(),
+                            ((ShapelessRecipeAccessor) recipe).getResult(),
+                            ((ShapelessRecipeAccessor) recipe).getIngredients()),
+                    recipe -> recipe);
 
     @Override
     public @NotNull MapCodec<ShapelessSkillRequiringRecipe> codec() {

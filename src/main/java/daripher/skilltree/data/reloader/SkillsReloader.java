@@ -15,40 +15,43 @@ import javax.annotation.Nullable;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.util.profiling.ProfilerFiller;
-import net.neoforged.neoforge.event.AddReloadListenerEvent;
+import net.neoforged.neoforge.event.AddServerReloadListenersEvent;
+import net.minecraft.resources.FileToIdConverter;
+import net.minecraft.util.ExtraCodecs;
+import daripher.skilltree.data.serializers.IdentifierJsonSerializer;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import org.jetbrains.annotations.NotNull;
 
 @EventBusSubscriber(modid = SkillTreeMod.MOD_ID)
-public class SkillsReloader extends SimpleJsonResourceReloadListener {
+public class SkillsReloader extends SimpleJsonResourceReloadListener<JsonElement> {
   public static final Gson GSON =
       new GsonBuilder()
-          .registerTypeAdapter(ResourceLocation.class, new ResourceLocation.Serializer())
+          .registerTypeAdapter(Identifier.class, new IdentifierJsonSerializer())
           .registerTypeAdapter(SkillBonus.class, new SkillBonusSerializer())
           .registerTypeAdapter(MutableComponent.class, new ComponentJsonSerializer())
           .setPrettyPrinting()
           .create();
-  private static final Map<ResourceLocation, PassiveSkill> SKILLS = new HashMap<>();
+  private static final Map<Identifier, PassiveSkill> SKILLS = new HashMap<>();
 
   public SkillsReloader() {
-    super(GSON, "skills");
+    super(ExtraCodecs.JSON, FileToIdConverter.json("skills"));
   }
 
   @SubscribeEvent
-  public static void reloadSkills(AddReloadListenerEvent event) {
-    event.addListener(new SkillsReloader());
+  public static void reloadSkills(AddServerReloadListenersEvent event) {
+    event.addListener(Identifier.fromNamespaceAndPath(SkillTreeMod.MOD_ID, "skills"), new SkillsReloader());
   }
 
-  public static Map<ResourceLocation, PassiveSkill> getSkills() {
+  public static Map<Identifier, PassiveSkill> getSkills() {
     return SKILLS;
   }
 
-  public static @Nullable PassiveSkill getSkillById(ResourceLocation id) {
+  public static @Nullable PassiveSkill getSkillById(Identifier id) {
     return SKILLS.get(id);
   }
 
@@ -59,14 +62,15 @@ public class SkillsReloader extends SimpleJsonResourceReloadListener {
 
   @Override
   protected void apply(
-      Map<ResourceLocation, JsonElement> map,
+      Map<Identifier, JsonElement> map,
       @NotNull ResourceManager resourceManager,
       @NotNull ProfilerFiller profilerFiller) {
     SKILLS.clear();
     map.forEach(this::readSkill);
+    SkillTreeMod.LOGGER.info("Loaded {} passive skills", SKILLS.size());
   }
 
-  protected void readSkill(ResourceLocation id, JsonElement json) {
+  protected void readSkill(Identifier id, JsonElement json) {
     try {
       PassiveSkill skill = GSON.fromJson(json, PassiveSkill.class);
       SKILLS.put(skill.getId(), skill);

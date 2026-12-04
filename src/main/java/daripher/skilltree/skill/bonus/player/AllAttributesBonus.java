@@ -276,7 +276,7 @@ public final class AllAttributesBonus
   private static Set<Holder<Attribute>> getAffectedAttributes() {
     if (AFFECTED_ATTRIBUTES.isEmpty()) {
       AttributeSupplier supplier = DefaultAttributes.getSupplier(EntityType.PLAYER);
-      BuiltInRegistries.ATTRIBUTE.holders()
+      BuiltInRegistries.ATTRIBUTE.listElements()
           .filter(supplier::hasAttribute)
           .forEach(AFFECTED_ATTRIBUTES::add);
     }

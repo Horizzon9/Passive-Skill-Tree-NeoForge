@@ -3,15 +3,9 @@
   "category": "equipment",
   "group": "bone_quiver",
   "key": {
-    "#": {
-      "item": "minecraft:bone"
-    },
-    "l": {
-      "item": "minecraft:leather"
-    },
-    "s": {
-      "item": "minecraft:string"
-    }
+    "#": "minecraft:bone",
+    "l": "minecraft:leather",
+    "s": "minecraft:string"
   },
   "pattern": [
     "#ls",

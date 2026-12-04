@@ -9,44 +9,29 @@ import daripher.skilltree.data.generation.translation.PSTRussianTranslationProvi
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.DataGenerator;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
-import net.neoforged.neoforge.data.event.GatherDataEvent;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.data.event.GatherDataEvent;
 
+// Item models (assets/skilltree/models/item, assets/skilltree/items) are hand-maintained since
+// 1.21.11; the old NeoForge ItemModelProvider no longer exists.
 @EventBusSubscriber(modid = SkillTreeMod.MOD_ID)
 public class PSTDataGenerator {
   @SubscribeEvent
-  public static void onGatherData(GatherDataEvent event) {
+  public static void onGatherData(GatherDataEvent.Client event) {
     DataGenerator dataGenerator = event.getGenerator();
-    ExistingFileHelper fileHelper = event.getExistingFileHelper();
     CompletableFuture<HolderLookup.Provider> lookupProvider = event.getLookupProvider();
 
-    PSTBlockTagsProvider blockTagsProvider =
-        new PSTBlockTagsProvider(dataGenerator, lookupProvider, fileHelper);
-    dataGenerator.addProvider(event.includeServer(), blockTagsProvider);
-    dataGenerator.addProvider(
-        event.includeServer(),
-        new PSTItemTagsProvider(dataGenerator, lookupProvider, blockTagsProvider, fileHelper));
-    PSTGemTypesProvider gemTypesProvider = new PSTGemTypesProvider(dataGenerator);
-    dataGenerator.addProvider(event.includeServer(), gemTypesProvider);
-    dataGenerator.addProvider(
-        event.includeServer(),
-        new PSTLootTablesProvider(dataGenerator, gemTypesProvider, lookupProvider));
-    dataGenerator.addProvider(
-        event.includeServer(), new PSTRecipesProvider(dataGenerator, lookupProvider));
+    event.createProvider(PSTBlockTagsProvider::new);
+    event.createProvider(PSTItemTagsProvider::new);
+    PSTGemTypesProvider gemTypesProvider = event.addProvider(new PSTGemTypesProvider(dataGenerator));
+    event.addProvider(new PSTLootTablesProvider(dataGenerator, gemTypesProvider, lookupProvider));
+    event.createProvider(PSTRecipesProvider.Runner::new);
 
-    dataGenerator.addProvider(
-        event.includeClient(), new PSTEnglishTranslationProvider(dataGenerator));
-    dataGenerator.addProvider(
-        event.includeClient(), new PSTRussianTranslationProvider(dataGenerator));
-    dataGenerator.addProvider(
-        event.includeClient(),
-        new PSTItemModelsProvider(dataGenerator, fileHelper, gemTypesProvider));
+    event.addProvider(new PSTEnglishTranslationProvider(dataGenerator));
+    event.addProvider(new PSTRussianTranslationProvider(dataGenerator));
 
-    PSTSkillsProvider skillsProvider = new PSTSkillsProvider(dataGenerator);
-    dataGenerator.addProvider(event.includeServer(), skillsProvider);
-    dataGenerator.addProvider(
-        event.includeServer(), new PSTSkillTreesProvider(dataGenerator, skillsProvider));
+    PSTSkillsProvider skillsProvider = event.addProvider(new PSTSkillsProvider(dataGenerator));
+    event.addProvider(new PSTSkillTreesProvider(dataGenerator, skillsProvider));
   }
 }

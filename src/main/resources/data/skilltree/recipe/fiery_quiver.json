@@ -3,15 +3,9 @@
   "category": "equipment",
   "group": "fiery_quiver",
   "key": {
-    "#": {
-      "item": "minecraft:blaze_powder"
-    },
-    "l": {
-      "item": "minecraft:leather"
-    },
-    "s": {
-      "item": "minecraft:string"
-    }
+    "#": "minecraft:blaze_powder",
+    "l": "minecraft:leather",
+    "s": "minecraft:string"
   },
   "pattern": [
     "#ls",

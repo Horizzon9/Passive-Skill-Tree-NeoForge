@@ -8,7 +8,7 @@
           "skill_bonus": {
             "type": "skilltree:attribute",
             "amount": 0.20000000298023224,
-            "attribute": "minecraft:generic.armor_toughness",
+            "attribute": "minecraft:armor_toughness",
             "id": "95d3353f-f021-4423-8f76-50d9914ad762",
             "name": "Sapphire",
             "operation": 0,
@@ -106,7 +106,7 @@
           "skill_bonus": {
             "type": "skilltree:attribute",
             "amount": 0.019999999552965164,
-            "attribute": "minecraft:generic.knockback_resistance",
+            "attribute": "minecraft:knockback_resistance",
             "id": "96cd0077-1b7e-4a8a-9ce0-3e786ef57a2f",
             "name": "Sapphire",
             "operation": 0,
@@ -132,7 +132,7 @@
           "skill_bonus": {
             "type": "skilltree:attribute",
             "amount": 0.019999999552965164,
-            "attribute": "minecraft:generic.armor",
+            "attribute": "minecraft:armor",
             "id": "38932a9d-adae-4834-ab39-bd9fce103f34",
             "name": "Sapphire",
             "operation": 1,

@@ -1,0 +1,230 @@
+{
+  "model": {
+    "type": "minecraft:select",
+    "property": "minecraft:component",
+    "component": "skilltree:gem_type",
+    "cases": [
+      {
+        "when": "skilltree:citrine_0",
+        "model": {
+          "type": "minecraft:model",
+          "model": "skilltree:item/gems/citrine_0"
+        }
+      },
+      {
+        "when": "skilltree:citrine_1",
+        "model": {
+          "type": "minecraft:model",
+          "model": "skilltree:item/gems/citrine_1"
+        }
+      },
+      {
+        "when": "skilltree:citrine_2",
+        "model": {
+          "type": "minecraft:model",
+          "model": "skilltree:item/gems/citrine_2"
+        }
+      },
+      {
+        "when": "skilltree:citrine_3",
+        "model": {
+          "type": "minecraft:model",
+          "model": "skilltree:item/gems/citrine_3"
+        }
+      },
+      {
+        "when": "skilltree:citrine_4",
+        "model": {
+          "type": "minecraft:model",
+          "model": "skilltree:item/gems/citrine_4"
+        }
+      },
+      {
+        "when": "skilltree:citrine_5",
+        "model": {
+          "type": "minecraft:model",
+          "model": "skilltree:item/gems/citrine_5"
+        }
+      },
+      {
+        "when": "skilltree:iriscite_0",
+        "model": {
+          "type": "minecraft:model",
+          "model": "skilltree:item/gems/iriscite_0"
+        }
+      },
+      {
+        "when": "skilltree:iriscite_1",
+        "model": {
+          "type": "minecraft:model",
+          "model": "skilltree:item/gems/iriscite_1"
+        }
+      },
+      {
+        "when": "skilltree:iriscite_2",
+        "model": {
+          "type": "minecraft:model",
+          "model": "skilltree:item/gems/iriscite_2"
+        }
+      },
+      {
+        "when": "skilltree:iriscite_3",
+        "model": {
+          "type": "minecraft:model",
+          "model": "skilltree:item/gems/iriscite_3"
+        }
+      },
+      {
+        "when": "skilltree:iriscite_4",
+        "model": {
+          "type": "minecraft:model",
+          "model": "skilltree:item/gems/iriscite_4"
+        }
+      },
+      {
+        "when": "skilltree:iriscite_5",
+        "model": {
+          "type": "minecraft:model",
+          "model": "skilltree:item/gems/iriscite_5"
+        }
+      },
+      {
+        "when": "skilltree:jade_0",
+        "model": {
+          "type": "minecraft:model",
+          "model": "skilltree:item/gems/jade_0"
+        }
+      },
+      {
+        "when": "skilltree:jade_1",
+        "model": {
+          "type": "minecraft:model",
+          "model": "skilltree:item/gems/jade_1"
+        }
+      },
+      {
+        "when": "skilltree:jade_2",
+        "model": {
+          "type": "minecraft:model",
+          "model": "skilltree:item/gems/jade_2"
+        }
+      },
+      {
+        "when": "skilltree:jade_3",
+        "model": {
+          "type": "minecraft:model",
+          "model": "skilltree:item/gems/jade_3"
+        }
+      },
+      {
+        "when": "skilltree:jade_4",
+        "model": {
+          "type": "minecraft:model",
+          "model": "skilltree:item/gems/jade_4"
+        }
+      },
+      {
+        "when": "skilltree:jade_5",
+        "model": {
+          "type": "minecraft:model",
+          "model": "skilltree:item/gems/jade_5"
+        }
+      },
+      {
+        "when": "skilltree:ruby_0",
+        "model": {
+          "type": "minecraft:model",
+          "model": "skilltree:item/gems/ruby_0"
+        }
+      },
+      {
+        "when": "skilltree:ruby_1",
+        "model": {
+          "type": "minecraft:model",
+          "model": "skilltree:item/gems/ruby_1"
+        }
+      },
+      {
+        "when": "skilltree:ruby_2",
+        "model": {
+          "type": "minecraft:model",
+          "model": "skilltree:item/gems/ruby_2"
+        }
+      },
+      {
+        "when": "skilltree:ruby_3",
+        "model": {
+          "type": "minecraft:model",
+          "model": "skilltree:item/gems/ruby_3"
+        }
+      },
+      {
+        "when": "skilltree:ruby_4",
+        "model": {
+          "type": "minecraft:model",
+          "model": "skilltree:item/gems/ruby_4"
+        }
+      },
+      {
+        "when": "skilltree:ruby_5",
+        "model": {
+          "type": "minecraft:model",
+          "model": "skilltree:item/gems/ruby_5"
+        }
+      },
+      {
+        "when": "skilltree:sapphire_0",
+        "model": {
+          "type": "minecraft:model",
+          "model": "skilltree:item/gems/sapphire_0"
+        }
+      },
+      {
+        "when": "skilltree:sapphire_1",
+        "model": {
+          "type": "minecraft:model",
+          "model": "skilltree:item/gems/sapphire_1"
+        }
+      },
+      {
+        "when": "skilltree:sapphire_2",
+        "model": {
+          "type": "minecraft:model",
+          "model": "skilltree:item/gems/sapphire_2"
+        }
+      },
+      {
+        "when": "skilltree:sapphire_3",
+        "model": {
+          "type": "minecraft:model",
+          "model": "skilltree:item/gems/sapphire_3"
+        }
+      },
+      {
+        "when": "skilltree:sapphire_4",
+        "model": {
+          "type": "minecraft:model",
+          "model": "skilltree:item/gems/sapphire_4"
+        }
+      },
+      {
+        "when": "skilltree:sapphire_5",
+        "model": {
+          "type": "minecraft:model",
+          "model": "skilltree:item/gems/sapphire_5"
+        }
+      },
+      {
+        "when": "skilltree:vacucite_3",
+        "model": {
+          "type": "minecraft:model",
+          "model": "skilltree:item/gems/vacucite_3"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "skilltree:item/gem"
+    }
+  }
+}

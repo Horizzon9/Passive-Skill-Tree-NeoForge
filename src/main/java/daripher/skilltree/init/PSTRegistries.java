@@ -13,7 +13,7 @@ import daripher.skilltree.skill.bonus.multiplier.LivingMultiplier;
 import java.util.function.Supplier;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.registries.NewRegistryEvent;
@@ -71,7 +71,7 @@ public class PSTRegistries {
     event.register(EVENT_LISTENERS_REGISTRY);
   }
 
-  private static <T> Registry<T> create(ResourceLocation id) {
+  private static <T> Registry<T> create(Identifier id) {
     return new RegistryBuilder<T>(ResourceKey.createRegistryKey(id)).create();
   }
 }

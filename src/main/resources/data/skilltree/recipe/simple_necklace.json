@@ -3,9 +3,7 @@
   "category": "misc",
   "group": "simple_necklace",
   "key": {
-    "n": {
-      "tag": "c:nuggets/gold"
-    }
+    "n": "#c:nuggets/gold"
   },
   "pattern": [
     "nnn",

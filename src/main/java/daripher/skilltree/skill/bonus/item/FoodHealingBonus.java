@@ -115,7 +115,7 @@ public final class FoodHealingBonus implements ItemBonus<FoodHealingBonus> {
 
     @Override
     public ItemBonus<?> deserialize(CompoundTag tag) {
-      float multiplier = tag.getFloat("amount");
+      float multiplier = tag.getFloatOr("amount", 0f);
       return new FoodHealingBonus(multiplier);
     }
 

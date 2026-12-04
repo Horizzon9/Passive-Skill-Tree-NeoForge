@@ -1,5 +1,8 @@
 package daripher.skilltree.item.gem;
 
+import daripher.skilltree.item.TooltipConsumerList;
+import net.minecraft.world.item.component.TooltipDisplay;
+import java.util.function.Consumer;
 import daripher.skilltree.SkillTreeMod;
 import daripher.skilltree.compat.apotheosis.ApotheosisCompatibility;
 import daripher.skilltree.data.reloader.GemTypesReloader;
@@ -12,39 +15,26 @@ import daripher.skilltree.item.gem.bonus.GemBonusProvider;
 import daripher.skilltree.skill.bonus.item.ItemBonus;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Set;
 import javax.annotation.Nonnull;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.StringTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.neoforge.client.event.ModelEvent;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.fml.common.Mod;
 import org.jetbrains.annotations.NotNull;
 
-@EventBusSubscriber(modid = SkillTreeMod.MOD_ID, value = Dist.CLIENT)
 public class GemItem extends Item {
-  public GemItem() {
-    super(new Properties());
+  public GemItem(Properties properties) {
+    super(properties);
   }
 
   @Override
-  public @NotNull String getDescriptionId(@NotNull ItemStack stack) {
+  public @NotNull Component getName(@NotNull ItemStack stack) {
     String gemId = getGemType(stack).id().toString().replace(":", ".");
-    return getDescriptionId() + "." + gemId;
+    return Component.translatable(getDescriptionId() + "." + gemId);
   }
 
   @Override
@@ -54,10 +44,12 @@ public class GemItem extends Item {
 
   @Override
   public void appendHoverText(
-      @NotNull ItemStack stack,
-      @NotNull Item.TooltipContext tooltipContext,
-      @NotNull List<Component> components,
-      @NotNull TooltipFlag tooltipFlag) {
+      ItemStack stack,
+      Item.TooltipContext tooltipContext,
+      TooltipDisplay tooltipDisplay,
+      Consumer<Component> tooltipAdder,
+      TooltipFlag tooltipFlag) {
+    List<Component> components = new TooltipConsumerList(tooltipAdder);
     if (SkillTreeMod.apotheosisEnabled()) {
       components.add(Component.translatable("gem.disabled").withStyle(ChatFormatting.RED));
       return;
@@ -83,7 +75,7 @@ public class GemItem extends Item {
   }
 
   public static GemType getGemType(ItemStack gemStack) {
-    ResourceLocation id = gemStack.get(PSTComponents.GEM_TYPE.get());
+    Identifier id = gemStack.get(PSTComponents.GEM_TYPE.get());
     if (id == null) return GemTypesReloader.NO_TYPE;
     return GemTypesReloader.getGemTypeById(id);
   }
@@ -111,7 +103,7 @@ public class GemItem extends Item {
     bonus = bonus.copy().multiply(gemPower);
     List<CompoundTag> bonusesTag =
         new ArrayList<>(itemStack.getOrDefault(PSTComponents.GEM_BONUSES.get(), List.of()));
-    List<ResourceLocation> gemsTag =
+    List<Identifier> gemsTag =
         new ArrayList<>(itemStack.getOrDefault(PSTComponents.GEMS.get(), List.of()));
     CompoundTag bonusTag = new CompoundTag();
     SerializationHelper.serializeItemBonus(bonusTag, bonus);
@@ -149,42 +141,11 @@ public class GemItem extends Item {
     if (SkillTreeMod.apotheosisEnabled()) {
       return ApotheosisCompatibility.INSTANCE.getGemStacks(stack);
     }
-    List<ResourceLocation> gems = stack.get(PSTComponents.GEMS.get());
+    List<Identifier> gems = stack.get(PSTComponents.GEMS.get());
     if (gems == null) return List.of();
     return gems.stream()
         .map(GemTypesReloader::getGemTypeById)
         .map(GemItem::getDefaultGemStack)
         .toList();
-  }
-
-  @SubscribeEvent
-  public static void addGemModels(ModelEvent.RegisterAdditional event) {
-    Set<ResourceLocation> models =
-        Minecraft.getInstance()
-            .getResourceManager()
-            .listResources(
-                "models",
-                loc ->
-                    SkillTreeMod.MOD_ID.equals(loc.getNamespace())
-                        && loc.getPath().contains("/gems/")
-                        && loc.getPath().endsWith(".json"))
-            .keySet();
-    for (ResourceLocation s : models) {
-      String path =
-          s.getPath().substring("models/".length(), s.getPath().length() - ".json".length());
-      event.register(
-          ModelResourceLocation.standalone(
-              ResourceLocation.fromNamespaceAndPath(SkillTreeMod.MOD_ID, path)));
-    }
-  }
-
-  @SubscribeEvent
-  public static void replaceGemModel(ModelEvent.ModifyBakingResult event) {
-    ModelResourceLocation model =
-        new ModelResourceLocation(ResourceLocation.fromNamespaceAndPath(SkillTreeMod.MOD_ID, "gem"), "inventory");
-    BakedModel oldModel = event.getModels().get(model);
-    if (oldModel != null) {
-      event.getModels().put(model, new GemModel(oldModel));
-    }
   }
 }

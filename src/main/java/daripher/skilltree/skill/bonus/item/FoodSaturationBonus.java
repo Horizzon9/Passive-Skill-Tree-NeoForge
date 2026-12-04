@@ -113,7 +113,7 @@ public final class FoodSaturationBonus implements ItemBonus<FoodSaturationBonus>
 
     @Override
     public ItemBonus<?> deserialize(CompoundTag tag) {
-      float multiplier = tag.getFloat("multiplier");
+      float multiplier = tag.getFloatOr("multiplier", 0f);
       return new FoodSaturationBonus(multiplier);
     }
 

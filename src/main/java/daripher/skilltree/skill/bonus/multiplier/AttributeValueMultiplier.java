@@ -121,7 +121,7 @@ public final class AttributeValueMultiplier implements LivingMultiplier {
     @Override
     public LivingMultiplier deserialize(CompoundTag tag) {
       Holder<Attribute> attribute = SerializationHelper.deserializeAttribute(tag);
-      float divisor = !tag.contains("divisor") ? 1f : tag.getFloat("divisor");
+      float divisor = !tag.contains("divisor") ? 1f : tag.getFloatOr("divisor", 0f);
       return new AttributeValueMultiplier(attribute, divisor);
     }
 

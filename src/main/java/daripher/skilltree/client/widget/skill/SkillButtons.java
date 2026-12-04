@@ -11,13 +11,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
 
 public class SkillButtons extends ScrollableZoomableWidgetGroup<SkillButton> {
   private final PassiveSkillTree skillTree;
   private final List<SkillConnection> skillConnections = new ArrayList<>();
-  private final Map<ResourceLocation, SkillButton> idToWidget = new HashMap<>();
+  private final Map<Identifier, SkillButton> idToWidget = new HashMap<>();
   private final Supplier<Float> animationFunc;
 
   public SkillButtons(PassiveSkillTree skillTree, Supplier<Float> animationFunc) {
@@ -111,8 +111,8 @@ public class SkillButtons extends ScrollableZoomableWidgetGroup<SkillButton> {
   }
 
   private void readSkillConnections(
-      PassiveSkill skill, SkillConnection.Type type, List<ResourceLocation> connections) {
-    for (ResourceLocation connectedSkillId : new ArrayList<>(connections)) {
+      PassiveSkill skill, SkillConnection.Type type, List<Identifier> connections) {
+    for (Identifier connectedSkillId : new ArrayList<>(connections)) {
       if (SkillTreeClientData.getEditorSkill(connectedSkillId) == null) {
         connections.remove(connectedSkillId);
         SkillTreeClientData.saveEditorSkill(skill);
@@ -123,13 +123,13 @@ public class SkillButtons extends ScrollableZoomableWidgetGroup<SkillButton> {
   }
 
   protected void connectSkills(
-      SkillConnection.Type type, ResourceLocation skillId1, ResourceLocation skillId2) {
+      SkillConnection.Type type, Identifier skillId1, Identifier skillId2) {
     SkillButton button1 = idToWidget.get(skillId1);
     SkillButton button2 = idToWidget.get(skillId2);
     skillConnections.add(new SkillConnection(type, button1, button2));
   }
 
-  public SkillButton getWidgetById(ResourceLocation id) {
+  public SkillButton getWidgetById(Identifier id) {
     return idToWidget.get(id);
   }
 }

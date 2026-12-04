@@ -3,27 +3,28 @@ package daripher.skilltree.client.data;
 import daripher.skilltree.SkillTreeMod;
 import java.util.Set;
 import java.util.TreeSet;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.neoforged.api.distmarker.Dist;
-import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
+import net.neoforged.neoforge.client.event.AddClientReloadListenersEvent;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.fml.common.Mod;
 import org.jetbrains.annotations.NotNull;
 
 @EventBusSubscriber(
     modid = SkillTreeMod.MOD_ID,
         value = Dist.CLIENT)
 public class SkillTexturesData implements ResourceManagerReloadListener {
-  public static final Set<ResourceLocation> TOOLTIP_BACKGROUNDS = new TreeSet<>();
-  public static final Set<ResourceLocation> BORDERS = new TreeSet<>();
-  public static final Set<ResourceLocation> ICONS = new TreeSet<>();
+  public static final Set<Identifier> TOOLTIP_BACKGROUNDS = new TreeSet<>();
+  public static final Set<Identifier> BORDERS = new TreeSet<>();
+  public static final Set<Identifier> ICONS = new TreeSet<>();
 
   @SubscribeEvent
-  public static void registerReloadListener(RegisterClientReloadListenersEvent event) {
-    event.registerReloadListener(new SkillTexturesData());
+  public static void registerReloadListener(AddClientReloadListenersEvent event) {
+    event.addListener(
+        Identifier.fromNamespaceAndPath(SkillTreeMod.MOD_ID, "skill_textures"),
+        new SkillTexturesData());
   }
 
   @Override
@@ -35,7 +36,7 @@ public class SkillTexturesData implements ResourceManagerReloadListener {
   }
 
   private void reloadTextures(
-      Set<ResourceLocation> storage, String folder, ResourceManager resourceManager) {
+      Set<Identifier> storage, String folder, ResourceManager resourceManager) {
     storage.clear();
     storage.addAll(
         resourceManager

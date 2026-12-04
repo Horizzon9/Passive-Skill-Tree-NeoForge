@@ -9,6 +9,10 @@ import org.jetbrains.annotations.NotNull;
 import java.util.List;
 
 public class BoneQuiverItem extends QuiverItem implements ItemBonusProvider {
+  public BoneQuiverItem(Properties properties) {
+    super(properties);
+  }
+
   @Override
   public @NotNull List<ItemBonus<?>> getItemBonuses() {
     return List.of(

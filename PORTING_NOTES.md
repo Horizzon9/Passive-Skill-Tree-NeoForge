@@ -1,10 +1,48 @@
-# PORTING NOTES — Passive Skill Tree 1.20.1 Forge → 1.21.1 NeoForge
+# PORTING NOTES — Passive Skill Tree 1.20.1 Forge → 1.21.11 NeoForge
 
 Unofficial port. Original mod by Daripher (GPL): https://github.com/Daripher/Passive-Skill-Tree
-Source reference: original v0.6.14a sources (exact match for `PassiveSkillTree-1.20.1-BETA-0.6.14a-all.jar`).
-Target: Minecraft 1.21.1, NeoForge 21.1.x, Java 21, ModDevGradle, Parchment 1.21.1-2024.11.17.
+Source reference: original v0.6.14a sources (exact match for `PassiveSkillTree-1.20.1-BETA-0.6.14a-all.jar`), ported to 1.21.1 NeoForge and then migrated to 1.21.11 NeoForge (`0.6.14a.2`).
+Target: Minecraft 1.21.11, NeoForge 21.11.48, Java 21, ModDevGradle 2.0.149, Parchment 1.21.11-2025.12.20.
 
-## Build
+## 1.21.1 → 1.21.11 Migration Summary
+- **Build & Metadata**: ModDevGradle `2.0.149`, NeoForge `21.11.48`, Parchment `1.21.11`/`2025.12.20`, `pack.mcmeta` `pack_format: 15` (compatible with both client resource and server data pack validation in 1.21.11; avoids the format-65+ `supported_formats` conflict), `neoforge.mods.toml` updated for `1.21.11` (`curios [14.0,)`, `attributefix [21.11,)`, `jei [27.0,)`, `easymagic [21.11,)`).
+- **Data JSONs**: Converted 21 recipe JSONs from `{"item": ...}`/`{"tag": ...}` ingredient objects to 1.21.2+ string ingredients (`"id"` / `"#tag"`) and migrated 222 skill/gem/affix JSONs from `minecraft:generic.*` attribute ids to `minecraft:*`.
+- **Known third-party note (Turkish OS locale)**: Curios `14.0.0+1.21.11` calls `toLowerCase()` without `Locale.ROOT` in `CuriosSlotTypes.Preset#id()` (`CURIO` → `curıo` on Turkish locale). On Turkish Windows, pass `-Duser.language=en -Duser.country=US` (or `JAVA_TOOL_OPTIONS`) when launching with Curios 14.0.0.
+- **Dependencies**:
+  - `curios` 14.0.0+1.21.11 (required): `ICurioStacksHandler#grow/shrink` removed → `addPermanentModifier`/`removeModifier`; `CurioAttributeModifierEvent` no longer carries `SlotContext`.
+  - `attributefix` 21.11.1 + `prickle` 21.11.1 (required; `bookshelf-lib` dropped as it is not required on 1.21.11).
+  - `jei` 27.55.0.122 (optional): verified compatible.
+  - `easy-magic` 21.11.0 + `puzzles-lib` 21.11.13 (optional): `ModEnchantmentMenuMixin` updated to invoke `getEnchantmentList` via `EnchantmentMenuExtension` (EasyMagic's internal accessor was removed).
+  - `apothic_attributes` / `placebo`: **disabled** (no 1.21.11 release exists); `AttributesLibCompatibility` replaced with a no-op stub.
+- **Core / Registry / NBT / Attachment APIs**:
+  - `ResourceLocation` → `net.minecraft.resources.Identifier` everywhere; custom `IdentifierJsonSerializer` Gson adapter replaces removed `ResourceLocation.Serializer`.
+  - `Registry#get(id)` → `getValue(id)`, `getHolder(id)` → `get(id)`, `holders()` → `listElements()`, `registryOrThrow` → `lookupOrThrow`.
+  - `Level#isClientSide` → `isClientSide()`; `PacketDistributor.sendToServer` → `ClientPacketDistributor.sendToServer`.
+  - `CompoundTag` optional getters (`getIntOr`/`getFloatOr`/`getDoubleOr`/`getStringOr`/`getBooleanOr`/`getCompoundOrEmpty`/`getListOrEmpty`).
+  - `IPlayerSkills`/`PlayerSkills`: migrated from `INBTSerializable<CompoundTag>` to `ValueIOSerializable` (`serialize(ValueOutput)`/`deserialize(ValueInput)`), preserving `serializeNBT`/`deserializeNBT` for network sync; `PlayerMixin` save/load hooks updated to `ValueInput`/`ValueOutput`.
+  - Reload listeners (`SkillsReloader`, `GemTypesReloader`, `SkillTreesReloader`): migrated from `AddReloadListenerEvent` to `AddServerReloadListenersEvent` and `SimpleJsonResourceReloadListener<JsonElement>` using `ExtraCodecs.JSON` + `FileToIdConverter.json(...)`.
+  - Vanilla attribute IDs in datapack JSONs migrated from `minecraft:generic.*` to `minecraft:*`, with `SerializationHelper.fixLegacyAttributeId` remapping old IDs on load.
+  - Permissions (`PSTCommands`): `hasPermission(2)` → `Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)`.
+- **Items, Client Items, Equipment, Tooltips & Potions**:
+  - All 23 mod items now pass `Item.Properties.setId(...)` in `PSTItems` and ship 1.21.4+ client item definitions under `assets/skilltree/items/*.json`.
+  - `GemItem` + `GemModel` migrated away from `ModelEvent.RegisterAdditional`/`ModifyBakingResult`/`BakedModel` to a data-driven `minecraft:select` (`minecraft:component` on `skilltree:gem_type`) client item definition covering all 31 gem variants (`assets/skilltree/items/gem.json`).
+  - `Item#use` returns `InteractionResult`; `Item#appendHoverText` takes `(ItemStack, Item.TooltipContext, TooltipDisplay, Consumer<Component>, TooltipFlag)` (adapted via `TooltipConsumerList`); `GemItem` overrides `getName(ItemStack)`.
+  - `EquipmentCondition` & `SkillBonusHandler` migrated from removed `ArmorItem`/`SwordItem`/`PickaxeItem`/`DiggerItem`/`Equipable` to `DataComponents.EQUIPPABLE`/`DataComponents.TOOL`/`ItemTags`.
+  - `ItemMixin` replaced with `FoodPropertiesMixin` (food saturation/effect bonuses via `FoodProperties#onConsume`); `PotionItemMixin` + `PotionContentsMixin` + `ItemStackMixin` handle potion drink & tooltip bonuses; `ThrownPotionMixin` targets `AbstractThrownPotion`/`ThrownSplashPotion`/`ThrownLingeringPotion`.
+- **Recipes**:
+  - `GemInsertionRecipe` implements `SmithingRecipe` directly (`Optional<Ingredient>` + `PlacementInfo`); `SmithingMenuMixin` extends smithing slot predicates and `canMoveIntoInputSlots` so socketable items and gems can be placed in 1.21.11's `RecipePropertySet`-gated smithing slots, and hooks `lambda$createResult$1`.
+  - `GemUpgradeRecipe` implements `PlacementInfo` + `ShapedCraftingRecipeDisplay`; `MixtureRecipe`, `WeaponPoisoningRecipe`, `QuiverFillingRecipe` use `CustomRecipe.Serializer`; `ShapedSkillRequiringRecipe`/`ShapelessSkillRequiringRecipe` use `ShapedRecipeAccessor`/`ShapelessRecipeAccessor`; `SkillRequiringRecipe` uses `ServerLevel#recipeAccess()`.
+- **GUI, Input, HUD & Keybinds**:
+  - Migrated all screens/widgets (`SkillTreeScreen`, `SkillTreeEditorScreen`, `ScreenHelper`, `SkillButton`, `TextField`, `TextArea`, `QuiverHud`, `SocketTooltipRenderer`, etc.) to 1.21.6–1.21.11 `GuiGraphics` (`Matrix3x2fStack`, `RenderPipelines.GUI_TEXTURED`, ARGB alpha colors) and 1.21.9+ consolidated input events (`MouseButtonEvent`, `KeyEvent`, `CharacterEvent`).
+  - `PSTKeybinds` registers a `KeyMapping.Category` (`key.category.skilltree.skilltree` added to all lang files); `SkillTexturesData` uses `AddClientReloadListenersEvent`.
+  - `RecipeBookComponentMixin` updated to safe pass-through (client `RecipeCollection` only exposes opaque `RecipeDisplayId`s; skill gating remains enforced server-side).
+- **Mixins**: All mixins audited against 1.21.11 bytecode (`AbstractFurnaceBlockEntityMixin`, `CampfireBlockEntityMixin`, `CraftingMenuMixin`, `InventoryMenuMixin`, `LivingEntityAccessor` → `blockUsingItem`, `SmithingMenuMixin`, `SmithingMenuProductionMixin`, `ThrownPotionMixin`, `FoodPropertiesMixin`, `PotionContentsMixin`, `ModEnchantmentMenuMixin`, etc.).
+
+---
+
+## Original 1.20.1 → 1.21.1 Notes
+
+### Build
 - ModDevGradle 2.0.148 (`net.neoforged.moddev`), Gradle 8.12.1, toolchain Java 21.
 - Mixins: `[[mixins]] config = "skilltree.mixins.json"` in `neoforge.mods.toml`. No refmap
   (NeoForge runs Mojang mappings at runtime). MixinExtras comes bundled with NeoForge 21.1.

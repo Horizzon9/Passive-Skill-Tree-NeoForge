@@ -119,7 +119,7 @@ public final class FreeEnchantmentBonus implements SkillBonus<FreeEnchantmentBon
 
     @Override
     public FreeEnchantmentBonus deserialize(CompoundTag tag) {
-      float multiplier = tag.getFloat("chance");
+      float multiplier = tag.getFloatOr("chance", 0f);
       return new FreeEnchantmentBonus(multiplier);
     }
 

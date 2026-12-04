@@ -196,8 +196,8 @@ public final class InflictDamageBonus implements EventListenerBonus<InflictDamag
 
     @Override
     public InflictDamageBonus deserialize(CompoundTag tag) {
-      float chance = tag.getFloat("chance");
-      float damage = tag.getFloat("damage");
+      float chance = tag.getFloatOr("chance", 0f);
+      float damage = tag.getFloatOr("damage", 0f);
       InflictDamageBonus bonus = new InflictDamageBonus(chance, damage);
       bonus.eventListener = SerializationHelper.deserializeEventListener(tag);
       return bonus;

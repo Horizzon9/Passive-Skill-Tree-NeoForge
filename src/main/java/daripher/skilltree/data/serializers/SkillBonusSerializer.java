@@ -5,7 +5,7 @@ import daripher.skilltree.init.PSTRegistries;
 import daripher.skilltree.skill.bonus.SkillBonus;
 import java.lang.reflect.Type;
 import java.util.Objects;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public class SkillBonusSerializer
     implements JsonSerializer<SkillBonus<?>>, JsonDeserializer<SkillBonus<?>> {
@@ -15,8 +15,8 @@ public class SkillBonusSerializer
       throws JsonParseException {
     JsonObject jsonObj = (JsonObject) json;
     String type = jsonObj.get("type").getAsString();
-    ResourceLocation serializerId = ResourceLocation.parse(type);
-    SkillBonus.Serializer serializer = PSTRegistries.SKILL_BONUSES.get().get(serializerId);
+    Identifier serializerId = Identifier.parse(type);
+    SkillBonus.Serializer serializer = PSTRegistries.SKILL_BONUSES.get().getValue(serializerId);
     Objects.requireNonNull(serializer, "Unknown skill bonus: " + serializerId);
     return serializer.deserialize(jsonObj);
   }
@@ -25,7 +25,7 @@ public class SkillBonusSerializer
   public JsonElement serialize(
       SkillBonus<?> src, Type typeOfSrc, JsonSerializationContext context) {
     JsonObject json = new JsonObject();
-    ResourceLocation serializerId = PSTRegistries.SKILL_BONUSES.get().getKey(src.getSerializer());
+    Identifier serializerId = PSTRegistries.SKILL_BONUSES.get().getKey(src.getSerializer());
     Objects.requireNonNull(serializerId);
     json.addProperty("type", serializerId.toString());
     src.getSerializer().serialize(json, src);

@@ -3,15 +3,9 @@
   "category": "equipment",
   "group": "armored_quiver",
   "key": {
-    "#": {
-      "tag": "c:ingots/iron"
-    },
-    "l": {
-      "item": "minecraft:leather"
-    },
-    "s": {
-      "item": "minecraft:string"
-    }
+    "#": "#c:ingots/iron",
+    "l": "minecraft:leather",
+    "s": "minecraft:string"
   },
   "pattern": [
     "#ls",

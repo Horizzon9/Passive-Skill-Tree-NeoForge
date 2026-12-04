@@ -3,15 +3,9 @@
   "category": "equipment",
   "group": "healing_quiver",
   "key": {
-    "#": {
-      "item": "minecraft:ghast_tear"
-    },
-    "l": {
-      "item": "minecraft:leather"
-    },
-    "s": {
-      "item": "minecraft:string"
-    }
+    "#": "minecraft:ghast_tear",
+    "l": "minecraft:leather",
+    "s": "minecraft:string"
   },
   "pattern": [
     "#ls",

@@ -196,7 +196,7 @@ public final class HealthReservationBonus implements SkillBonus<HealthReservatio
 
     @Override
     public HealthReservationBonus deserialize(CompoundTag tag) {
-      float amount = tag.getFloat("amount");
+      float amount = tag.getFloatOr("amount", 0f);
       HealthReservationBonus bonus = new HealthReservationBonus(amount);
       bonus.playerMultiplier =
           SerializationHelper.deserializeLivingMultiplier(tag, "player_multiplier");

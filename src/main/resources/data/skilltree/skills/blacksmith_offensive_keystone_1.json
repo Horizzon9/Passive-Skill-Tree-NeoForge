@@ -4,7 +4,7 @@
     {
       "type": "skilltree:attribute",
       "amount": 0.1,
-      "attribute": "minecraft:generic.attack_damage",
+      "attribute": "minecraft:attack_damage",
       "id": "32d8f8ea-b1b9-4d80-8705-20f7e4cd473d",
       "name": "SkillBonus",
       "operation": 0,
@@ -13,7 +13,7 @@
       },
       "player_multiplier": {
         "type": "skilltree:attribute_value",
-        "attribute": "minecraft:generic.armor",
+        "attribute": "minecraft:armor",
         "divisor": 1.0
       }
     }

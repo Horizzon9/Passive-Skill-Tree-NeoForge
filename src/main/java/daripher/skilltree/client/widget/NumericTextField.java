@@ -4,6 +4,7 @@ import java.util.Locale;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
+import net.minecraft.client.input.KeyEvent;
 import org.jetbrains.annotations.NotNull;
 
 public class NumericTextField extends TextField {
@@ -36,8 +37,8 @@ public class NumericTextField extends TextField {
   }
 
   @Override
-  public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-    boolean pressed = super.keyPressed(keyCode, scanCode, modifiers);
+  public boolean keyPressed(@NotNull KeyEvent event) {
+    boolean pressed = super.keyPressed(event);
     onNumericValueChange();
     return pressed;
   }

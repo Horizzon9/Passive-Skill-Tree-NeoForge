@@ -115,7 +115,7 @@ public final class ArrowRetrievalBonus implements SkillBonus<ArrowRetrievalBonus
 
     @Override
     public ArrowRetrievalBonus deserialize(CompoundTag tag) {
-      float chance = tag.getFloat("chance");
+      float chance = tag.getFloatOr("chance", 0f);
       return new ArrowRetrievalBonus(chance);
     }
 

@@ -8,7 +8,7 @@
           "skill_bonus": {
             "type": "skilltree:attribute",
             "amount": 0.01,
-            "attribute": "minecraft:generic.attack_speed",
+            "attribute": "minecraft:attack_speed",
             "id": "f599f87f-c6a1-42a0-ab88-3a373f4f95f5",
             "name": "Jade",
             "operation": 1,
@@ -93,7 +93,7 @@
           "skill_bonus": {
             "type": "skilltree:attribute",
             "amount": 0.01,
-            "attribute": "minecraft:generic.movement_speed",
+            "attribute": "minecraft:movement_speed",
             "id": "ba4b4225-e32b-461c-9aa5-6b2e978695de",
             "name": "Jade",
             "operation": 1,

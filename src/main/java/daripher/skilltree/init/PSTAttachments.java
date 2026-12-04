@@ -17,7 +17,7 @@ public class PSTAttachments {
       REGISTRY.register(
           "player_skills",
           () ->
-              AttachmentType.<CompoundTag, IPlayerSkills>serializable(PlayerSkills::new)
+              AttachmentType.<IPlayerSkills>serializable(() -> new PlayerSkills())
                   .copyOnDeath()
                   .build());
 }

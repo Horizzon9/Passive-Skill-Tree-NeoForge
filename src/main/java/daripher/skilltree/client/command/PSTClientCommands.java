@@ -11,7 +11,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
@@ -23,9 +23,9 @@ public class PSTClientCommands {
   public static final SuggestionProvider<CommandSourceStack> SKILL_TREE_ID_PROVIDER =
       (ctx, builder) ->
           SharedSuggestionProvider.suggest(
-              SkillTreesReloader.getSkillTrees().keySet().stream().map(ResourceLocation::toString),
+              SkillTreesReloader.getSkillTrees().keySet().stream().map(Identifier::toString),
               builder);
-  private static ResourceLocation tree_to_display;
+  private static Identifier tree_to_display;
   private static int timer;
 
   @SubscribeEvent
@@ -55,7 +55,7 @@ public class PSTClientCommands {
 
   private static int displaySkillTreeEditor(CommandContext<CommandSourceStack> ctx) {
     String treeIdArg = ctx.getArgument("treeId", String.class).toLowerCase(java.util.Locale.ROOT);
-    PSTClientCommands.tree_to_display = ResourceLocation.parse(treeIdArg);
+    PSTClientCommands.tree_to_display = Identifier.parse(treeIdArg);
     PSTClientCommands.timer = 1;
     return 1;
   }

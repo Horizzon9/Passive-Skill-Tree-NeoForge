@@ -4,7 +4,7 @@ import daripher.skilltree.skill.PassiveSkill;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
-import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.NotNull;
 
@@ -21,9 +21,8 @@ public class SkillDragger extends AbstractWidget {
       @NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {}
 
   @Override
-  public boolean mouseDragged(
-      double mouseX, double mouseY, int mouseButton, double dragX, double dragY) {
-    if (mouseButton == 0 && Screen.hasControlDown() && !editor.getSelectedSkills().isEmpty()) {
+  public boolean mouseDragged(@NotNull MouseButtonEvent event, double dragX, double dragY) {
+    if (event.button() == 0 && event.hasControlDown() && !editor.getSelectedSkills().isEmpty()) {
       dragSelectedSkills((float) dragX / editor.getZoom(), (float) dragY / editor.getZoom());
       return true;
     }

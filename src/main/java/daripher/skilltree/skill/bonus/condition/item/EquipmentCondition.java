@@ -9,13 +9,15 @@ import daripher.skilltree.init.PSTTags;
 import java.util.Objects;
 import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.*;
+import net.minecraft.world.item.equipment.Equippable;
 import net.neoforged.neoforge.common.Tags;
 import net.minecraft.core.registries.BuiltInRegistries;
 
@@ -63,24 +65,27 @@ public class EquipmentCondition implements ItemCondition {
     return isSword(stack) || isAxe(stack) || isTrident(stack) || stack.is(PSTTags.MELEE_WEAPON);
   }
 
+  private static boolean isArmorInSlot(ItemStack stack, EquipmentSlot slot) {
+    Equippable equippable = stack.get(DataComponents.EQUIPPABLE);
+    return equippable != null && equippable.slot() == slot && equippable.assetId().isPresent();
+  }
+
   public static boolean isLeggings(ItemStack stack) {
-    return stack.getItem() instanceof ArmorItem armor
-            && armor.getEquipmentSlot() == EquipmentSlot.LEGS
-        || stack.is(ItemTags.LEG_ARMOR);
+    return isArmorInSlot(stack, EquipmentSlot.LEGS) || stack.is(ItemTags.LEG_ARMOR);
   }
 
   public static boolean isTrident(ItemStack stack) {
-    ResourceLocation id = BuiltInRegistries.ITEM.getKey(stack.getItem());
+    Identifier id = BuiltInRegistries.ITEM.getKey(stack.getItem());
     if (Objects.requireNonNull(id).toString().equals("tetra:modular_single")) return true;
     return stack.getItem() instanceof TridentItem || stack.is(Tags.Items.TOOLS_SPEAR);
   }
 
   public static boolean isPickaxe(ItemStack stack) {
-    return stack.getItem() instanceof PickaxeItem || stack.is(ItemTags.PICKAXES);
+    return stack.is(ItemTags.PICKAXES);
   }
 
   public static boolean isCrossbow(ItemStack stack) {
-    ResourceLocation id = BuiltInRegistries.ITEM.getKey(stack.getItem());
+    Identifier id = BuiltInRegistries.ITEM.getKey(stack.getItem());
     if (Objects.requireNonNull(id).toString().equals("tetra:modular_crossbow")) return true;
     return stack.getItem() instanceof CrossbowItem || stack.is(Tags.Items.TOOLS_CROSSBOW);
   }
@@ -90,9 +95,7 @@ public class EquipmentCondition implements ItemCondition {
   }
 
   public static boolean isChestplate(ItemStack stack) {
-    return stack.getItem() instanceof ArmorItem armor
-            && armor.getEquipmentSlot() == EquipmentSlot.CHEST
-        || stack.is(ItemTags.CHEST_ARMOR);
+    return isArmorInSlot(stack, EquipmentSlot.CHEST) || stack.is(ItemTags.CHEST_ARMOR);
   }
 
   public static boolean isShovel(ItemStack stack) {
@@ -100,25 +103,23 @@ public class EquipmentCondition implements ItemCondition {
   }
 
   public static boolean isShield(ItemStack stack) {
-    ResourceLocation id = BuiltInRegistries.ITEM.getKey(stack.getItem());
+    Identifier id = BuiltInRegistries.ITEM.getKey(stack.getItem());
     if (Objects.requireNonNull(id).toString().equals("tetra:modular_shield")) return true;
     return stack.getItem() instanceof ShieldItem || stack.is(Tags.Items.TOOLS_SHIELD);
   }
 
   public static boolean isHelmet(ItemStack stack) {
-    return stack.getItem() instanceof ArmorItem armor
-            && armor.getEquipmentSlot() == EquipmentSlot.HEAD
-        || stack.is(ItemTags.HEAD_ARMOR);
+    return isArmorInSlot(stack, EquipmentSlot.HEAD) || stack.is(ItemTags.HEAD_ARMOR);
   }
 
   public static boolean isSword(ItemStack stack) {
-    ResourceLocation id = BuiltInRegistries.ITEM.getKey(stack.getItem());
+    Identifier id = BuiltInRegistries.ITEM.getKey(stack.getItem());
     if (Objects.requireNonNull(id).toString().equals("tetra:modular_sword")) return true;
-    return stack.getItem() instanceof SwordItem || stack.is(ItemTags.SWORDS);
+    return stack.is(ItemTags.SWORDS);
   }
 
   public static boolean isTool(ItemStack stack) {
-    return stack.getItem() instanceof DiggerItem || stack.is(Tags.Items.TOOLS);
+    return stack.has(DataComponents.TOOL) || stack.is(Tags.Items.TOOLS);
   }
 
   public static boolean isHoe(ItemStack stack) {
@@ -126,15 +127,13 @@ public class EquipmentCondition implements ItemCondition {
   }
 
   public static boolean isBow(ItemStack stack) {
-    ResourceLocation id = BuiltInRegistries.ITEM.getKey(stack.getItem());
+    Identifier id = BuiltInRegistries.ITEM.getKey(stack.getItem());
     if (Objects.requireNonNull(id).toString().equals("tetra:modular_bow")) return true;
     return stack.getItem() instanceof BowItem || stack.is(Tags.Items.TOOLS_BOW);
   }
 
   public static boolean isBoots(ItemStack stack) {
-    return stack.getItem() instanceof ArmorItem armor
-            && armor.getEquipmentSlot() == EquipmentSlot.FEET
-        || stack.is(ItemTags.FOOT_ARMOR);
+    return isArmorInSlot(stack, EquipmentSlot.FEET) || stack.is(ItemTags.FOOT_ARMOR);
   }
 
   public static boolean isAxe(ItemStack stack) {
@@ -231,7 +230,7 @@ public class EquipmentCondition implements ItemCondition {
 
     @Override
     public ItemCondition deserialize(CompoundTag tag) {
-      Type type = Type.valueOf(tag.getString("equipment_type").toUpperCase(java.util.Locale.ROOT));
+      Type type = Type.valueOf(tag.getStringOr("equipment_type", "").toUpperCase(java.util.Locale.ROOT));
       return new EquipmentCondition(type);
     }
 

@@ -137,7 +137,7 @@ public final class QuiverCapacityBonus implements ItemBonus<QuiverCapacityBonus>
 
     @Override
     public ItemBonus<?> deserialize(CompoundTag tag) {
-      float amount = tag.getFloat("chance");
+      float amount = tag.getFloatOr("chance", 0f);
       AttributeModifier.Operation operation = SerializationHelper.deserializeOperation(tag);
       return new QuiverCapacityBonus(amount, operation);
     }

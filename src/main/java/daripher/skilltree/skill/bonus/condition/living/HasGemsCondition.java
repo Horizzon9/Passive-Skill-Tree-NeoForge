@@ -172,8 +172,8 @@ public final class HasGemsCondition implements LivingCondition {
 
     @Override
     public LivingCondition deserialize(CompoundTag tag) {
-      int min = tag.contains("min") ? tag.getInt("min") : -1;
-      int max = tag.contains("max") ? tag.getInt("max") : -1;
+      int min = tag.contains("min") ? tag.getIntOr("min", 0) : -1;
+      int max = tag.contains("max") ? tag.getIntOr("max", 0) : -1;
       ItemCondition itemCondition = SerializationHelper.deserializeItemCondition(tag);
       return new HasGemsCondition(min, max, itemCondition);
     }

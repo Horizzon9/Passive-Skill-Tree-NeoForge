@@ -4,7 +4,7 @@ import daripher.skilltree.SkillTreeMod;
 import java.util.Collection;
 import java.util.Objects;
 import net.minecraft.core.Holder;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.RangedAttribute;
@@ -42,7 +42,7 @@ public class PSTAttributes {
 
   public static Collection<Attribute> attributeList() {
     AttributeSupplier supplier = DefaultAttributes.getSupplier(EntityType.PLAYER);
-    return BuiltInRegistries.ATTRIBUTE.holders()
+    return BuiltInRegistries.ATTRIBUTE.listElements()
         .filter(supplier::hasAttribute)
         .map(Holder::value)
         .map(Attribute.class::cast)
@@ -50,7 +50,7 @@ public class PSTAttributes {
   }
 
   public static String getName(Attribute attribute) {
-    ResourceLocation id = BuiltInRegistries.ATTRIBUTE.getKey(attribute);
+    Identifier id = BuiltInRegistries.ATTRIBUTE.getKey(attribute);
     Objects.requireNonNull(id);
     return id.toString();
   }

@@ -294,6 +294,7 @@
   "item.skilltree.wisdom_scroll.tooltip": "Gewährt einen Skillpunkt",
   "itemGroup.skilltree": "Skillbaum",
   "key.categories.skilltree": "Skillbaum",
+  "key.category.skilltree.skilltree": "Skillbaum",
   "key.display_skill_tree": "Skillbaum Öffnen",
   "potion.superior": "überlegene %s",
   "quiver.capacity": "• Kann bis zu %s Pfeile halten",

@@ -21,7 +21,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
@@ -50,8 +50,8 @@ public final class AttributeBonus implements SkillBonus<AttributeBonus>, SkillBo
     this(attribute, new AttributeModifier(randomModifierId(), amount, operation));
   }
 
-  public static ResourceLocation randomModifierId() {
-    return ResourceLocation.fromNamespaceAndPath("skilltree", UUID.randomUUID().toString());
+  public static Identifier randomModifierId() {
+    return Identifier.fromNamespaceAndPath("skilltree", UUID.randomUUID().toString());
   }
 
   @Override
@@ -66,7 +66,8 @@ public final class AttributeBonus implements SkillBonus<AttributeBonus>, SkillBo
             .ifPresent(
                 inv ->
                     inv.getStacksHandler(wrapper.getIdentifier())
-                        .ifPresent(handler -> handler.grow((int) modifier.amount())));
+                        .ifPresent(
+                            handler -> handler.addPermanentModifier(modifier)));
       return;
     }
     AttributeInstance instance = player.getAttribute(attribute);
@@ -86,7 +87,7 @@ public final class AttributeBonus implements SkillBonus<AttributeBonus>, SkillBo
           .ifPresent(
               inv ->
                   inv.getStacksHandler(wrapper.getIdentifier())
-                      .ifPresent(handler -> handler.shrink((int) modifier.amount())));
+                      .ifPresent(handler -> handler.removeModifier(modifier.id())));
       return;
     }
     AttributeInstance instance = player.getAttribute(attribute);
@@ -324,7 +325,7 @@ public final class AttributeBonus implements SkillBonus<AttributeBonus>, SkillBo
   public void setUUID(UUID id) {
     this.modifier =
         new AttributeModifier(
-            ResourceLocation.fromNamespaceAndPath("skilltree", id.toString()),
+            Identifier.fromNamespaceAndPath("skilltree", id.toString()),
             modifier.amount(),
             modifier.operation());
   }

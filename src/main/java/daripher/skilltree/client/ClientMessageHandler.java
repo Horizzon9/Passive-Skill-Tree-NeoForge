@@ -8,10 +8,7 @@ import daripher.skilltree.network.message.SyncPlayerSkillsMessage;
 import daripher.skilltree.skill.PassiveSkill;
 import java.util.Objects;
 import net.minecraft.client.Minecraft;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
-@OnlyIn(Dist.CLIENT)
 public class ClientMessageHandler {
   public static void handleSyncPlayerSkills(SyncPlayerSkillsMessage message) {
     Minecraft minecraft = Minecraft.getInstance();

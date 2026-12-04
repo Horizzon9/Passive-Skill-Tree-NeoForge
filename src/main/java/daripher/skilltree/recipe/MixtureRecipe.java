@@ -9,7 +9,6 @@ import net.minecraft.world.item.crafting.CraftingBookCategory;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CustomRecipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
-import net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 
@@ -63,18 +62,13 @@ public class MixtureRecipe extends CustomRecipe implements SkillRequiringRecipe 
   }
 
   @Override
-  public boolean canCraftInDimensions(int width, int height) {
-    return width * height >= 2;
-  }
-
-  @Override
-  public @NotNull RecipeSerializer<?> getSerializer() {
+  public @NotNull RecipeSerializer<MixtureRecipe> getSerializer() {
     return PSTRecipeSerializers.POTION_MIXING.get();
   }
 
   public static class Serializer implements RecipeSerializer<MixtureRecipe> {
     private final RecipeSerializer<MixtureRecipe> delegate =
-        new SimpleCraftingRecipeSerializer<>(MixtureRecipe::new);
+        new CustomRecipe.Serializer<>(MixtureRecipe::new);
 
     @Override
     public @NotNull com.mojang.serialization.MapCodec<MixtureRecipe> codec() {
@@ -82,8 +76,7 @@ public class MixtureRecipe extends CustomRecipe implements SkillRequiringRecipe 
     }
 
     @Override
-    public @NotNull net.minecraft.network.codec.StreamCodec<
-            RegistryFriendlyByteBuf, MixtureRecipe>
+    public @NotNull net.minecraft.network.codec.StreamCodec<RegistryFriendlyByteBuf, MixtureRecipe>
         streamCodec() {
       return delegate.streamCodec();
     }

@@ -9,15 +9,15 @@ import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.common.Tags;
 
 public class ItemTagCondition implements ItemCondition {
-  private ResourceLocation tagId;
+  private Identifier tagId;
 
-  public ItemTagCondition(ResourceLocation tagId) {
+  public ItemTagCondition(Identifier tagId) {
     this.tagId = tagId;
   }
 
@@ -55,24 +55,24 @@ public class ItemTagCondition implements ItemCondition {
     editor.increaseHeight(19);
     editor
         .addTextField(0, 0, 200, 14, tagId.toString())
-        .setSoftFilter(text -> ResourceLocation.tryParse(text) != null)
+        .setSoftFilter(text -> Identifier.tryParse(text) != null)
         .setResponder(text -> selectTagId(consumer, text));
     editor.increaseHeight(19);
   }
 
   private void selectTagId(Consumer<ItemCondition> consumer, String text) {
-    setTagId(ResourceLocation.parse(text));
+    setTagId(Identifier.parse(text));
     consumer.accept(this);
   }
 
-  public void setTagId(ResourceLocation tagId) {
+  public void setTagId(Identifier tagId) {
     this.tagId = tagId;
   }
 
   public static class Serializer implements ItemCondition.Serializer {
     @Override
     public ItemCondition deserialize(JsonObject json) throws JsonParseException {
-      ResourceLocation tagId = migrateTagId(ResourceLocation.parse(json.get("tag_id").getAsString()));
+      Identifier tagId = migrateTagId(Identifier.parse(json.get("tag_id").getAsString()));
       return new ItemTagCondition(tagId);
     }
 
@@ -86,7 +86,7 @@ public class ItemTagCondition implements ItemCondition {
 
     @Override
     public ItemCondition deserialize(CompoundTag tag) {
-      ResourceLocation tagId = migrateTagId(ResourceLocation.parse(tag.getString("tag_id")));
+      Identifier tagId = migrateTagId(Identifier.parse(tag.getStringOr("tag_id", "")));
       return new ItemTagCondition(tagId);
     }
 
@@ -102,7 +102,7 @@ public class ItemTagCondition implements ItemCondition {
 
     @Override
     public ItemCondition deserialize(FriendlyByteBuf buf) {
-      ResourceLocation tagId = ResourceLocation.parse(buf.readUtf());
+      Identifier tagId = Identifier.parse(buf.readUtf());
       return new ItemTagCondition(tagId);
     }
 
@@ -120,7 +120,7 @@ public class ItemTagCondition implements ItemCondition {
     }
   }
 
-  private static ResourceLocation migrateTagId(ResourceLocation id) {
+  private static Identifier migrateTagId(Identifier id) {
     if (!id.getNamespace().equals("forge")) return id;
     String path =
         switch (id.getPath()) {
@@ -131,6 +131,6 @@ public class ItemTagCondition implements ItemCondition {
           case "tools/shields" -> "tools/shield";
           default -> id.getPath();
         };
-    return ResourceLocation.fromNamespaceAndPath("c", path);
+    return Identifier.fromNamespaceAndPath("c", path);
   }
 }

@@ -1,7 +1,5 @@
 package daripher.skilltree.client.widget.skill;
 
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.math.Axis;
 import daripher.skilltree.client.tooltip.TooltipHelper;
 import daripher.skilltree.config.ClientConfig;
 import daripher.skilltree.skill.PassiveSkill;
@@ -17,10 +15,12 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import org.jetbrains.annotations.NotNull;
 
@@ -58,86 +58,140 @@ public class SkillButton extends Button {
   }
 
   @Override
-  public void renderWidget(
+  protected void renderContents(
       @NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-    RenderSystem.enableBlend();
-    graphics.pose().pushPose();
-    graphics.pose().translate(x, y, 0);
+    graphics.pose().pushMatrix();
+    graphics.pose().translate(x, y);
     renderFavoriteSkillHighlight(graphics);
     renderBackground(graphics);
-    graphics.pose().pushPose();
-    graphics.pose().translate(width / 2d, height / 2d, 0);
-    graphics.pose().scale(0.5F, 0.5F, 1);
+    graphics.pose().pushMatrix();
+    graphics.pose().translate(width / 2f, height / 2f);
+    graphics.pose().scale(0.5F, 0.5F);
     if (width == 32) {
-      graphics.pose().scale(0.75F, 0.75F, 1);
+      graphics.pose().scale(0.75F, 0.75F);
     }
-    graphics.pose().translate(-width / 2d, -height / 2d, 0);
+    graphics.pose().translate(-width / 2f, -height / 2f);
     renderIcon(graphics);
-    graphics.pose().popPose();
+    graphics.pose().popMatrix();
     float animation = (Mth.sin(animationFunction.get() / 3F) + 1) / 2;
     float rb = searched ? 0.1f : 1f;
+    int color = -1;
     if (canLearn || searched) {
-      graphics.setColor(rb, 1F, rb, 1 - animation);
+      color = ARGB.colorFromFloat(1 - animation, rb, 1F, rb);
     }
     if (!skillLearned) {
-      renderDarkening(graphics);
+      renderDarkening(graphics, color);
     }
     if (canLearn || searched) {
-      graphics.setColor(rb, 1F, rb, animation);
+      color = ARGB.colorFromFloat(animation, rb, 1F, rb);
     }
     if (skillLearned || canLearn || searched) {
-      renderFrame(graphics);
+      renderFrame(graphics, color);
     }
-    if (canLearn || searched || selected) {
-      graphics.setColor(1F, 1F, 1F, 1F);
-    }
-    graphics.pose().popPose();
-    RenderSystem.disableBlend();
+    graphics.pose().popMatrix();
   }
 
   private void renderFavoriteSkillHighlight(GuiGraphics graphics) {
     if (!ClientConfig.favorite_skills.contains(skill.getId())) return;
-    ResourceLocation texture = ResourceLocation.parse("skilltree:textures/screen/favorite_skill.png");
+    Identifier texture = Identifier.parse("skilltree:textures/screen/favorite_skill.png");
     int color;
     if (ClientConfig.favorite_color_is_rainbow) {
       color = Color.getHSBColor(animationFunction.get() / 240f, 1f, 1f).getRGB();
     } else {
       color = ClientConfig.favorite_color;
     }
-    float r = ((color >> 16) & 0xFF) / 255f;
-    float g = ((color >> 8) & 0xFF) / 255f;
-    float b = ((color) & 0xFF) / 255f;
-    graphics.setColor(r, g, b, 1f);
     int size = (int) (width * 1.4);
-    graphics.pose().pushPose();
-    graphics.pose().translate(width / 2f, height / 2f, 0f);
+    graphics.pose().pushMatrix();
+    graphics.pose().translate(width / 2f, height / 2f);
     float animation = 1 + 0.3f * (Mth.sin(animationFunction.get() / 3F) + 1) / 2;
-    graphics.pose().scale(animation, animation, 1);
-    graphics.pose().mulPose(Axis.ZP.rotationDegrees(animationFunction.get()));
-    graphics.pose().translate(-size / 2f, -size / 2f, 0f);
-    graphics.blit(texture, 0, 0, size, size, 0, 0, 80, 80, 80, 80);
-    graphics.pose().popPose();
-    graphics.setColor(1f, 1f, 1f, 1f);
+    graphics.pose().scale(animation, animation);
+    graphics.pose().rotate(animationFunction.get() * Mth.DEG_TO_RAD);
+    graphics.pose().translate(-size / 2f, -size / 2f);
+    graphics.blit(
+        RenderPipelines.GUI_TEXTURED,
+        texture,
+        0,
+        0,
+        0,
+        0,
+        size,
+        size,
+        80,
+        80,
+        80,
+        80,
+        ARGB.opaque(color));
+    graphics.pose().popMatrix();
   }
 
-  private void renderFrame(GuiGraphics graphics) {
-    ResourceLocation texture = skill.getFrameTexture();
-    graphics.blit(texture, 0, 0, width, height, width * 2, 0, width, height, width * 3, height);
+  private void renderFrame(GuiGraphics graphics, int color) {
+    Identifier texture = skill.getFrameTexture();
+    graphics.blit(
+        RenderPipelines.GUI_TEXTURED,
+        texture,
+        0,
+        0,
+        width * 2,
+        0,
+        width,
+        height,
+        width,
+        height,
+        width * 3,
+        height,
+        color);
   }
 
-  private void renderDarkening(GuiGraphics graphics) {
-    ResourceLocation texture = skill.getFrameTexture();
-    graphics.blit(texture, 0, 0, width, height, width, 0, width, height, width * 3, height);
+  private void renderDarkening(GuiGraphics graphics, int color) {
+    Identifier texture = skill.getFrameTexture();
+    graphics.blit(
+        RenderPipelines.GUI_TEXTURED,
+        texture,
+        0,
+        0,
+        width,
+        0,
+        width,
+        height,
+        width,
+        height,
+        width * 3,
+        height,
+        color);
   }
 
   private void renderIcon(GuiGraphics graphics) {
-    ResourceLocation texture = skill.getIconTexture();
-    graphics.blit(texture, 0, 0, width, height, 0, 0, width, height, width, height);
+    Identifier texture = skill.getIconTexture();
+    graphics.blit(
+        RenderPipelines.GUI_TEXTURED,
+        texture,
+        0,
+        0,
+        0,
+        0,
+        width,
+        height,
+        width,
+        height,
+        width,
+        height);
   }
 
   private void renderBackground(GuiGraphics graphics) {
-    ResourceLocation texture = skill.getFrameTexture();
-    graphics.blit(texture, 0, 0, width, height, 0, 0, width, height, width * 3, height);
+    Identifier texture = skill.getFrameTexture();
+    graphics.blit(
+        RenderPipelines.GUI_TEXTURED,
+        texture,
+        0,
+        0,
+        0,
+        0,
+        width,
+        height,
+        width,
+        height,
+        width * 3,
+        height);
   }
 
   public void setButtonSize(int size) {

@@ -203,9 +203,9 @@ public final class LootDuplicationBonus implements SkillBonus<LootDuplicationBon
 
     @Override
     public LootDuplicationBonus deserialize(CompoundTag tag) {
-      float chance = tag.getFloat("chance");
-      float multiplier = tag.getFloat("multiplier");
-      LootType lootType = LootType.byName(tag.getString("loot_type"));
+      float chance = tag.getFloatOr("chance", 0f);
+      float multiplier = tag.getFloatOr("multiplier", 0f);
+      LootType lootType = LootType.byName(tag.getStringOr("loot_type", ""));
       return new LootDuplicationBonus(chance, multiplier, lootType);
     }
 

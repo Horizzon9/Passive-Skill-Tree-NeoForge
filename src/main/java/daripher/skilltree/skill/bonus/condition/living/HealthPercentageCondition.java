@@ -124,8 +124,8 @@ public final class HealthPercentageCondition implements LivingCondition {
 
     @Override
     public LivingCondition deserialize(CompoundTag tag) {
-      float min = tag.contains("Min") ? tag.getFloat("Min") : -1;
-      float max = tag.contains("Max") ? tag.getFloat("Max") : -1;
+      float min = tag.contains("Min") ? tag.getFloatOr("Min", 0f) : -1;
+      float max = tag.contains("Max") ? tag.getFloatOr("Max", 0f) : -1;
       return new HealthPercentageCondition(min, max);
     }
 

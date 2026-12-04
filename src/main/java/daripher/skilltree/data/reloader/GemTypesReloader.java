@@ -11,43 +11,46 @@ import java.util.Map;
 import java.util.TreeMap;
 import javax.annotation.Nonnull;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.util.profiling.ProfilerFiller;
-import net.neoforged.neoforge.event.AddReloadListenerEvent;
+import net.neoforged.neoforge.event.AddServerReloadListenersEvent;
+import net.minecraft.resources.FileToIdConverter;
+import net.minecraft.util.ExtraCodecs;
+import daripher.skilltree.data.serializers.IdentifierJsonSerializer;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.common.Mod;
 import org.jetbrains.annotations.NotNull;
 
 @EventBusSubscriber(modid = SkillTreeMod.MOD_ID)
-public class GemTypesReloader extends SimpleJsonResourceReloadListener {
+public class GemTypesReloader extends SimpleJsonResourceReloadListener<JsonElement> {
   public static final Gson GSON =
       new GsonBuilder()
-          .registerTypeAdapter(ResourceLocation.class, new ResourceLocation.Serializer())
+          .registerTypeAdapter(Identifier.class, new IdentifierJsonSerializer())
           .registerTypeAdapter(GemType.class, new GemTypeSerializer())
           .setPrettyPrinting()
           .create();
 
-  private static final Map<ResourceLocation, GemType> GEM_TYPES = new TreeMap<>();
+  private static final Map<Identifier, GemType> GEM_TYPES = new TreeMap<>();
   public static final GemType NO_TYPE =
-      new GemType(ResourceLocation.fromNamespaceAndPath(SkillTreeMod.MOD_ID, "none"), Map.of());
+      new GemType(Identifier.fromNamespaceAndPath(SkillTreeMod.MOD_ID, "none"), Map.of());
 
   public GemTypesReloader() {
-    super(GSON, "gem_types");
+    super(ExtraCodecs.JSON, FileToIdConverter.json("gem_types"));
   }
 
   @SubscribeEvent
-  public static void reloadSkills(AddReloadListenerEvent event) {
-    event.addListener(new GemTypesReloader());
+  public static void reloadSkills(AddServerReloadListenersEvent event) {
+    event.addListener(Identifier.fromNamespaceAndPath(SkillTreeMod.MOD_ID, "gem_types"), new GemTypesReloader());
   }
 
-  public static Map<ResourceLocation, GemType> getGemTypes() {
+  public static Map<Identifier, GemType> getGemTypes() {
     return GEM_TYPES;
   }
 
-  public static @Nonnull GemType getGemTypeById(ResourceLocation id) {
+  public static @Nonnull GemType getGemTypeById(Identifier id) {
     return GEM_TYPES.getOrDefault(id, NO_TYPE);
   }
 
@@ -58,14 +61,15 @@ public class GemTypesReloader extends SimpleJsonResourceReloadListener {
 
   @Override
   protected void apply(
-      Map<ResourceLocation, JsonElement> map,
+      Map<Identifier, JsonElement> map,
       @NotNull ResourceManager resourceManager,
       @NotNull ProfilerFiller profilerFiller) {
     GEM_TYPES.clear();
     map.forEach(this::readGemType);
+    SkillTreeMod.LOGGER.info("Loaded {} gem types", GEM_TYPES.size());
   }
 
-  protected void readGemType(ResourceLocation id, JsonElement json) {
+  protected void readGemType(Identifier id, JsonElement json) {
     try {
       GemType gemType = GSON.fromJson(json, GemType.class);
       GEM_TYPES.put(gemType.id(), gemType);

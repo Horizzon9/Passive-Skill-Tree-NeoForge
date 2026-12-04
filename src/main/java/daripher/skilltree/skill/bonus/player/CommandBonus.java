@@ -21,6 +21,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import org.jetbrains.annotations.NotNull;
@@ -41,9 +42,9 @@ public class CommandBonus implements EventListenerBonus<CommandBonus> {
 
   @Override
   public void applyEffect(LivingEntity target) {
-    if (!(target instanceof Player player)) return;
+    if (!(target instanceof ServerPlayer player)) return;
     if (command.isEmpty()) return;
-    MinecraftServer server = player.getServer();
+    MinecraftServer server = player.level().getServer();
     if (server == null) return;
     CommandSourceStack commandSourceStack = player.createCommandSourceStack();
     server.getCommands().performPrefixedCommand(commandSourceStack, command);
@@ -181,8 +182,8 @@ public class CommandBonus implements EventListenerBonus<CommandBonus> {
 
     @Override
     public CommandBonus deserialize(CompoundTag tag) {
-      String command = tag.getString("command");
-      String description = tag.contains("description") ? tag.getString("description") : "";
+      String command = tag.getStringOr("command", "");
+      String description = tag.contains("description") ? tag.getStringOr("description", "") : "";
       SkillEventListener eventListener;
       if (!tag.contains("event_listener")) {
         eventListener = new SkillLearnedEventListener();

@@ -3,9 +3,7 @@
   "category": "misc",
   "group": "copper_ring",
   "key": {
-    "#": {
-      "tag": "c:nuggets/copper"
-    }
+    "#": "#c:nuggets/copper"
   },
   "pattern": [
     " # ",

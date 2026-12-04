@@ -3,12 +3,8 @@
   "category": "misc",
   "group": "fisherman_necklace",
   "key": {
-    "#": {
-      "item": "minecraft:tropical_fish"
-    },
-    "n": {
-      "tag": "c:nuggets/gold"
-    }
+    "#": "minecraft:tropical_fish",
+    "n": "#c:nuggets/gold"
   },
   "pattern": [
     "nnn",

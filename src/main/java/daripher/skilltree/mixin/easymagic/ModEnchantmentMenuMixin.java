@@ -3,7 +3,6 @@ package daripher.skilltree.mixin.easymagic;
 import daripher.skilltree.container.ContainerHelper;
 import daripher.skilltree.container.menu.EnchantmentMenuExtension;
 import daripher.skilltree.skill.bonus.SkillBonusHandler;
-import fuzs.easymagic.mixin.accessor.EnchantmentMenuAccessor;
 import fuzs.easymagic.world.inventory.ModEnchantmentMenu;
 import java.util.List;
 import net.minecraft.core.RegistryAccess;
@@ -55,10 +54,9 @@ public class ModEnchantmentMenuMixin {
       int slot,
       int reducedCost) {
     EnchantmentMenuExtension extension = (EnchantmentMenuExtension) this;
-    EnchantmentMenuAccessor accessor = (EnchantmentMenuAccessor) this;
     int cost = extension.getCostsBeforeReduction()[slot];
     List<EnchantmentInstance> enchantments =
-        accessor.callGetEnchantmentList(registryAccess, itemStack, slot, cost);
+        extension.skilltree$getEnchantmentList(registryAccess, itemStack, slot, cost);
     Player player = ContainerHelper.getViewingPlayer(menu);
     if (player == null) return enchantments;
     RandomSource random = RandomSource.create(enchantmentSeed.get());

@@ -11,7 +11,7 @@ import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.data.DataProvider;
 import net.minecraft.data.PackOutput;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
 
 public class PSTSkillTreesProvider implements DataProvider {
@@ -27,7 +27,7 @@ public class PSTSkillTreesProvider implements DataProvider {
   public @NotNull CompletableFuture<?> run(@NotNull CachedOutput output) {
     ImmutableList.Builder<CompletableFuture<?>> futuresBuilder = new ImmutableList.Builder<>();
     PassiveSkillTree skillTree =
-        new PassiveSkillTree(ResourceLocation.fromNamespaceAndPath(SkillTreeMod.MOD_ID, "main_tree"));
+        new PassiveSkillTree(Identifier.fromNamespaceAndPath(SkillTreeMod.MOD_ID, "main_tree"));
     skillsProvider.getSkills().keySet().forEach(skillTree.getSkillIds()::add);
     Path path = packOutput.getOutputFolder().resolve(getSkillTreePath(skillTree));
     JsonElement json = SkillTreesReloader.GSON.toJsonTree(skillTree);
@@ -36,7 +36,7 @@ public class PSTSkillTreesProvider implements DataProvider {
   }
 
   public String getSkillTreePath(PassiveSkillTree skillTree) {
-    ResourceLocation id = skillTree.getId();
+    Identifier id = skillTree.getId();
     return "data/%s/skill_trees/%s.json".formatted(id.getNamespace(), id.getPath());
   }
 

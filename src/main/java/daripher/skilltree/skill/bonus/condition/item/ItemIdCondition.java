@@ -10,26 +10,26 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.core.registries.BuiltInRegistries;
 
 public final class ItemIdCondition implements ItemCondition {
-  private ResourceLocation id;
+  private Identifier id;
 
-  public ItemIdCondition(ResourceLocation id) {
+  public ItemIdCondition(Identifier id) {
     this.id = id;
   }
 
   @Override
   public boolean met(ItemStack stack) {
-    return BuiltInRegistries.ITEM.get(id) == stack.getItem();
+    return BuiltInRegistries.ITEM.getValue(id) == stack.getItem();
   }
 
   @Override
   public String getDescriptionId() {
-    Item item = BuiltInRegistries.ITEM.get(id);
+    Item item = BuiltInRegistries.ITEM.getValue(id);
     if (item != null) {
       return item.getDescriptionId();
     }
@@ -66,23 +66,23 @@ public final class ItemIdCondition implements ItemCondition {
   }
 
   private void selectItemId(Consumer<ItemCondition> consumer, String text) {
-    setId(ResourceLocation.parse(text));
+    setId(Identifier.parse(text));
     consumer.accept(this);
   }
 
   private static boolean isItemId(String text) {
-    if (ResourceLocation.tryParse(text) == null) return false;
-    return BuiltInRegistries.ITEM.containsKey(ResourceLocation.parse(text));
+    if (Identifier.tryParse(text) == null) return false;
+    return BuiltInRegistries.ITEM.containsKey(Identifier.parse(text));
   }
 
-  public void setId(ResourceLocation id) {
+  public void setId(Identifier id) {
     this.id = id;
   }
 
   public static class Serializer implements ItemCondition.Serializer {
     @Override
     public ItemCondition deserialize(JsonObject json) throws JsonParseException {
-      ResourceLocation id = ResourceLocation.parse(json.get("id").getAsString());
+      Identifier id = Identifier.parse(json.get("id").getAsString());
       return new ItemIdCondition(id);
     }
 
@@ -96,9 +96,7 @@ public final class ItemIdCondition implements ItemCondition {
 
     @Override
     public ItemCondition deserialize(CompoundTag tag) {
-      Tag idTag = tag.get("id");
-      Objects.requireNonNull(idTag);
-      ResourceLocation id = ResourceLocation.parse(idTag.getAsString());
+      Identifier id = Identifier.parse(tag.getStringOr("id", "minecraft:air"));
       return new ItemIdCondition(id);
     }
 
@@ -114,7 +112,7 @@ public final class ItemIdCondition implements ItemCondition {
 
     @Override
     public ItemCondition deserialize(FriendlyByteBuf buf) {
-      return new ItemIdCondition(ResourceLocation.parse(buf.readUtf()));
+      return new ItemIdCondition(Identifier.parse(buf.readUtf()));
     }
 
     @Override
@@ -127,7 +125,7 @@ public final class ItemIdCondition implements ItemCondition {
 
     @Override
     public ItemCondition createDefaultInstance() {
-      return new ItemIdCondition(ResourceLocation.parse("minecraft:shield"));
+      return new ItemIdCondition(Identifier.parse("minecraft:shield"));
     }
   }
 }

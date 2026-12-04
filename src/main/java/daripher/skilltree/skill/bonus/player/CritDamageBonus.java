@@ -296,7 +296,7 @@ public final class CritDamageBonus implements SkillBonus<CritDamageBonus> {
 
     @Override
     public CritDamageBonus deserialize(CompoundTag tag) {
-      float amount = tag.getFloat("amount");
+      float amount = tag.getFloatOr("amount", 0f);
       CritDamageBonus bonus = new CritDamageBonus(amount);
       bonus.playerMultiplier =
           SerializationHelper.deserializeLivingMultiplier(tag, "player_multiplier");

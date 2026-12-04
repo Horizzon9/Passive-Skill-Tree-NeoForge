@@ -150,7 +150,7 @@
           "skill_bonus": {
             "type": "skilltree:attribute",
             "amount": 0.009999999776482582,
-            "attribute": "minecraft:generic.max_health",
+            "attribute": "minecraft:max_health",
             "id": "bd14070d-9e5d-40da-bd9d-cf472c603342",
             "name": "Ruby",
             "operation": 1,

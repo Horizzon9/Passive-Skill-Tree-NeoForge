@@ -24,14 +24,15 @@ import java.util.Map;
 import java.util.function.BiConsumer;
 import javax.annotation.Nonnull;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.Minecraft;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
@@ -45,17 +46,14 @@ import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.AbstractArrow;
-import net.minecraft.world.item.Equipable;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.equipment.Equippable;
 import net.minecraft.world.item.enchantment.EnchantmentInstance;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.bus.api.ICancellableEvent;
-import net.neoforged.neoforge.client.event.RenderTooltipEvent;
 import net.neoforged.neoforge.common.Tags;
-import net.neoforged.neoforge.common.util.TriState;
+import net.minecraft.util.TriState;
 import net.neoforged.neoforge.event.AnvilUpdateEvent;
 import net.neoforged.neoforge.event.ItemAttributeModifierEvent;
 import net.neoforged.neoforge.event.entity.living.*;
@@ -101,7 +99,7 @@ public class SkillBonusHandler {
     if (efficiency == 1) return;
     if (!stack.isDamageableItem() || !stack.isDamaged()) return;
     ItemStack material = event.getRight();
-    if (!stack.getItem().isValidRepairItem(stack, material)) return;
+    if (!stack.isValidRepairItem(material)) return;
     ItemStack result = stack.copy();
     int durabilityPerMaterial = (int) (result.getMaxDamage() * 12 * (1 + efficiency) / 100);
     int durabilityRestored = durabilityPerMaterial;
@@ -123,7 +121,7 @@ public class SkillBonusHandler {
       result.remove(DataComponents.CUSTOM_NAME);
     }
     event.setMaterialCost(materialsUsed);
-    event.setCost(cost);
+    event.setXpCost(cost);
     event.setOutput(result);
   }
 
@@ -274,7 +272,7 @@ public class SkillBonusHandler {
   @SubscribeEvent
   public static void applyCraftedItemBonusesOnCrafting(PlayerEvent.ItemCraftedEvent event) {
     Player player = event.getEntity();
-    if (player.level().isClientSide) return;
+    if (player.level().isClientSide()) return;
     applyCraftedItemBonuses(event.getCrafting(), player);
   }
 
@@ -289,21 +287,20 @@ public class SkillBonusHandler {
   private static EquipmentSlot getEquipmentSlotForItem(ItemStack stack) {
     EquipmentSlot slot = stack.getEquipmentSlot();
     if (slot != null) return slot;
-    Equipable equipable = Equipable.get(stack);
-    return equipable != null ? equipable.getEquipmentSlot() : EquipmentSlot.MAINHAND;
+    Equippable equippable = stack.get(DataComponents.EQUIPPABLE);
+    return equippable != null ? equippable.slot() : EquipmentSlot.MAINHAND;
   }
 
   @SubscribeEvent
   public static void applyCraftedCurioAttributeBonuses(CurioAttributeModifierEvent event) {
     ItemStack stack = event.getItemStack();
-    if (!CuriosApi.isStackValid(event.getSlotContext(), stack)) return;
     addAttributeModifiers(event::addModifier, stack);
   }
 
   @SubscribeEvent
   public static void applyFoodHealing(LivingEntityUseItemEvent.Finish event) {
     ItemStack stack = event.getItem();
-    if (stack.getFoodProperties(event.getEntity()) == null) return;
+    if (!stack.has(DataComponents.FOOD)) return;
     float healing = 0f;
     for (FoodHealingBonus bonus : ItemHelper.getItemBonuses(stack, FoodHealingBonus.class)) {
       healing += bonus.getAmount();
@@ -449,27 +446,33 @@ public class SkillBonusHandler {
     if (player.getRandom().nextFloat() >= retrievalChance) return;
     LivingEntity target = event.getEntity();
     CompoundTag targetData = target.getPersistentData();
-    ListTag stuckArrowsTag = targetData.getList("StuckArrows", new CompoundTag().getId());
-    stuckArrowsTag.add(arrowStack.saveOptional(target.registryAccess()));
+    ListTag stuckArrowsTag = targetData.getListOrEmpty("StuckArrows");
+    ItemStack.OPTIONAL_CODEC
+        .encodeStart(target.registryAccess().createSerializationContext(NbtOps.INSTANCE), arrowStack)
+        .result()
+        .ifPresent(stuckArrowsTag::add);
     targetData.put("StuckArrows", stuckArrowsTag);
   }
 
   @SubscribeEvent
   public static void retrieveArrows(LivingDeathEvent event) {
     LivingEntity entity = event.getEntity();
-    ListTag arrowsTag =
-        entity.getPersistentData().getList("StuckArrows", new CompoundTag().getId());
+    if (!(entity.level() instanceof ServerLevel serverLevel)) return;
+    ListTag arrowsTag = entity.getPersistentData().getListOrEmpty("StuckArrows");
     if (arrowsTag.isEmpty()) return;
+    var ops = entity.registryAccess().createSerializationContext(NbtOps.INSTANCE);
     for (Tag tag : arrowsTag) {
-      ItemStack arrowStack =
-          ItemStack.parseOptional(entity.registryAccess(), (CompoundTag) tag);
-      entity.spawnAtLocation(arrowStack);
+      ItemStack.OPTIONAL_CODEC
+          .parse(ops, tag)
+          .result()
+          .filter(s -> !s.isEmpty())
+          .ifPresent(arrowStack -> entity.spawnAtLocation(serverLevel, arrowStack));
     }
   }
 
   @SubscribeEvent
   public static void applyHealthReservationEffect(PlayerTickEvent.Pre event) {
-    if (event.getEntity().level().isClientSide) return;
+    if (event.getEntity().level().isClientSide()) return;
     float reservation = getHealthReservation(event.getEntity());
     if (reservation == 0) return;
     if (event.getEntity().getHealth() / event.getEntity().getMaxHealth() > 1 - reservation) {
@@ -553,17 +556,20 @@ public class SkillBonusHandler {
     }
   }
 
-  @OnlyIn(Dist.CLIENT)
-  @SubscribeEvent(priority = EventPriority.LOWEST)
-  public static void addCantUseItemTooltip(RenderTooltipEvent.GatherComponents event) {
-    Player player = Minecraft.getInstance().player;
-    if (player == null) return;
-    for (CantUseItemBonus bonus : getSkillBonuses(player, CantUseItemBonus.class)) {
-      if (bonus.getItemCondition().met(event.getItemStack())) {
-        Component tooltip =
-            Component.translatable("item.cant_use.info").withStyle(ChatFormatting.RED);
-        event.getTooltipElements().add(Either.left(tooltip));
-        return;
+  @EventBusSubscriber(modid = SkillTreeMod.MOD_ID, value = net.neoforged.api.distmarker.Dist.CLIENT)
+  public static class ClientEvents {
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void addCantUseItemTooltip(
+        net.neoforged.neoforge.client.event.RenderTooltipEvent.GatherComponents event) {
+      Player player = net.minecraft.client.Minecraft.getInstance().player;
+      if (player == null) return;
+      for (CantUseItemBonus bonus : getSkillBonuses(player, CantUseItemBonus.class)) {
+        if (bonus.getItemCondition().met(event.getItemStack())) {
+          Component tooltip =
+              Component.translatable("item.cant_use.info").withStyle(ChatFormatting.RED);
+          event.getTooltipElements().add(Either.left(tooltip));
+          return;
+        }
       }
     }
   }
@@ -599,7 +605,14 @@ public class SkillBonusHandler {
   protected static List<ItemEntity> getDrops(LivingDropsEvent event) {
     List<ItemEntity> drops = new ArrayList<>();
     for (ItemEntity itemEntity : event.getDrops()) {
-      ItemEntity copy = itemEntity.copy();
+      ItemEntity copy =
+          new ItemEntity(
+              itemEntity.level(),
+              itemEntity.getX(),
+              itemEntity.getY(),
+              itemEntity.getZ(),
+              itemEntity.getItem().copy());
+      copy.setDeltaMovement(itemEntity.getDeltaMovement());
       drops.add(copy);
     }
     if (event.getEntity() instanceof EquippedEntity entity) drops.removeIf(entity::hasItemEquipped);
@@ -636,16 +649,16 @@ public class SkillBonusHandler {
 
   private static EnchantmentInstance amplifyEnchantment(
       ItemStack stack, EnchantmentInstance enchantment, RandomSource random, Player player) {
-    if (enchantment.enchantment.value().getMaxLevel() == 1) {
+    if (enchantment.enchantment().value().getMaxLevel() == 1) {
       return enchantment;
     }
     float amplificationChance = getAmplificationChance(enchantment, stack, player);
     if (amplificationChance == 0) return enchantment;
     int levelBonus = (int) amplificationChance;
     amplificationChance -= levelBonus;
-    int enchantmentLevel = enchantment.level + levelBonus;
+    int enchantmentLevel = enchantment.level() + levelBonus;
     if (random.nextFloat() < amplificationChance) enchantmentLevel++;
-    return new EnchantmentInstance(enchantment.enchantment, enchantmentLevel);
+    return new EnchantmentInstance(enchantment.enchantment(), enchantmentLevel);
   }
 
   public static int adjustEnchantmentCost(int cost, @Nonnull Player player) {
@@ -675,7 +688,7 @@ public class SkillBonusHandler {
     float chance = 0f;
     for (EnchantmentAmplificationBonus bonus :
         SkillBonusHandler.getSkillBonuses(player, EnchantmentAmplificationBonus.class)) {
-      if (bonus.getCondition().met(stack, enchantment.enchantment)) {
+      if (bonus.getCondition().met(stack, enchantment.enchantment())) {
         chance += bonus.getChance();
       }
     }

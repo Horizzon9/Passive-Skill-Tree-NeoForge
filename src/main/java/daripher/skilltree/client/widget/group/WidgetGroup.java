@@ -7,6 +7,9 @@ import java.util.Set;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.input.CharacterEvent;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.NotNull;
 
@@ -22,19 +25,16 @@ public class WidgetGroup<T extends AbstractWidget> extends AbstractWidget implem
   protected void renderWidget(
       @NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
     widgetsCopy().forEach(widget -> widget.render(graphics, mouseX, mouseY, partialTick));
-    graphics.pose().pushPose();
-    graphics.pose().translate(0, 0, 1f);
-    graphics.pose().popPose();
   }
 
   @Override
   protected void updateWidgetNarration(@NotNull NarrationElementOutput output) {}
 
   @Override
-  public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+  public boolean keyPressed(@NotNull KeyEvent event) {
     boolean result = false;
     for (T widget : widgetsCopy()) {
-      if (widget.keyPressed(keyCode, scanCode, modifiers)) {
+      if (widget.keyPressed(event)) {
         result = true;
       }
     }
@@ -42,10 +42,10 @@ public class WidgetGroup<T extends AbstractWidget> extends AbstractWidget implem
   }
 
   @Override
-  public boolean keyReleased(int keyCode, int scanCode, int modifiers) {
+  public boolean keyReleased(@NotNull KeyEvent event) {
     boolean result = false;
     for (T widget : widgetsCopy()) {
-      if (widget.keyReleased(keyCode, scanCode, modifiers)) {
+      if (widget.keyReleased(event)) {
         result = true;
       }
     }
@@ -53,10 +53,10 @@ public class WidgetGroup<T extends AbstractWidget> extends AbstractWidget implem
   }
 
   @Override
-  public boolean mouseClicked(double mouseX, double mouseY, int button) {
+  public boolean mouseClicked(@NotNull MouseButtonEvent event, boolean doubleClick) {
     boolean result = false;
     for (T widget : widgetsCopy()) {
-      if (widget.mouseClicked(mouseX, mouseY, button)) {
+      if (widget.mouseClicked(event, doubleClick)) {
         result = true;
       }
     }
@@ -64,11 +64,10 @@ public class WidgetGroup<T extends AbstractWidget> extends AbstractWidget implem
   }
 
   @Override
-  public boolean mouseDragged(
-      double mouseX, double mouseY, int button, double dragX, double dragY) {
+  public boolean mouseDragged(@NotNull MouseButtonEvent event, double dragX, double dragY) {
     boolean result = false;
     for (T widget : widgetsCopy()) {
-      if (widget.mouseDragged(mouseX, mouseY, button, dragX, dragY)) {
+      if (widget.mouseDragged(event, dragX, dragY)) {
         result = true;
       }
     }
@@ -76,10 +75,10 @@ public class WidgetGroup<T extends AbstractWidget> extends AbstractWidget implem
   }
 
   @Override
-  public boolean mouseReleased(double mouseX, double mouseY, int button) {
+  public boolean mouseReleased(@NotNull MouseButtonEvent event) {
     boolean result = false;
     for (T widget : widgetsCopy()) {
-      if (widget.mouseReleased(mouseX, mouseY, button)) {
+      if (widget.mouseReleased(event)) {
         result = true;
       }
     }
@@ -98,10 +97,10 @@ public class WidgetGroup<T extends AbstractWidget> extends AbstractWidget implem
   }
 
   @Override
-  public boolean charTyped(char codePoint, int modifiers) {
+  public boolean charTyped(@NotNull CharacterEvent event) {
     boolean result = false;
     for (T widget : widgetsCopy()) {
-      if (widget.charTyped(codePoint, modifiers)) {
+      if (widget.charTyped(event)) {
         result = true;
       }
     }

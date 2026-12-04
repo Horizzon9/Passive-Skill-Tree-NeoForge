@@ -8,6 +8,10 @@ import java.util.List;
 import org.jetbrains.annotations.NotNull;
 
 public class AssassinNecklace extends NecklaceItem {
+  public AssassinNecklace(Properties properties) {
+    super(properties);
+  }
+
   @Override
   public @NotNull List<ItemBonus<?>> getItemBonuses() {
     return List.of(

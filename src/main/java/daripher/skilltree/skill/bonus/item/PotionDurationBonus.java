@@ -113,7 +113,7 @@ public final class PotionDurationBonus implements ItemBonus<PotionDurationBonus>
 
     @Override
     public ItemBonus<?> deserialize(CompoundTag tag) {
-      float multiplier = tag.getFloat("multiplier");
+      float multiplier = tag.getFloatOr("multiplier", 0f);
       return new PotionDurationBonus(multiplier);
     }
 

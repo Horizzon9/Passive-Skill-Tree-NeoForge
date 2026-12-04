@@ -6,62 +6,84 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import daripher.skilltree.SkillTreeMod;
 import daripher.skilltree.compat.apotheosis.ApotheosisCompatibility;
 import daripher.skilltree.data.reloader.GemTypesReloader;
+import daripher.skilltree.init.PSTItems;
 import daripher.skilltree.init.PSTRecipeSerializers;
 import daripher.skilltree.item.gem.GemItem;
+import java.util.Collections;
+import java.util.List;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.NonNullList;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingBookCategory;
 import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.PlacementInfo;
 import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.item.crafting.display.RecipeDisplay;
+import net.minecraft.world.item.crafting.display.ShapedCraftingRecipeDisplay;
+import net.minecraft.world.item.crafting.display.SlotDisplay;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 
-public class GemUpgradeRecipe
-    implements net.minecraft.world.item.crafting.CraftingRecipe {
-  private final ResourceLocation ingredient;
-  private final ResourceLocation result;
+public class GemUpgradeRecipe implements CraftingRecipe {
+  private final Identifier ingredient;
+  private final Identifier result;
+  private PlacementInfo placementInfo;
 
-  public GemUpgradeRecipe(ResourceLocation ingredient, ResourceLocation result) {
+  public GemUpgradeRecipe(Identifier ingredient, Identifier result) {
     this.ingredient = ingredient;
     this.result = result;
   }
 
   @Override
-  public @NotNull String getGroup() {
+  public @NotNull String group() {
     return "gem_upgrades";
   }
 
-  @Override
-  public @NotNull ItemStack getResultItem(@NotNull HolderLookup.Provider registries) {
+  public ItemStack getResultStack() {
     if (SkillTreeMod.apotheosisEnabled()) {
       return ApotheosisCompatibility.INSTANCE.getGemStack(result);
     }
     return GemItem.getDefaultGemStack(GemTypesReloader.getGemTypeById(result));
   }
 
-  @Override
-  public @NotNull NonNullList<Ingredient> getIngredients() {
-    Ingredient ingredient = getIngredient();
-    return NonNullList.withSize(9, ingredient);
+  public ItemStack getIngredientStack() {
+    if (SkillTreeMod.apotheosisEnabled()) {
+      return ApotheosisCompatibility.INSTANCE.getGemStack(this.ingredient);
+    }
+    return GemItem.getDefaultGemStack(GemTypesReloader.getGemTypeById(this.ingredient));
   }
 
-  private Ingredient getIngredient() {
-    ItemStack gemStack;
-    if (SkillTreeMod.apotheosisEnabled()) {
-      gemStack = ApotheosisCompatibility.INSTANCE.getGemStack(this.ingredient);
-    } else {
-      gemStack = GemItem.getDefaultGemStack(GemTypesReloader.getGemTypeById(this.ingredient));
+  @Override
+  public @NotNull PlacementInfo placementInfo() {
+    if (placementInfo == null) {
+      placementInfo =
+          PlacementInfo.create(Collections.nCopies(9, Ingredient.of(PSTItems.GEM.get())));
     }
-    return Ingredient.of(gemStack);
+    return placementInfo;
+  }
+
+  @Override
+  public @NotNull List<RecipeDisplay> display() {
+    ItemStack ingStack = getIngredientStack();
+    ItemStack resStack = getResultStack();
+    if (ingStack.isEmpty() || resStack.isEmpty()) return List.of();
+    return List.of(
+        new ShapedCraftingRecipeDisplay(
+            3,
+            3,
+            Collections.nCopies(9, new SlotDisplay.ItemStackSlotDisplay(ingStack)),
+            new SlotDisplay.ItemStackSlotDisplay(resStack),
+            new SlotDisplay.ItemSlotDisplay(Items.CRAFTING_TABLE)));
   }
 
   @Override
   public boolean matches(CraftingInput input, @NotNull Level level) {
+    if (input.size() < 9) return false;
     int gemsCount = 0;
     for (int j = 0; j < input.size(); j++) {
       ItemStack stack = input.getItem(j);
@@ -81,12 +103,7 @@ public class GemUpgradeRecipe
   @Override
   public @NotNull ItemStack assemble(
       CraftingInput input, @NotNull HolderLookup.Provider registries) {
-    return getResultItem(registries).copy();
-  }
-
-  @Override
-  public boolean canCraftInDimensions(int width, int height) {
-    return width * height >= 9;
+    return getResultStack().copy();
   }
 
   @Override
@@ -95,7 +112,7 @@ public class GemUpgradeRecipe
   }
 
   @Override
-  public @NotNull RecipeSerializer<?> getSerializer() {
+  public @NotNull RecipeSerializer<GemUpgradeRecipe> getSerializer() {
     return PSTRecipeSerializers.GEM_UPGRADE.get();
   }
 
@@ -113,13 +130,13 @@ public class GemUpgradeRecipe
                         instance,
                         (ingredient, result) ->
                             new GemUpgradeRecipe(
-                                ResourceLocation.parse(ingredient), ResourceLocation.parse(result))));
+                                Identifier.parse(ingredient), Identifier.parse(result))));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, GemUpgradeRecipe> STREAM_CODEC =
         StreamCodec.composite(
-            ResourceLocation.STREAM_CODEC,
+            Identifier.STREAM_CODEC,
             recipe -> recipe.ingredient,
-            ResourceLocation.STREAM_CODEC,
+            Identifier.STREAM_CODEC,
             recipe -> recipe.result,
             GemUpgradeRecipe::new);
 

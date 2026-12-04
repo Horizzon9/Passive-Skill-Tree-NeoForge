@@ -111,7 +111,7 @@ public final class ItemSocketsBonus implements ItemBonus<ItemSocketsBonus> {
 
     @Override
     public ItemBonus<?> deserialize(CompoundTag tag) {
-      return new ItemSocketsBonus(tag.getInt("amount"));
+      return new ItemSocketsBonus(tag.getIntOr("amount", 0));
     }
 
     @Override

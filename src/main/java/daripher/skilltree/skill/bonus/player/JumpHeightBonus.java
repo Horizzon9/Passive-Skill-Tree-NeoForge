@@ -170,7 +170,7 @@ public final class JumpHeightBonus implements SkillBonus<JumpHeightBonus> {
     public JumpHeightBonus deserialize(CompoundTag tag) {
       LivingCondition condition =
           SerializationHelper.deserializeLivingCondition(tag, "player_condition");
-      float multiplier = tag.getFloat("multiplier");
+      float multiplier = tag.getFloatOr("multiplier", 0f);
       return new JumpHeightBonus(condition, multiplier);
     }
 

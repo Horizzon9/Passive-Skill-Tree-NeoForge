@@ -3,12 +3,8 @@
   "category": "misc",
   "group": "healer_necklace",
   "key": {
-    "#": {
-      "item": "minecraft:ghast_tear"
-    },
-    "n": {
-      "tag": "c:nuggets/gold"
-    }
+    "#": "minecraft:ghast_tear",
+    "n": "#c:nuggets/gold"
   },
   "pattern": [
     "nnn",

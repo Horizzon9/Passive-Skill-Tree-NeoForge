@@ -244,7 +244,7 @@ public final class MobEffectBonus implements EventListenerBonus<MobEffectBonus> 
 
     @Override
     public MobEffectBonus deserialize(CompoundTag tag) {
-      float chance = tag.getFloat("chance");
+      float chance = tag.getFloatOr("chance", 0f);
       MobEffectInstance effect = SerializationHelper.deserializeEffectInstance(tag);
       MobEffectBonus bonus = new MobEffectBonus(chance, effect);
       bonus.eventListener = SerializationHelper.deserializeEventListener(tag);

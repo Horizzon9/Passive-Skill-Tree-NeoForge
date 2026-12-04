@@ -150,8 +150,8 @@ public final class AttributeValueCondition implements LivingCondition {
     @Override
     public LivingCondition deserialize(CompoundTag tag) {
       Holder<Attribute> attribute = SerializationHelper.deserializeAttribute(tag);
-      float min = tag.contains("min") ? tag.getFloat("min") : -1;
-      float max = tag.contains("max") ? tag.getFloat("max") : -1;
+      float min = tag.contains("min") ? tag.getFloatOr("min", 0f) : -1;
+      float max = tag.contains("max") ? tag.getFloatOr("max", 0f) : -1;
       return new AttributeValueCondition(attribute, min, max);
     }
 

@@ -3,15 +3,9 @@
   "category": "equipment",
   "group": "silent_quiver",
   "key": {
-    "#": {
-      "item": "minecraft:feather"
-    },
-    "l": {
-      "item": "minecraft:leather"
-    },
-    "s": {
-      "item": "minecraft:string"
-    }
+    "#": "minecraft:feather",
+    "l": "minecraft:leather",
+    "s": "minecraft:string"
   },
   "pattern": [
     "#ls",

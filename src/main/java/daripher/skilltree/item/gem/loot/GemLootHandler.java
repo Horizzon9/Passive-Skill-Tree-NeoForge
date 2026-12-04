@@ -7,7 +7,7 @@ import daripher.skilltree.skill.bonus.player.LootDuplicationBonus;
 import java.util.List;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -49,7 +49,7 @@ public class GemLootHandler {
     return 1f + SkillBonusHandler.getLootMultiplier(player, LootDuplicationBonus.LootType.GEMS);
   }
 
-  public static int getGemLootWeight(ResourceLocation gemId) {
+  public static int getGemLootWeight(Identifier gemId) {
     if (gemId.getPath().contains("vacucite")) {
       return 200;
     }
@@ -63,7 +63,7 @@ public class GemLootHandler {
     };
   }
 
-  public static int getGemLootQuality(ResourceLocation gemId) {
+  public static int getGemLootQuality(Identifier gemId) {
     if (gemId.getPath().contains("vacucite")) {
       return 1;
     }
@@ -80,7 +80,7 @@ public class GemLootHandler {
 
   private static boolean canDropGem(BlockEvent.BreakEvent event, Player player) {
     if (player.isCreative()) return false;
-    if (player.level().isClientSide) return false;
+    if (player.level().isClientSide()) return false;
     if (Config.gem_drop_chance == 0) return false;
     if (!player.level().getBlockState(event.getPos()).is(Tags.Blocks.ORES)) return false;
     if (player.getRandom().nextFloat() >= Config.gem_drop_chance) return false;
@@ -92,7 +92,7 @@ public class GemLootHandler {
   @NotNull
   private static LootTable getGemsLootTable(ServerLevel serverLevel) {
     String name = SkillTreeMod.apotheosisEnabled() ? "apotheosis_gems" : "gems";
-    ResourceLocation id = ResourceLocation.fromNamespaceAndPath(SkillTreeMod.MOD_ID, name);
+    Identifier id = Identifier.fromNamespaceAndPath(SkillTreeMod.MOD_ID, name);
     ResourceKey<LootTable> tableKey = ResourceKey.create(Registries.LOOT_TABLE, id);
     return serverLevel.getServer().reloadableRegistries().getLootTable(tableKey);
   }

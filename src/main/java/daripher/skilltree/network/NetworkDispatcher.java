@@ -8,6 +8,7 @@ import daripher.skilltree.network.message.SyncServerDataMessage;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
@@ -34,6 +35,6 @@ public class NetworkDispatcher {
   }
 
   public static void sendToServer(net.minecraft.network.protocol.common.custom.CustomPacketPayload payload) {
-    PacketDistributor.sendToServer(payload);
+    ClientPacketDistributor.sendToServer(payload);
   }
 }

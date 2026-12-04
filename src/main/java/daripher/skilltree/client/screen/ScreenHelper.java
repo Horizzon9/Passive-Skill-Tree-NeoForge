@@ -1,7 +1,5 @@
 package daripher.skilltree.client.screen;
 
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.math.Axis;
 import daripher.skilltree.client.tooltip.TooltipHelper;
 import daripher.skilltree.client.widget.skill.SkillButton;
 import daripher.skilltree.client.widget.skill.SkillConnection;
@@ -12,20 +10,27 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 
 public class ScreenHelper {
+  /** Mirrors 1.21.1 Font behaviour: colors without alpha bits are drawn fully opaque. */
+  public static int adjustColor(int color) {
+    return (color & 0xFC000000) == 0 ? color | 0xFF000000 : color;
+  }
+
   public static void drawCenteredOutlinedText(
       GuiGraphics graphics, String text, int x, int y, int color) {
     Font font = Minecraft.getInstance().font;
     x -= font.width(text) / 2;
-    graphics.drawString(font, text, x + 1, y, 0, false);
-    graphics.drawString(font, text, x - 1, y, 0, false);
-    graphics.drawString(font, text, x, y + 1, 0, false);
-    graphics.drawString(font, text, x, y - 1, 0, false);
-    graphics.drawString(font, text, x, y, color, false);
+    graphics.drawString(font, text, x + 1, y, 0xFF000000, false);
+    graphics.drawString(font, text, x - 1, y, 0xFF000000, false);
+    graphics.drawString(font, text, x, y + 1, 0xFF000000, false);
+    graphics.drawString(font, text, x, y - 1, 0xFF000000, false);
+    graphics.drawString(font, text, x, y, adjustColor(color), false);
   }
 
   public static void drawRectangle(
@@ -89,30 +94,32 @@ public class ScreenHelper {
     }
     if (tooltipX < 5) tooltipX = 5;
     if (tooltipY < 5) tooltipY = 5;
-    graphics.pose().pushPose();
-    graphics.pose().translate(tooltipX, tooltipY, 10);
+    graphics.pose().pushMatrix();
+    graphics.pose().translate(tooltipX, tooltipY);
     graphics.fill(1, 4, tooltipWidth - 1, tooltipHeight + 4, 0xDD000000);
     int textX = 5;
     int textY = 2;
-    ResourceLocation texture = button.skill.getTooltipFrameTexture();
-    graphics.blit(texture, -4, -4, 0, 0, 21, 20, 110, 20);
-    graphics.blit(texture, tooltipWidth + 4 - 21, -4, -21, 0, 21, 20, 110, 20);
+    Identifier texture = button.skill.getTooltipFrameTexture();
+    graphics.blit(RenderPipelines.GUI_TEXTURED, texture, -4, -4, 0, 0, 21, 20, 110, 20);
+    graphics.blit(
+        RenderPipelines.GUI_TEXTURED, texture, tooltipWidth + 4 - 21, -4, -21, 0, 21, 20, 110, 20);
     int centerWidth = tooltipWidth + 8 - 42;
     int centerX = -4 + 21;
     while (centerWidth > 0) {
       int partWidth = Math.min(centerWidth, 68);
-      graphics.blit(texture, centerX, -4, 21, 0, partWidth, 20, 110, 20);
+      graphics.blit(
+          RenderPipelines.GUI_TEXTURED, texture, centerX, -4, 21, 0, partWidth, 20, 110, 20);
       centerX += partWidth;
       centerWidth -= partWidth;
     }
     MutableComponent title = tooltip.remove(0);
-    graphics.drawCenteredString(font, title, tooltipWidth / 2, textY, 0xFFFFFF);
+    graphics.drawCenteredString(font, title, tooltipWidth / 2, textY, 0xFFFFFFFF);
     textY += 19;
     for (MutableComponent component : tooltip) {
-      graphics.drawString(font, component, textX, textY, 0xFFFFFF);
+      graphics.drawString(font, component, textX, textY, 0xFFFFFFFF);
       textY += font.lineHeight + 2;
     }
-    graphics.pose().popPose();
+    graphics.pose().popMatrix();
   }
 
   public static void renderGatewayConnection(
@@ -123,21 +130,25 @@ public class ScreenHelper {
       boolean highlighted,
       float zoom,
       float animation) {
-    ResourceLocation texture =
-        ResourceLocation.parse("skilltree:textures/screen/long_connection.png");
-    graphics.pose().pushPose();
+    Identifier texture =
+        Identifier.parse("skilltree:textures/screen/long_connection.png");
+    graphics.pose().pushMatrix();
     SkillButton button1 = connection.getFirstButton();
     SkillButton button2 = connection.getSecondButton();
     double connectionX = button1.x + button1.getWidth() / 2F;
     double connectionY = button1.y + button1.getHeight() / 2F;
-    graphics.pose().translate(connectionX + x, connectionY + y, 0);
+    graphics.pose().translate((float) (connectionX + x), (float) (connectionY + y));
     float rotation = ScreenHelper.getAngleBetweenButtons(button1, button2);
-    graphics.pose().mulPose(Axis.ZP.rotation(rotation));
+    graphics.pose().rotate(rotation);
     int length = (int) (ScreenHelper.getDistanceBetweenButtons(button1, button2) / zoom);
-    graphics.pose().scale(zoom, zoom, 1F);
-    graphics.blit(texture, 0, -8, length, 6, -animation, highlighted ? 0 : 6, length, 6, 30, 12);
-    graphics.blit(texture, 0, 2, length, 6, animation, highlighted ? 0 : 6, length, 6, -30, 12);
-    graphics.pose().popPose();
+    graphics.pose().scale(zoom, zoom);
+    graphics.blit(
+        RenderPipelines.GUI_TEXTURED,
+        texture, 0, -8, -animation, highlighted ? 0 : 6, length, 6, length, 6, 30, 12);
+    graphics.blit(
+        RenderPipelines.GUI_TEXTURED,
+        texture, 0, 2, animation, highlighted ? 0 : 6, length, 6, length, 6, -30, 12);
+    graphics.pose().popMatrix();
   }
 
   public static void renderOneWayConnection(
@@ -148,20 +159,22 @@ public class ScreenHelper {
       boolean highlighted,
       float zoom,
       float animation) {
-    ResourceLocation texture =
-        ResourceLocation.parse("skilltree:textures/screen/one_way_connection.png");
-    graphics.pose().pushPose();
+    Identifier texture =
+        Identifier.parse("skilltree:textures/screen/one_way_connection.png");
+    graphics.pose().pushMatrix();
     SkillButton button1 = connection.getFirstButton();
     SkillButton button2 = connection.getSecondButton();
     double connectionX = button1.x + button1.getWidth() / 2F;
     double connectionY = button1.y + button1.getHeight() / 2F;
-    graphics.pose().translate(connectionX + x, connectionY + y, 0);
+    graphics.pose().translate((float) (connectionX + x), (float) (connectionY + y));
     float rotation = ScreenHelper.getAngleBetweenButtons(button1, button2);
-    graphics.pose().mulPose(Axis.ZP.rotation(rotation));
+    graphics.pose().rotate(rotation);
     int length = (int) (ScreenHelper.getDistanceBetweenButtons(button1, button2) / zoom);
-    graphics.pose().scale(zoom, zoom, 1F);
-    graphics.blit(texture, 0, -3, length, 6, -animation, highlighted ? 0 : 6, length, 6, 30, 12);
-    graphics.pose().popPose();
+    graphics.pose().scale(zoom, zoom);
+    graphics.blit(
+        RenderPipelines.GUI_TEXTURED,
+        texture, 0, -3, -animation, highlighted ? 0 : 6, length, 6, length, 6, 30, 12);
+    graphics.pose().popMatrix();
   }
 
   public static void renderConnection(
@@ -171,27 +184,29 @@ public class ScreenHelper {
       SkillConnection connection,
       float zoom,
       float animation) {
-    ResourceLocation texture =
-        ResourceLocation.parse("skilltree:textures/screen/direct_connection.png");
-    graphics.pose().pushPose();
+    Identifier texture =
+        Identifier.parse("skilltree:textures/screen/direct_connection.png");
+    graphics.pose().pushMatrix();
     SkillButton button1 = connection.getFirstButton();
     SkillButton button2 = connection.getSecondButton();
     double connectionX = button1.x + button1.getWidth() / 2F;
     double connectionY = button1.y + button1.getHeight() / 2F;
-    graphics.pose().translate(connectionX + x, connectionY + y, 0);
+    graphics.pose().translate((float) (connectionX + x), (float) (connectionY + y));
     float rotation = ScreenHelper.getAngleBetweenButtons(button1, button2);
-    graphics.pose().mulPose(Axis.ZP.rotation(rotation));
+    graphics.pose().rotate(rotation);
     int length = (int) ScreenHelper.getDistanceBetweenButtons(button1, button2);
     boolean highlighted = button1.skillLearned && button2.skillLearned;
-    graphics.pose().scale(1F, zoom, 1F);
-    graphics.blit(texture, 0, -3, length, 6, 0, highlighted ? 0 : 6, length, 6, 50, 12);
+    graphics.pose().scale(1F, zoom);
+    graphics.blit(
+        RenderPipelines.GUI_TEXTURED,
+        texture, 0, -3, 0, highlighted ? 0 : 6, length, 6, length, 6, 50, 12);
     boolean shouldAnimate =
         button1.skillLearned && button2.canLearn || button2.skillLearned && button1.canLearn;
     if (!highlighted && shouldAnimate) {
-      RenderSystem.setShaderColor(1F, 1F, 1F, (Mth.sin(animation / 3F) + 1) / 2);
-      graphics.blit(texture, 0, -3, length, 6, 0, 0, length, 6, 50, 12);
-      RenderSystem.setShaderColor(1F, 1F, 1F, 1F);
+      int color = ARGB.white((Mth.sin(animation / 3F) + 1) / 2);
+      graphics.blit(
+          RenderPipelines.GUI_TEXTURED, texture, 0, -3, 0, 0, length, 6, length, 6, 50, 12, color);
     }
-    graphics.pose().popPose();
+    graphics.pose().popMatrix();
   }
 }

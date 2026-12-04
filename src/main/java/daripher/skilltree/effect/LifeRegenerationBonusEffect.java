@@ -2,7 +2,7 @@ package daripher.skilltree.effect;
 
 import daripher.skilltree.init.PSTAttributes;
 import daripher.skilltree.skill.bonus.player.AttributeBonus;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation;
@@ -15,7 +15,7 @@ public class LifeRegenerationBonusEffect extends SkillBonusEffect {
         new AttributeBonus(
             PSTAttributes.REGENERATION,
             new AttributeModifier(
-                ResourceLocation.fromNamespaceAndPath(
+                Identifier.fromNamespaceAndPath(
                     "skilltree", "f03830ab-d917-4e66-9f18-42f6804725ff"),
                 0.01,
                 Operation.ADD_VALUE)));

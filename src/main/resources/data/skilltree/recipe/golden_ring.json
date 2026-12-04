@@ -3,9 +3,7 @@
   "category": "misc",
   "group": "golden_ring",
   "key": {
-    "#": {
-      "tag": "c:nuggets/gold"
-    }
+    "#": "#c:nuggets/gold"
   },
   "pattern": [
     " # ",

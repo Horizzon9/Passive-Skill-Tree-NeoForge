@@ -27,9 +27,10 @@ import java.util.function.Function;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -73,9 +74,9 @@ public class SkillTreeEditor extends WidgetGroup<AbstractWidget> {
   }
 
   @Override
-  public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-    if (keyCode != GLFW.GLFW_KEY_ESCAPE) {
-      return super.keyPressed(keyCode, scanCode, modifiers);
+  public boolean keyPressed(@NotNull KeyEvent event) {
+    if (event.key() != GLFW.GLFW_KEY_ESCAPE) {
+      return super.keyPressed(event);
     }
     if (selectedMenu.previousMenu != null) {
       selectMenu(selectedMenu.previousMenu);
@@ -85,7 +86,7 @@ public class SkillTreeEditor extends WidgetGroup<AbstractWidget> {
       skillSelector.clearSelection();
       return true;
     }
-    return super.keyPressed(keyCode, scanCode, modifiers);
+    return super.keyPressed(event);
   }
 
   public void selectMenu(EditorMenu menu) {
@@ -340,7 +341,7 @@ public class SkillTreeEditor extends WidgetGroup<AbstractWidget> {
     skillButtons.getWidgets().removeIf(button -> button.skill == skill);
   }
 
-  public SkillButton getSkillButton(ResourceLocation skillId) {
+  public SkillButton getSkillButton(Identifier skillId) {
     return skillButtons.getWidgetById(skillId);
   }
 

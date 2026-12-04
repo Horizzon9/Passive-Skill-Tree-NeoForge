@@ -288,7 +288,7 @@ public class DamageTakenEventListener implements SkillEventListener {
           SerializationHelper.deserializeLivingMultiplier(tag, "enemy_multiplier"));
       listener.setPlayerMultiplier(
           SerializationHelper.deserializeLivingMultiplier(tag, "player_multiplier"));
-      listener.setTarget(SkillBonus.Target.valueOf(tag.getString("target").toUpperCase(java.util.Locale.ROOT)));
+      listener.setTarget(SkillBonus.Target.valueOf(tag.getStringOr("target", "").toUpperCase(java.util.Locale.ROOT)));
       return listener;
     }
 

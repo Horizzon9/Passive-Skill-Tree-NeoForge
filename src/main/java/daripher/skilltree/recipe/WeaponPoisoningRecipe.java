@@ -13,7 +13,6 @@ import net.minecraft.world.item.crafting.CraftingBookCategory;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CustomRecipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
-import net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 
@@ -61,12 +60,7 @@ public class WeaponPoisoningRecipe extends CustomRecipe implements SkillRequirin
   }
 
   @Override
-  public boolean canCraftInDimensions(int width, int height) {
-    return width * height >= 2;
-  }
-
-  @Override
-  public @NotNull RecipeSerializer<?> getSerializer() {
+  public @NotNull RecipeSerializer<WeaponPoisoningRecipe> getSerializer() {
     return PSTRecipeSerializers.WEAPON_POISONING.get();
   }
 
@@ -81,7 +75,7 @@ public class WeaponPoisoningRecipe extends CustomRecipe implements SkillRequirin
 
   public static class Serializer implements RecipeSerializer<WeaponPoisoningRecipe> {
     private final RecipeSerializer<WeaponPoisoningRecipe> delegate =
-        new SimpleCraftingRecipeSerializer<>(WeaponPoisoningRecipe::new);
+        new CustomRecipe.Serializer<>(WeaponPoisoningRecipe::new);
 
     @Override
     public @NotNull com.mojang.serialization.MapCodec<WeaponPoisoningRecipe> codec() {

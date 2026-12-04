@@ -9,7 +9,7 @@ import daripher.skilltree.skill.PassiveSkill;
 import daripher.skilltree.skill.bonus.SkillBonus;
 import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 
 public class SkillNodeEditor extends EditorMenu {
@@ -88,11 +88,11 @@ public class SkillNodeEditor extends EditorMenu {
   }
 
   private void createNewSkill(float x, float y, @Nullable PassiveSkill original) {
-    ResourceLocation background =
-        ResourceLocation.fromNamespaceAndPath(SkillTreeMod.MOD_ID, "textures/icons/background/lesser.png");
-    ResourceLocation icon = ResourceLocation.fromNamespaceAndPath(SkillTreeMod.MOD_ID, "textures/icons/void.png");
-    ResourceLocation border =
-        ResourceLocation.fromNamespaceAndPath(SkillTreeMod.MOD_ID, "textures/tooltip/lesser.png");
+    Identifier background =
+        Identifier.fromNamespaceAndPath(SkillTreeMod.MOD_ID, "textures/icons/background/lesser.png");
+    Identifier icon = Identifier.fromNamespaceAndPath(SkillTreeMod.MOD_ID, "textures/icons/void.png");
+    Identifier border =
+        Identifier.fromNamespaceAndPath(SkillTreeMod.MOD_ID, "textures/tooltip/lesser.png");
     PassiveSkill skill = new PassiveSkill(createNewSkillId(), 16, background, icon, border, false);
     skill.setPosition(x, y);
     if (original != null) skill.connect(original);
@@ -102,11 +102,11 @@ public class SkillNodeEditor extends EditorMenu {
     SkillTreeClientData.saveEditorSkillTree(editor.getSkillTree());
   }
 
-  public static ResourceLocation createNewSkillId() {
-    ResourceLocation id;
+  public static Identifier createNewSkillId() {
+    Identifier id;
     int counter = 1;
     do {
-      id = ResourceLocation.fromNamespaceAndPath("skilltree", "new_skill_" + counter++);
+      id = Identifier.fromNamespaceAndPath("skilltree", "new_skill_" + counter++);
     } while (SkillTreeClientData.getEditorSkill(id) != null);
     return id;
   }

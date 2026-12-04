@@ -3,12 +3,8 @@
   "category": "equipment",
   "group": "quiver",
   "key": {
-    "l": {
-      "item": "minecraft:leather"
-    },
-    "s": {
-      "item": "minecraft:string"
-    }
+    "l": "minecraft:leather",
+    "s": "minecraft:string"
   },
   "pattern": [
     "ls",

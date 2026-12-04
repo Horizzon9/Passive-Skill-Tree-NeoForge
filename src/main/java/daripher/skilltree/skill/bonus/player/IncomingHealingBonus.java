@@ -195,7 +195,7 @@ public final class IncomingHealingBonus implements SkillBonus<IncomingHealingBon
 
     @Override
     public IncomingHealingBonus deserialize(CompoundTag tag) {
-      float multiplier = tag.getFloat("multiplier");
+      float multiplier = tag.getFloatOr("multiplier", 0f);
       IncomingHealingBonus bonus = new IncomingHealingBonus(multiplier);
       bonus.playerMultiplier =
           SerializationHelper.deserializeLivingMultiplier(tag, "player_multiplier");

@@ -7,20 +7,20 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 
 public class PassiveSkill {
-  private final ResourceLocation id;
+  private final Identifier id;
   private final List<SkillBonus<?>> bonuses = new ArrayList<>();
-  private @Nullable List<ResourceLocation> directConnections = new ArrayList<>();
-  private @Nullable List<ResourceLocation> longConnections = new ArrayList<>();
-  private @Nullable List<ResourceLocation> oneWayConnections = new ArrayList<>();
+  private @Nullable List<Identifier> directConnections = new ArrayList<>();
+  private @Nullable List<Identifier> longConnections = new ArrayList<>();
+  private @Nullable List<Identifier> oneWayConnections = new ArrayList<>();
   private @Nullable List<String> tags = new ArrayList<>();
-  private ResourceLocation backgroundTexture;
-  private ResourceLocation iconTexture;
-  private ResourceLocation borderTexture;
-  private @Nullable ResourceLocation connectedTreeId;
+  private Identifier backgroundTexture;
+  private Identifier iconTexture;
+  private Identifier borderTexture;
+  private @Nullable Identifier connectedTreeId;
   private @Nullable String title;
   private @Nullable String titleColor;
   private float positionX, positionY;
@@ -29,11 +29,11 @@ public class PassiveSkill {
   private @Nullable List<MutableComponent> description;
 
   public PassiveSkill(
-      ResourceLocation id,
+      Identifier id,
       int buttonSize,
-      ResourceLocation backgroundTexture,
-      ResourceLocation iconTexture,
-      ResourceLocation borderTexture,
+      Identifier backgroundTexture,
+      Identifier iconTexture,
+      Identifier borderTexture,
       boolean isStartingPoint) {
     this.id = id;
     this.backgroundTexture = backgroundTexture;
@@ -43,7 +43,7 @@ public class PassiveSkill {
     this.isStartingPoint = isStartingPoint;
   }
 
-  public ResourceLocation getId() {
+  public Identifier getId() {
     return id;
   }
 
@@ -55,35 +55,35 @@ public class PassiveSkill {
     this.buttonSize = buttonSize;
   }
 
-  public ResourceLocation getFrameTexture() {
+  public Identifier getFrameTexture() {
     return backgroundTexture;
   }
 
-  public void setBackgroundTexture(ResourceLocation texture) {
+  public void setBackgroundTexture(Identifier texture) {
     this.backgroundTexture = texture;
   }
 
-  public ResourceLocation getIconTexture() {
+  public Identifier getIconTexture() {
     return iconTexture;
   }
 
-  public void setIconTexture(ResourceLocation texture) {
+  public void setIconTexture(Identifier texture) {
     this.iconTexture = texture;
   }
 
-  public ResourceLocation getTooltipFrameTexture() {
+  public Identifier getTooltipFrameTexture() {
     return borderTexture;
   }
 
-  public void setBorderTexture(ResourceLocation texture) {
+  public void setBorderTexture(Identifier texture) {
     this.borderTexture = texture;
   }
 
-  public @Nullable ResourceLocation getConnectedTreeId() {
+  public @Nullable Identifier getConnectedTreeId() {
     return connectedTreeId;
   }
 
-  public void setConnectedTree(@Nullable ResourceLocation treeId) {
+  public void setConnectedTree(@Nullable Identifier treeId) {
     this.connectedTreeId = treeId;
   }
 
@@ -121,19 +121,19 @@ public class PassiveSkill {
   }
 
   @Nonnull
-  public List<ResourceLocation> getDirectConnections() {
+  public List<Identifier> getDirectConnections() {
     if (directConnections == null) return directConnections = new ArrayList<>();
     return directConnections;
   }
 
   @Nonnull
-  public List<ResourceLocation> getLongConnections() {
+  public List<Identifier> getLongConnections() {
     if (longConnections == null) return longConnections = new ArrayList<>();
     return longConnections;
   }
 
   @Nonnull
-  public List<ResourceLocation> getOneWayConnections() {
+  public List<Identifier> getOneWayConnections() {
     if (oneWayConnections == null) return oneWayConnections = new ArrayList<>();
     return oneWayConnections;
   }

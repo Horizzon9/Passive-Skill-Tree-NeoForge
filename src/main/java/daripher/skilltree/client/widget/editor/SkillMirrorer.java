@@ -1,7 +1,5 @@
 package daripher.skilltree.client.widget.editor;
 
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.math.Axis;
 import daripher.skilltree.client.screen.ScreenHelper;
 import daripher.skilltree.skill.PassiveSkill;
 import javax.annotation.Nullable;
@@ -58,21 +56,19 @@ public class SkillMirrorer extends AbstractWidget {
   protected void renderWidget(
       @NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
     if (!active) return;
-    graphics.pose().pushPose();
+    graphics.pose().pushMatrix();
     int width = editor.getScreenWidth();
     int height = editor.getScreenHeight();
     float mirrorX = width / 2f + mirrorCenterX * editor.getZoom() + editor.getScrollX();
     float mirrorY = height / 2f + mirrorCenterY * editor.getZoom() + editor.getScrollY();
-    graphics.pose().translate(mirrorX, mirrorY, 0);
-    graphics.pose().mulPose(Axis.ZP.rotationDegrees(mirrorAngle));
+    graphics.pose().translate(mirrorX, mirrorY);
+    graphics.pose().rotate(mirrorAngle * Mth.DEG_TO_RAD);
     for (int i = 0; i < mirrorSides; i++) {
-      graphics.pose().mulPose(Axis.ZP.rotationDegrees(360f / mirrorSides));
+      graphics.pose().rotate((360f / mirrorSides) * Mth.DEG_TO_RAD);
       graphics.fill(-1, -1, 1, width * 2, 0x55CFCFCF);
     }
     ScreenHelper.drawRectangle(graphics, -4, -4, 8, 8, 0x55CFCFCF);
-    graphics.pose().popPose();
-    RenderSystem.enableBlend();
-    RenderSystem.defaultBlendFunc();
+    graphics.pose().popMatrix();
   }
 
   private void setActive(SkillTreeEditor editor, boolean active) {

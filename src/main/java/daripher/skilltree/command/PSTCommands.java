@@ -94,6 +94,6 @@ public class PSTCommands {
   }
 
   private static boolean hasPermission(CommandSourceStack commandSourceStack) {
-    return commandSourceStack.hasPermission(2);
+    return Commands.<CommandSourceStack>hasPermission(Commands.LEVEL_GAMEMASTERS).test(commandSourceStack);
   }
 }

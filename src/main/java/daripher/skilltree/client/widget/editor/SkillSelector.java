@@ -11,7 +11,7 @@ import java.util.Set;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
-import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -42,28 +42,28 @@ public class SkillSelector extends AbstractWidget {
   }
 
   private void renderSelectedSkillsHighlight(@NotNull GuiGraphics graphics) {
-    graphics.pose().pushPose();
-    graphics.pose().translate(skillButtons.getScrollX(), skillButtons.getScrollY(), 0);
+    graphics.pose().pushMatrix();
+    graphics.pose().translate(skillButtons.getScrollX(), skillButtons.getScrollY());
     float zoom = skillButtons.getZoom();
     for (SkillButton widget : getSelectedButtons()) {
       renderSkillSelection(graphics, widget, zoom);
     }
-    graphics.pose().popPose();
+    graphics.pose().popMatrix();
   }
 
   private void renderSkillSelection(@NotNull GuiGraphics graphics, SkillButton widget, float zoom) {
-    graphics.pose().pushPose();
-    double widgetCenterX = widget.getX() + widget.getWidth() / 2f;
-    double widgetCenterY = widget.getY() + widget.getHeight() / 2f;
-    graphics.pose().translate(widgetCenterX, widgetCenterY, 0F);
-    graphics.pose().scale(zoom, zoom, 1F);
-    graphics.pose().translate(-widgetCenterX, -widgetCenterY, 0F);
+    graphics.pose().pushMatrix();
+    float widgetCenterX = widget.getX() + widget.getWidth() / 2f;
+    float widgetCenterY = widget.getY() + widget.getHeight() / 2f;
+    graphics.pose().translate(widgetCenterX, widgetCenterY);
+    graphics.pose().scale(zoom, zoom);
+    graphics.pose().translate(-widgetCenterX, -widgetCenterY);
     int x = widget.getX() - 1;
     int y = widget.getY() - 1;
     int width = widget.getWidth() + 2;
     int height = widget.getHeight() + 2;
     ScreenHelper.drawRectangle(graphics, x, y, width, height, SELECTION_COLOR);
-    graphics.pose().popPose();
+    graphics.pose().popMatrix();
   }
 
   private void renderSelectionArea(@NotNull GuiGraphics graphics, int mouseX, int mouseY) {
@@ -76,17 +76,19 @@ public class SkillSelector extends AbstractWidget {
   }
 
   @Override
-  public boolean mouseClicked(double mouseX, double mouseY, int button) {
-    if (button != GLFW.GLFW_MOUSE_BUTTON_LEFT) {
+  public boolean mouseClicked(@NotNull MouseButtonEvent event, boolean doubleClick) {
+    double mouseX = event.x();
+    double mouseY = event.y();
+    if (event.button() != GLFW.GLFW_MOUSE_BUTTON_LEFT) {
       return false;
     }
     if (editor.getArea().contains(mouseX, mouseY)) {
       return false;
     }
-    if (Screen.hasControlDown()) {
+    if (event.hasControlDown()) {
       return false;
     }
-    if (Screen.hasShiftDown()) {
+    if (event.hasShiftDown()) {
       active = true;
       selectionStartX = (int) mouseX;
       selectionStartY = (int) mouseY;
@@ -110,9 +112,9 @@ public class SkillSelector extends AbstractWidget {
   }
 
   @Override
-  public boolean mouseReleased(double mouseX, double mouseY, int button) {
+  public boolean mouseReleased(@NotNull MouseButtonEvent event) {
     if (active) {
-      addSelectedSkills(mouseX, mouseY);
+      addSelectedSkills(event.x(), event.y());
       active = false;
       editor.rebuildWidgets();
       return true;

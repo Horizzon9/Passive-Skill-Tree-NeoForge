@@ -126,7 +126,7 @@ public final class HasEffectCondition implements LivingCondition {
     @Override
     public LivingCondition deserialize(CompoundTag tag) {
       Holder<MobEffect> effect = SerializationHelper.deserializeEffect(tag);
-      int amplifier = !tag.contains("amplifier") ? 0 : tag.getInt("amplifier");
+      int amplifier = !tag.contains("amplifier") ? 0 : tag.getIntOr("amplifier", 0);
       return new HasEffectCondition(effect, amplifier);
     }
 

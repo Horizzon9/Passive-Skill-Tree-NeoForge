@@ -12,12 +12,12 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public final class RecipeUnlockBonus implements SkillBonus<RecipeUnlockBonus> {
-  private ResourceLocation recipeId;
+  private Identifier recipeId;
 
-  public RecipeUnlockBonus(ResourceLocation recipeId) {
+  public RecipeUnlockBonus(Identifier recipeId) {
     this.recipeId = recipeId;
   }
 
@@ -80,21 +80,21 @@ public final class RecipeUnlockBonus implements SkillBonus<RecipeUnlockBonus> {
     editor.increaseHeight(19);
     editor
         .addTextField(0, 0, 200, 14, recipeId.toString())
-        .setSoftFilter(text -> ResourceLocation.tryParse(text) != null)
+        .setSoftFilter(text -> Identifier.tryParse(text) != null)
         .setResponder(value -> selectRecipeId(consumer, value));
     editor.increaseHeight(19);
   }
 
   private void selectRecipeId(Consumer<RecipeUnlockBonus> consumer, String value) {
-    setRecipeId(ResourceLocation.parse(value));
+    setRecipeId(Identifier.parse(value));
     consumer.accept(this.copy());
   }
 
-  public void setRecipeId(ResourceLocation recipeId) {
+  public void setRecipeId(Identifier recipeId) {
     this.recipeId = recipeId;
   }
 
-  public ResourceLocation getRecipeId() {
+  public Identifier getRecipeId() {
     return recipeId;
   }
 
@@ -115,7 +115,7 @@ public final class RecipeUnlockBonus implements SkillBonus<RecipeUnlockBonus> {
     @Override
     public RecipeUnlockBonus deserialize(JsonObject json) throws JsonParseException {
       String recipeId = json.get("recipe_id").getAsString();
-      return new RecipeUnlockBonus(ResourceLocation.parse(recipeId));
+      return new RecipeUnlockBonus(Identifier.parse(recipeId));
     }
 
     @Override
@@ -128,8 +128,8 @@ public final class RecipeUnlockBonus implements SkillBonus<RecipeUnlockBonus> {
 
     @Override
     public RecipeUnlockBonus deserialize(CompoundTag tag) {
-      String recipeId = tag.getString("recipe_id");
-      return new RecipeUnlockBonus(ResourceLocation.parse(recipeId));
+      String recipeId = tag.getStringOr("recipe_id", "");
+      return new RecipeUnlockBonus(Identifier.parse(recipeId));
     }
 
     @Override
@@ -144,7 +144,7 @@ public final class RecipeUnlockBonus implements SkillBonus<RecipeUnlockBonus> {
 
     @Override
     public RecipeUnlockBonus deserialize(FriendlyByteBuf buf) {
-      return new RecipeUnlockBonus(ResourceLocation.parse(buf.readUtf()));
+      return new RecipeUnlockBonus(Identifier.parse(buf.readUtf()));
     }
 
     @Override
@@ -157,7 +157,7 @@ public final class RecipeUnlockBonus implements SkillBonus<RecipeUnlockBonus> {
 
     @Override
     public SkillBonus<?> createDefaultInstance() {
-      return new RecipeUnlockBonus(ResourceLocation.parse("skilltree:weapon_poisoning"));
+      return new RecipeUnlockBonus(Identifier.parse("skilltree:weapon_poisoning"));
     }
   }
 }

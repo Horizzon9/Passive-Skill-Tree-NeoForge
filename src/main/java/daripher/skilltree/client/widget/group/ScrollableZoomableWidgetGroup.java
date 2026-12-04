@@ -4,6 +4,7 @@ import java.awt.geom.Rectangle2D;
 import javax.annotation.Nullable;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.input.MouseButtonEvent;
 import org.jetbrains.annotations.NotNull;
 import org.lwjgl.glfw.GLFW;
 
@@ -25,29 +26,28 @@ public class ScrollableZoomableWidgetGroup<T extends AbstractWidget> extends Wid
       @NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
     updateScroll(partialTick);
     graphics.enableScissor(getX(), getY(), getX() + getWidth(), getY() + getHeight());
-    graphics.pose().pushPose();
-    graphics.pose().translate(scrollX, scrollY, 0);
+    graphics.pose().pushMatrix();
+    graphics.pose().translate(scrollX, scrollY);
     for (T widget : widgets) {
-      graphics.pose().pushPose();
-      double widgetCenterX = widget.getX() + widget.getWidth() / 2f;
-      double widgetCenterY = widget.getY() + widget.getHeight() / 2f;
-      graphics.pose().translate(widgetCenterX, widgetCenterY, 0F);
-      graphics.pose().scale(zoom, zoom, 1F);
-      graphics.pose().translate(-widgetCenterX, -widgetCenterY, 0F);
+      graphics.pose().pushMatrix();
+      float widgetCenterX = widget.getX() + widget.getWidth() / 2f;
+      float widgetCenterY = widget.getY() + widget.getHeight() / 2f;
+      graphics.pose().translate(widgetCenterX, widgetCenterY);
+      graphics.pose().scale(zoom, zoom);
+      graphics.pose().translate(-widgetCenterX, -widgetCenterY);
       widget.render(graphics, mouseX, mouseY, partialTick);
-      graphics.pose().popPose();
+      graphics.pose().popMatrix();
     }
-    graphics.pose().popPose();
+    graphics.pose().popMatrix();
     graphics.disableScissor();
   }
 
   @Override
-  public boolean mouseDragged(
-      double mouseX, double mouseY, int button, double dragX, double dragY) {
-    if (button != GLFW.GLFW_MOUSE_BUTTON_MIDDLE) return false;
+  public boolean mouseDragged(@NotNull MouseButtonEvent event, double dragX, double dragY) {
+    if (event.button() != GLFW.GLFW_MOUSE_BUTTON_MIDDLE) return false;
     if (maxScrollX > 0) scrollSpeedX += (float) (dragX * 0.25f);
     if (maxScrollY > 0) scrollSpeedY += (float) (dragY * 0.25f);
-    return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+    return super.mouseDragged(event, dragX, dragY);
   }
 
   @Override

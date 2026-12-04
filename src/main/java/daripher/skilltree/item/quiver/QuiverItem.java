@@ -1,5 +1,8 @@
 package daripher.skilltree.item.quiver;
 
+import daripher.skilltree.item.TooltipConsumerList;
+import net.minecraft.world.item.component.TooltipDisplay;
+import java.util.function.Consumer;
 import daripher.skilltree.SkillTreeMod;
 import daripher.skilltree.init.PSTComponents;
 import daripher.skilltree.item.ItemBonusProvider;
@@ -11,7 +14,8 @@ import java.util.Optional;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ArrowItem;
@@ -27,7 +31,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingGetProjectileEvent;
 import net.neoforged.neoforge.event.entity.player.ArrowLooseEvent;
 import net.neoforged.neoforge.event.entity.player.ItemEntityPickupEvent;
-import net.neoforged.neoforge.common.util.TriState;
+import net.minecraft.util.TriState;
 import org.jetbrains.annotations.NotNull;
 import top.theillusivec4.curios.api.CuriosApi;
 import top.theillusivec4.curios.api.SlotResult;
@@ -37,13 +41,13 @@ import top.theillusivec4.curios.api.type.capability.ICurioItem;
 public class QuiverItem extends Item implements ICurioItem, ItemBonusProvider {
   private final int capacity;
 
-  public QuiverItem(int capacity) {
-    super(new Properties().stacksTo(1).durability(capacity));
+  public QuiverItem(Properties properties, int capacity) {
+    super(properties.stacksTo(1).durability(capacity));
     this.capacity = capacity;
   }
 
-  public QuiverItem() {
-    this(250);
+  public QuiverItem(Properties properties) {
+    this(properties, 250);
   }
 
   @SubscribeEvent(priority = EventPriority.HIGH)
@@ -190,10 +194,12 @@ public class QuiverItem extends Item implements ICurioItem, ItemBonusProvider {
 
   @Override
   public void appendHoverText(
-      @NotNull ItemStack stack,
+      ItemStack stack,
       Item.TooltipContext context,
-      List<Component> components,
-      @NotNull TooltipFlag tooltipFlag) {
+      TooltipDisplay tooltipDisplay,
+      Consumer<Component> tooltipAdder,
+      TooltipFlag tooltipFlag) {
+    List<Component> components = new TooltipConsumerList(tooltipAdder);
     Component capacity = Component.literal("" + getCapacity(stack)).withStyle(ChatFormatting.BLUE);
     components.add(
         Component.translatable("quiver.capacity", capacity).withStyle(ChatFormatting.YELLOW));
@@ -204,7 +210,7 @@ public class QuiverItem extends Item implements ICurioItem, ItemBonusProvider {
     Component contents =
         Component.translatable("quiver.contents", arrowName).withStyle(ChatFormatting.YELLOW);
     components.add(contents);
-    arrows.getItem().appendHoverText(arrows, context, components, tooltipFlag);
+    arrows.getItem().appendHoverText(arrows, context, tooltipDisplay, tooltipAdder, tooltipFlag);
   }
 
   @Override
@@ -224,10 +230,10 @@ public class QuiverItem extends Item implements ICurioItem, ItemBonusProvider {
   }
 
   @Override
-  public @NotNull InteractionResultHolder<ItemStack> use(
+  public @NotNull InteractionResult use(
       Level level, Player player, @NotNull InteractionHand hand) {
     ItemStack stack = player.getItemInHand(hand);
-    if (level.isClientSide) return InteractionResultHolder.success(stack);
+    if (level.isClientSide()) return InteractionResult.SUCCESS;
     int arrowsLeft = getArrowsCount(stack);
     while (arrowsLeft >= 64) {
       dropArrows(player, stack, 64);
@@ -235,7 +241,7 @@ public class QuiverItem extends Item implements ICurioItem, ItemBonusProvider {
     }
     if (arrowsLeft > 0) dropArrows(player, stack, arrowsLeft);
     setArrows(stack, ItemStack.EMPTY, 0);
-    return InteractionResultHolder.success(stack);
+    return InteractionResult.SUCCESS;
   }
 
   @Override
@@ -253,6 +259,8 @@ public class QuiverItem extends Item implements ICurioItem, ItemBonusProvider {
   private void dropArrows(Player player, ItemStack stack, int count) {
     ItemStack arrowsStack = getArrows(stack).copy();
     arrowsStack.setCount(count);
-    player.spawnAtLocation(arrowsStack);
+    if (player.level() instanceof ServerLevel serverLevel) {
+      player.spawnAtLocation(serverLevel, arrowsStack);
+    }
   }
 }

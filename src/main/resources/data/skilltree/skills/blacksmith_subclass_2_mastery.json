@@ -28,7 +28,7 @@
         "skill_bonus": {
           "type": "skilltree:attribute",
           "amount": 0.05,
-          "attribute": "minecraft:generic.attack_speed",
+          "attribute": "minecraft:attack_speed",
           "id": "127a9fbc-c013-4b93-99cd-e48b14017592",
           "name": "SkillBonus",
           "operation": 1,
@@ -52,7 +52,7 @@
         "skill_bonus": {
           "type": "skilltree:attribute",
           "amount": 0.05000000074505806,
-          "attribute": "minecraft:generic.armor_toughness",
+          "attribute": "minecraft:armor_toughness",
           "id": "1f78b732-90df-4179-b96a-bcd40184f254",
           "name": "SkillBonus",
           "operation": 1,
@@ -76,7 +76,7 @@
         "skill_bonus": {
           "type": "skilltree:attribute",
           "amount": 5.0,
-          "attribute": "minecraft:generic.armor",
+          "attribute": "minecraft:armor",
           "id": "67191b28-c89d-4f9d-adf4-85a70fd5b9af",
           "name": "SkillBonus",
           "operation": 0,

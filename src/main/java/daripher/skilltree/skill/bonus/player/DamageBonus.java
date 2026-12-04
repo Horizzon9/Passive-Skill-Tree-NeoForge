@@ -320,7 +320,7 @@ public final class DamageBonus implements SkillBonus<DamageBonus> {
 
     @Override
     public DamageBonus deserialize(CompoundTag tag) {
-      float amount = tag.getFloat("amount");
+      float amount = tag.getFloatOr("amount", 0f);
       AttributeModifier.Operation operation = SerializationHelper.deserializeOperation(tag);
       DamageBonus bonus = new DamageBonus(amount, operation);
       bonus.playerMultiplier =

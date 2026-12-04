@@ -49,7 +49,7 @@ public class PotionHelper {
               int amplifier = effect.getAmplifier() + amplifierBonus;
               effects.add(new MobEffectInstance(effect.getEffect(), duration, amplifier));
             });
-    return new PotionContents(Optional.empty(), Optional.of(contents.getColor()), effects);
+    return new PotionContents(Optional.empty(), Optional.of(contents.getColor()), effects, contents.customName());
   }
 
   public static int getAmplifierBonus(ItemStack stack) {
@@ -73,7 +73,7 @@ public class PotionHelper {
     PotionContents contents = itemStack.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY);
     itemStack.set(
         DataComponents.POTION_CONTENTS,
-        new PotionContents(contents.potion(), Optional.of(color), contents.customEffects()));
+        new PotionContents(contents.potion(), Optional.of(color), contents.customEffects(), contents.customName()));
   }
 
   public static ItemStack mixPotions(ItemStack potion1, ItemStack potion2) {
@@ -86,10 +86,10 @@ public class PotionHelper {
             .map(PotionHelper::applyMixtureMultipliers)
             .flatMap(List::stream)
             .collect(Collectors.toList());
-    int color = getMobEffects(potions.get(0)).isEmpty() ? 0xffffff : PotionContents.getColor(getMobEffects(potions.get(0)));
+    int color = PotionContents.getColorOptional(getMobEffects(potions.get(0))).orElse(0xffffff);
     result.set(
         DataComponents.POTION_CONTENTS,
-        new PotionContents(Optional.empty(), Optional.of(color), effects));
+        new PotionContents(Optional.empty(), Optional.of(color), effects, Optional.empty()));
     result.set(PSTComponents.MIXED_POTION.get(), true);
     return result;
   }
@@ -105,6 +105,6 @@ public class PotionHelper {
   }
 
   private static int comparePotions(ItemStack potionStack1, ItemStack potionStack2) {
-    return potionStack1.getDescriptionId().compareTo(potionStack2.getDescriptionId());
+    return potionStack1.getItem().getDescriptionId().compareTo(potionStack2.getItem().getDescriptionId());
   }
 }

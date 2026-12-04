@@ -24,7 +24,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.TextColor;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.core.Holder;
@@ -56,11 +56,11 @@ public class NetworkHelper {
   }
 
   public static PassiveSkill readPassiveSkill(FriendlyByteBuf buf) {
-    ResourceLocation id = ResourceLocation.parse(buf.readUtf());
+    Identifier id = Identifier.parse(buf.readUtf());
     int size = buf.readInt();
-    ResourceLocation background = ResourceLocation.parse(buf.readUtf());
-    ResourceLocation icon = ResourceLocation.parse(buf.readUtf());
-    ResourceLocation border = ResourceLocation.parse(buf.readUtf());
+    Identifier background = Identifier.parse(buf.readUtf());
+    Identifier icon = Identifier.parse(buf.readUtf());
+    Identifier border = Identifier.parse(buf.readUtf());
     boolean startingPoint = buf.readBoolean();
     PassiveSkill skill = new PassiveSkill(id, size, background, icon, border, startingPoint);
     skill.setPosition(buf.readFloat(), buf.readFloat());
@@ -95,7 +95,7 @@ public class NetworkHelper {
       attribute = SlotAttribute.getOrCreate(attributeId);
     } else {
       attribute =
-          BuiltInRegistries.ATTRIBUTE.getHolder(ResourceLocation.parse(attributeId)).orElse(null);
+          BuiltInRegistries.ATTRIBUTE.get(Identifier.parse(attributeId)).orElse(null);
     }
     if (attribute == null) {
       SkillTreeMod.LOGGER.error("Attribute {} does not exist", attributeId);
@@ -111,31 +111,31 @@ public class NetworkHelper {
 
   @Nonnull
   public static AttributeModifier readAttributeModifier(FriendlyByteBuf buf) {
-    ResourceLocation id = ResourceLocation.parse(buf.readUtf());
+    Identifier id = Identifier.parse(buf.readUtf());
     double amount = buf.readDouble();
     AttributeModifier.Operation operation = readOperation(buf);
     return new AttributeModifier(id, amount, operation);
   }
 
   public static void writeNullableResourceLocation(
-      FriendlyByteBuf buf, @Nullable ResourceLocation location) {
+      FriendlyByteBuf buf, @Nullable Identifier location) {
     buf.writeBoolean(location != null);
     if (location != null) buf.writeUtf(location.toString());
   }
 
-  public static @Nullable ResourceLocation readNullableResourceLocation(FriendlyByteBuf buf) {
-    return buf.readBoolean() ? ResourceLocation.parse(buf.readUtf()) : null;
+  public static @Nullable Identifier readNullableResourceLocation(FriendlyByteBuf buf) {
+    return buf.readBoolean() ? Identifier.parse(buf.readUtf()) : null;
   }
 
-  public static void writeResourceLocations(FriendlyByteBuf buf, List<ResourceLocation> locations) {
+  public static void writeResourceLocations(FriendlyByteBuf buf, List<Identifier> locations) {
     buf.writeInt(locations.size());
     locations.forEach(location -> buf.writeUtf(location.toString()));
   }
 
-  public static List<ResourceLocation> readResourceLocations(FriendlyByteBuf buf) {
+  public static List<Identifier> readResourceLocations(FriendlyByteBuf buf) {
     int count = buf.readInt();
-    List<ResourceLocation> locations = new ArrayList<>();
-    for (int i = 0; i < count; i++) locations.add(ResourceLocation.parse(buf.readUtf()));
+    List<Identifier> locations = new ArrayList<>();
+    for (int i = 0; i < count; i++) locations.add(Identifier.parse(buf.readUtf()));
     return locations;
   }
 
@@ -185,15 +185,15 @@ public class NetworkHelper {
 
   public static void writeSkillBonus(FriendlyByteBuf buf, SkillBonus<?> bonus) {
     SkillBonus.Serializer serializer = bonus.getSerializer();
-    ResourceLocation serializerId = PSTRegistries.SKILL_BONUSES.get().getKey(serializer);
+    Identifier serializerId = PSTRegistries.SKILL_BONUSES.get().getKey(serializer);
     Objects.requireNonNull(serializerId);
     buf.writeUtf(serializerId.toString());
     serializer.serialize(buf, bonus);
   }
 
   public static SkillBonus<?> readSkillBonus(FriendlyByteBuf buf) {
-    ResourceLocation serializerId = ResourceLocation.parse(buf.readUtf());
-    SkillBonus.Serializer serializer = PSTRegistries.SKILL_BONUSES.get().get(serializerId);
+    Identifier serializerId = Identifier.parse(buf.readUtf());
+    SkillBonus.Serializer serializer = PSTRegistries.SKILL_BONUSES.get().getValue(serializerId);
     Objects.requireNonNull(serializer);
     return serializer.deserialize(buf);
   }
@@ -268,7 +268,7 @@ public class NetworkHelper {
   }
 
   public static PassiveSkillTree readPassiveSkillTree(FriendlyByteBuf buf) {
-    ResourceLocation id = ResourceLocation.parse(buf.readUtf());
+    Identifier id = Identifier.parse(buf.readUtf());
     PassiveSkillTree skillTree = new PassiveSkillTree(id);
     readResourceLocations(buf).forEach(skillTree.getSkillIds()::add);
     readTagLimits(buf).forEach(skillTree.getSkillLimitations()::put);
@@ -295,99 +295,99 @@ public class NetworkHelper {
   public static void writeLivingMultiplier(
       FriendlyByteBuf buf, @Nonnull LivingMultiplier multiplier) {
     LivingMultiplier.Serializer serializer = multiplier.getSerializer();
-    ResourceLocation serializerId = PSTRegistries.LIVING_MULTIPLIERS.get().getKey(serializer);
+    Identifier serializerId = PSTRegistries.LIVING_MULTIPLIERS.get().getKey(serializer);
     buf.writeUtf(Objects.requireNonNull(serializerId).toString());
     serializer.serialize(buf, multiplier);
   }
 
   public static @Nonnull LivingMultiplier readLivingMultiplier(FriendlyByteBuf buf) {
-    ResourceLocation serializerId = ResourceLocation.parse(buf.readUtf());
+    Identifier serializerId = Identifier.parse(buf.readUtf());
     LivingMultiplier.Serializer serializer =
-        PSTRegistries.LIVING_MULTIPLIERS.get().get(serializerId);
+        PSTRegistries.LIVING_MULTIPLIERS.get().getValue(serializerId);
     return Objects.requireNonNull(serializer).deserialize(buf);
   }
 
   public static void writeLivingCondition(FriendlyByteBuf buf, @Nonnull LivingCondition condition) {
     LivingCondition.Serializer serializer = condition.getSerializer();
-    ResourceLocation serializerId = PSTRegistries.LIVING_CONDITIONS.get().getKey(serializer);
+    Identifier serializerId = PSTRegistries.LIVING_CONDITIONS.get().getKey(serializer);
     buf.writeUtf(Objects.requireNonNull(serializerId).toString());
     serializer.serialize(buf, condition);
   }
 
   public static @Nonnull LivingCondition readLivingCondition(FriendlyByteBuf buf) {
-    ResourceLocation serializerId = ResourceLocation.parse(buf.readUtf());
+    Identifier serializerId = Identifier.parse(buf.readUtf());
     LivingCondition.Serializer serializer =
-        PSTRegistries.LIVING_CONDITIONS.get().get(serializerId);
+        PSTRegistries.LIVING_CONDITIONS.get().getValue(serializerId);
     return Objects.requireNonNull(serializer).deserialize(buf);
   }
 
   public static void writeDamageCondition(FriendlyByteBuf buf, @Nonnull DamageCondition condition) {
     DamageCondition.Serializer serializer = condition.getSerializer();
-    ResourceLocation serializerId = PSTRegistries.DAMAGE_CONDITIONS.get().getKey(serializer);
+    Identifier serializerId = PSTRegistries.DAMAGE_CONDITIONS.get().getKey(serializer);
     Objects.requireNonNull(serializerId);
     buf.writeUtf(serializerId.toString());
     serializer.serialize(buf, condition);
   }
 
   public static @Nonnull DamageCondition readDamageCondition(FriendlyByteBuf buf) {
-    ResourceLocation serializerId = ResourceLocation.parse(buf.readUtf());
+    Identifier serializerId = Identifier.parse(buf.readUtf());
     DamageCondition.Serializer serializer =
-        PSTRegistries.DAMAGE_CONDITIONS.get().get(serializerId);
+        PSTRegistries.DAMAGE_CONDITIONS.get().getValue(serializerId);
     return Objects.requireNonNull(serializer).deserialize(buf);
   }
 
   public static void writeItemCondition(FriendlyByteBuf buf, @Nonnull ItemCondition condition) {
     ItemCondition.Serializer serializer = condition.getSerializer();
-    ResourceLocation serializerId = PSTRegistries.ITEM_CONDITIONS.get().getKey(serializer);
+    Identifier serializerId = PSTRegistries.ITEM_CONDITIONS.get().getKey(serializer);
     buf.writeUtf(Objects.requireNonNull(serializerId).toString());
     serializer.serialize(buf, condition);
   }
 
   public static @Nonnull ItemCondition readItemCondition(FriendlyByteBuf buf) {
-    ResourceLocation serializerId = ResourceLocation.parse(buf.readUtf());
+    Identifier serializerId = Identifier.parse(buf.readUtf());
     ItemCondition.Serializer serializer =
-        PSTRegistries.ITEM_CONDITIONS.get().get(serializerId);
+        PSTRegistries.ITEM_CONDITIONS.get().getValue(serializerId);
     return Objects.requireNonNull(serializer).deserialize(buf);
   }
 
   public static void writeEventListener(
       FriendlyByteBuf buf, @Nonnull SkillEventListener condition) {
     SkillEventListener.Serializer serializer = condition.getSerializer();
-    ResourceLocation serializerId = PSTRegistries.EVENT_LISTENERS.get().getKey(serializer);
+    Identifier serializerId = PSTRegistries.EVENT_LISTENERS.get().getKey(serializer);
     buf.writeUtf(Objects.requireNonNull(serializerId).toString());
     serializer.serialize(buf, condition);
   }
 
   public static @Nonnull SkillEventListener readEventListener(FriendlyByteBuf buf) {
-    ResourceLocation serializerId = ResourceLocation.parse(buf.readUtf());
+    Identifier serializerId = Identifier.parse(buf.readUtf());
     SkillEventListener.Serializer serializer =
-        PSTRegistries.EVENT_LISTENERS.get().get(serializerId);
+        PSTRegistries.EVENT_LISTENERS.get().getValue(serializerId);
     return Objects.requireNonNull(serializer).deserialize(buf);
   }
 
   public static void writeEnchantmentCondition(
       FriendlyByteBuf buf, @Nonnull EnchantmentCondition condition) {
     EnchantmentCondition.Serializer serializer = condition.getSerializer();
-    ResourceLocation serializerId = PSTRegistries.ENCHANTMENT_CONDITIONS.get().getKey(serializer);
+    Identifier serializerId = PSTRegistries.ENCHANTMENT_CONDITIONS.get().getKey(serializer);
     buf.writeUtf(Objects.requireNonNull(serializerId).toString());
     serializer.serialize(buf, condition);
   }
 
   public static @Nonnull EnchantmentCondition readEnchantmentCondition(FriendlyByteBuf buf) {
-    ResourceLocation serializerId = ResourceLocation.parse(buf.readUtf());
+    Identifier serializerId = Identifier.parse(buf.readUtf());
     EnchantmentCondition.Serializer serializer =
-        PSTRegistries.ENCHANTMENT_CONDITIONS.get().get(serializerId);
+        PSTRegistries.ENCHANTMENT_CONDITIONS.get().getValue(serializerId);
     return Objects.requireNonNull(serializer).deserialize(buf);
   }
 
   public static void writeEffect(FriendlyByteBuf buf, Holder<MobEffect> effect) {
-    ResourceLocation effectId = BuiltInRegistries.MOB_EFFECT.getKey(effect.value());
+    Identifier effectId = BuiltInRegistries.MOB_EFFECT.getKey(effect.value());
     buf.writeUtf(Objects.requireNonNull(effectId).toString());
   }
 
   public static Holder<MobEffect> readEffect(FriendlyByteBuf buf) {
-    ResourceLocation effectId = ResourceLocation.parse(buf.readUtf());
-    return BuiltInRegistries.MOB_EFFECT.getHolder(effectId).orElse(null);
+    Identifier effectId = Identifier.parse(buf.readUtf());
+    return BuiltInRegistries.MOB_EFFECT.get(effectId).orElse(null);
   }
 
   public static <T extends Enum<T>> void writeEnum(FriendlyByteBuf buf, T anEnum) {
@@ -400,15 +400,15 @@ public class NetworkHelper {
 
   public static void writeItemBonus(FriendlyByteBuf buf, ItemBonus<?> bonus) {
     ItemBonus.Serializer serializer = bonus.getSerializer();
-    ResourceLocation serializerId = PSTRegistries.ITEM_BONUSES.get().getKey(serializer);
+    Identifier serializerId = PSTRegistries.ITEM_BONUSES.get().getKey(serializer);
     Objects.requireNonNull(serializerId);
     buf.writeUtf(serializerId.toString());
     serializer.serialize(buf, bonus);
   }
 
   public static ItemBonus<?> readItemBonus(FriendlyByteBuf buf) {
-    ResourceLocation serializerId = ResourceLocation.parse(buf.readUtf());
-    ItemBonus.Serializer serializer = PSTRegistries.ITEM_BONUSES.get().get(serializerId);
+    Identifier serializerId = Identifier.parse(buf.readUtf());
+    ItemBonus.Serializer serializer = PSTRegistries.ITEM_BONUSES.get().getValue(serializerId);
     Objects.requireNonNull(serializer);
     return serializer.deserialize(buf);
   }
@@ -435,15 +435,15 @@ public class NetworkHelper {
 
   public static void writeGemBonusProvider(FriendlyByteBuf buf, GemBonusProvider provider) {
     GemBonusProvider.Serializer serializer = provider.getSerializer();
-    ResourceLocation serializerId = PSTRegistries.GEM_BONUSES.get().getKey(serializer);
+    Identifier serializerId = PSTRegistries.GEM_BONUSES.get().getKey(serializer);
     Objects.requireNonNull(serializerId);
     buf.writeUtf(serializerId.toString());
     serializer.serialize(buf, provider);
   }
 
   public static GemBonusProvider readGemBonusProvider(FriendlyByteBuf buf) {
-    ResourceLocation serializerId = ResourceLocation.parse(buf.readUtf());
-    GemBonusProvider.Serializer serializer = PSTRegistries.GEM_BONUSES.get().get(serializerId);
+    Identifier serializerId = Identifier.parse(buf.readUtf());
+    GemBonusProvider.Serializer serializer = PSTRegistries.GEM_BONUSES.get().getValue(serializerId);
     Objects.requireNonNull(serializer);
     return serializer.deserialize(buf);
   }
@@ -479,7 +479,7 @@ public class NetworkHelper {
     for (int i = 0; i < bonuses; i++) {
       bonusProviders.put(readItemCondition(buf), readGemBonusProvider(buf));
     }
-    ResourceLocation id = ResourceLocation.parse(buf.readUtf());
+    Identifier id = Identifier.parse(buf.readUtf());
     return new GemType(id, bonusProviders);
   }
 

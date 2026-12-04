@@ -27,13 +27,17 @@ public abstract class FishingHookMixin {
     float multiplier =
         SkillBonusHandler.getLootMultiplier(player, LootDuplicationBonus.LootType.FISHING);
     while (multiplier > 1) {
-      ItemEntity copy = item.copy();
+      ItemEntity copy =
+          new ItemEntity(
+              item.level(), item.getX(), item.getY(), item.getZ(), item.getItem().copy());
       copy.setDeltaMovement(item.getDeltaMovement());
       level.addFreshEntity(copy);
       multiplier--;
     }
     if (player.getRandom().nextFloat() < multiplier) {
-      ItemEntity copy = item.copy();
+      ItemEntity copy =
+          new ItemEntity(
+              item.level(), item.getX(), item.getY(), item.getZ(), item.getItem().copy());
       copy.setDeltaMovement(item.getDeltaMovement());
       level.addFreshEntity(copy);
     }

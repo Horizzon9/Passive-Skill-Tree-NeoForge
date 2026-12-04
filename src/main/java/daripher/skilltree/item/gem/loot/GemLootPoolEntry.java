@@ -9,7 +9,7 @@ import daripher.skilltree.item.gem.GemItem;
 import daripher.skilltree.item.gem.GemType;
 import java.util.List;
 import java.util.function.Consumer;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.entries.LootPoolEntryContainer;
@@ -25,16 +25,16 @@ public class GemLootPoolEntry extends LootPoolSingletonContainer {
           instance ->
               instance
                   .group(
-                      ResourceLocation.CODEC
+                      Identifier.CODEC
                           .fieldOf("gem")
                           .forGetter(entry -> entry.gemTypeId))
                   .and(singletonFields(instance))
                   .apply(instance, GemLootPoolEntry::new));
   public static final LootPoolEntryType TYPE = new LootPoolEntryType(CODEC);
-  private final ResourceLocation gemTypeId;
+  private final Identifier gemTypeId;
 
   private GemLootPoolEntry(
-      ResourceLocation gemTypeId,
+      Identifier gemTypeId,
       int weight,
       int quality,
       List<LootItemCondition> conditions,
@@ -60,9 +60,9 @@ public class GemLootPoolEntry extends LootPoolSingletonContainer {
   }
 
   public static class Builder extends LootPoolSingletonContainer.Builder<GemLootPoolEntry.Builder> {
-    private final ResourceLocation gemTypeId;
+    private final Identifier gemTypeId;
 
-    public Builder(ResourceLocation gemTypeId) {
+    public Builder(Identifier gemTypeId) {
       this.gemTypeId = gemTypeId;
     }
 

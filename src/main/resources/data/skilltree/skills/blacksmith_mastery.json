@@ -8,7 +8,7 @@
         "skill_bonus": {
           "type": "skilltree:attribute",
           "amount": 1.0,
-          "attribute": "minecraft:generic.armor_toughness",
+          "attribute": "minecraft:armor_toughness",
           "id": "fddcb7cb-2dec-40a7-90df-0436d24566ed",
           "name": "SkillBonus",
           "operation": 0,

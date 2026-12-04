@@ -11,14 +11,14 @@ import java.util.List;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-public record SyncPlayerSkillsMessage(List<ResourceLocation> learnedSkills, int skillPoints)
+public record SyncPlayerSkillsMessage(List<Identifier> learnedSkills, int skillPoints)
     implements CustomPacketPayload {
   public static final Type<SyncPlayerSkillsMessage> TYPE =
-      new Type<>(ResourceLocation.fromNamespaceAndPath(SkillTreeMod.MOD_ID, "sync_player_skills"));
+      new Type<>(Identifier.fromNamespaceAndPath(SkillTreeMod.MOD_ID, "sync_player_skills"));
   public static final StreamCodec<RegistryFriendlyByteBuf, SyncPlayerSkillsMessage> STREAM_CODEC =
       StreamCodec.of(SyncPlayerSkillsMessage::encode, SyncPlayerSkillsMessage::decode);
 
@@ -26,7 +26,7 @@ public record SyncPlayerSkillsMessage(List<ResourceLocation> learnedSkills, int 
     this(learnedSkillIds(player), PlayerSkillsProvider.get(player).getSkillPoints());
   }
 
-  private static List<ResourceLocation> learnedSkillIds(Player player) {
+  private static List<Identifier> learnedSkillIds(Player player) {
     IPlayerSkills skills = PlayerSkillsProvider.get(player);
     return skills.getPlayerSkills().stream().map(PassiveSkill::getId).toList();
   }
@@ -44,9 +44,9 @@ public record SyncPlayerSkillsMessage(List<ResourceLocation> learnedSkills, int 
 
   private static SyncPlayerSkillsMessage decode(RegistryFriendlyByteBuf buf) {
     int count = buf.readInt();
-    List<ResourceLocation> learnedSkills = new ArrayList<>();
+    List<Identifier> learnedSkills = new ArrayList<>();
     for (int i = 0; i < count; i++) {
-      learnedSkills.add(ResourceLocation.parse(buf.readUtf()));
+      learnedSkills.add(Identifier.parse(buf.readUtf()));
     }
     return new SyncPlayerSkillsMessage(learnedSkills, buf.readInt());
   }

@@ -178,9 +178,9 @@ public final class GainedExperienceBonus implements SkillBonus<GainedExperienceB
 
     @Override
     public GainedExperienceBonus deserialize(CompoundTag tag) {
-      float multiplier = tag.getFloat("multiplier");
+      float multiplier = tag.getFloatOr("multiplier", 0f);
       ExperienceSource experienceSource =
-          ExperienceSource.byName(tag.getString("experience_source"));
+          ExperienceSource.byName(tag.getStringOr("experience_source", ""));
       return new GainedExperienceBonus(multiplier, experienceSource);
     }
 

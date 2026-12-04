@@ -4,13 +4,13 @@
     {
       "type": "skilltree:attribute",
       "amount": 0.1,
-      "attribute": "minecraft:generic.armor",
+      "attribute": "minecraft:armor",
       "id": "b30c0a82-03b9-4432-b465-c962f6c66e97",
       "name": "SkillBonus",
       "operation": 1,
       "player_condition": {
         "type": "skilltree:attribute_value",
-        "attribute": "minecraft:generic.armor",
+        "attribute": "minecraft:armor",
         "min": 50.0
       },
       "player_multiplier": {
@@ -20,13 +20,13 @@
     {
       "type": "skilltree:attribute",
       "amount": 0.1,
-      "attribute": "minecraft:generic.armor",
+      "attribute": "minecraft:armor",
       "id": "cd99c8a3-bf24-431d-91a6-6a49caad98ee",
       "name": "SkillBonus",
       "operation": 1,
       "player_condition": {
         "type": "skilltree:attribute_value",
-        "attribute": "minecraft:generic.armor",
+        "attribute": "minecraft:armor",
         "min": 100.0
       },
       "player_multiplier": {

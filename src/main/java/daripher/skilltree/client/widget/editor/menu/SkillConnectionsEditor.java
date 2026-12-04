@@ -4,7 +4,7 @@ import daripher.skilltree.client.widget.editor.SkillTreeEditor;
 import daripher.skilltree.client.widget.skill.SkillConnection;
 import daripher.skilltree.skill.PassiveSkill;
 import java.util.List;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public class SkillConnectionsEditor extends EditorMenu {
   public SkillConnectionsEditor(SkillTreeEditor editor, EditorMenu previousMenu) {
@@ -75,7 +75,7 @@ public class SkillConnectionsEditor extends EditorMenu {
     PassiveSkill[] selectedSkills = editor.getSelectedSkills().toArray(new PassiveSkill[0]);
     for (int i = 0; i < selectedSkills.length - 1; i++) {
       PassiveSkill skill = selectedSkills[i];
-      List<ResourceLocation> connections =
+      List<Identifier> connections =
           switch (connectionType) {
             case DIRECT -> skill.getDirectConnections();
             case LONG -> skill.getLongConnections();

@@ -137,7 +137,7 @@ public final class ItemDurabilityBonus implements ItemBonus<ItemDurabilityBonus>
 
     @Override
     public ItemBonus<?> deserialize(CompoundTag tag) {
-      float amount = tag.getFloat("amount");
+      float amount = tag.getFloatOr("amount", 0f);
       AttributeModifier.Operation operation = SerializationHelper.deserializeOperation(tag);
       return new ItemDurabilityBonus(amount, operation);
     }

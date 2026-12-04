@@ -6,12 +6,12 @@ import daripher.skilltree.skill.bonus.SkillBonus;
 import daripher.skilltree.skill.bonus.player.*;
 import java.util.List;
 import java.util.Objects;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.registries.*;
 
 public class PSTSkillBonuses {
-  public static final ResourceLocation REGISTRY_ID =
-      ResourceLocation.fromNamespaceAndPath(SkillTreeMod.MOD_ID, "skill_bonuses");
+  public static final Identifier REGISTRY_ID =
+      Identifier.fromNamespaceAndPath(SkillTreeMod.MOD_ID, "skill_bonuses");
   public static final DeferredRegister<SkillBonus.Serializer> REGISTRY =
       DeferredRegister.create(REGISTRY_ID, SkillTreeMod.MOD_ID);
 
@@ -77,7 +77,7 @@ public class PSTSkillBonuses {
   }
 
   public static String getName(SkillBonus<?> bonus) {
-    ResourceLocation id = PSTRegistries.SKILL_BONUSES.get().getKey(bonus.getSerializer());
+    Identifier id = PSTRegistries.SKILL_BONUSES.get().getKey(bonus.getSerializer());
     return TooltipHelper.idToName(Objects.requireNonNull(id).getPath());
   }
 }

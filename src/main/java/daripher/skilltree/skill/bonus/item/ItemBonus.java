@@ -5,7 +5,7 @@ import daripher.skilltree.init.PSTRegistries;
 import java.util.Objects;
 import java.util.function.Consumer;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 
 public interface ItemBonus<T extends ItemBonus<T>> {
@@ -22,7 +22,7 @@ public interface ItemBonus<T extends ItemBonus<T>> {
   ItemBonus.Serializer getSerializer();
 
   default String getDescriptionId() {
-    ResourceLocation id = PSTRegistries.ITEM_BONUSES.get().getKey(getSerializer());
+    Identifier id = PSTRegistries.ITEM_BONUSES.get().getKey(getSerializer());
     Objects.requireNonNull(id);
     return "item_bonus.%s.%s".formatted(id.getNamespace(), id.getPath());
   }

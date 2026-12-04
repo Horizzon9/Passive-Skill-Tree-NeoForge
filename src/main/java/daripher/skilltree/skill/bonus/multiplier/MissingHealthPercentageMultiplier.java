@@ -88,7 +88,7 @@ public final class MissingHealthPercentageMultiplier implements LivingMultiplier
 
     @Override
     public LivingMultiplier deserialize(CompoundTag tag) {
-      float divisor = tag.getFloat("divisor");
+      float divisor = tag.getFloatOr("divisor", 0f);
       return new MissingHealthPercentageMultiplier(divisor);
     }
 

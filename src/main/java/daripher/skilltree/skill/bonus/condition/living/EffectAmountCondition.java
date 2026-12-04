@@ -119,8 +119,8 @@ public final class EffectAmountCondition implements LivingCondition {
 
     @Override
     public LivingCondition deserialize(CompoundTag tag) {
-      int min = tag.contains("Min") ? tag.getInt("Min") : -1;
-      int max = tag.contains("Max") ? tag.getInt("Max") : -1;
+      int min = tag.contains("Min") ? tag.getIntOr("Min", 0) : -1;
+      int max = tag.contains("Max") ? tag.getIntOr("Max", 0) : -1;
       return new EffectAmountCondition(min, max);
     }
 

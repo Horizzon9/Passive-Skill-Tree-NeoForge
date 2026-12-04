@@ -10,6 +10,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Stream;
 import javax.annotation.Nonnull;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.stats.Stats;
 import net.minecraft.util.Mth;
@@ -27,8 +28,8 @@ import top.theillusivec4.curios.api.type.capability.ICuriosItemHandler;
 
 public class PlayerHelper {
   public static void hurtShield(Player player, final ItemStack shield, float amount) {
-    if (!shield.canPerformAction(ItemAbilities.SHIELD_BLOCK)) return;
-    if (!player.level().isClientSide) {
+    if (!shield.has(DataComponents.BLOCKS_ATTACKS)) return;
+    if (!player.level().isClientSide()) {
       player.awardStat(Stats.ITEM_USED.get(shield.getItem()));
     }
     if (amount < 3) return;
@@ -46,7 +47,7 @@ public class PlayerHelper {
     if (shield.isEmpty()) {
       player.setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
       player.playSound(
-          SoundEvents.SHIELD_BREAK, 0.8F, 0.8F + player.level().random.nextFloat() * 0.4F);
+          SoundEvents.SHIELD_BREAK.value(), 0.8F, 0.8F + player.level().random.nextFloat() * 0.4F);
     }
   }
 

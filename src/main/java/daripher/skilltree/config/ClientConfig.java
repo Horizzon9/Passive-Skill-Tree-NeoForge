@@ -6,7 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import net.neoforged.neoforge.common.ModConfigSpec.ConfigValue;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -19,7 +19,7 @@ public class ClientConfig {
   private static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
   private static final ConfigValue<List<? extends String>> FAVORITE_SKILLS;
   private static final ConfigValue<? extends String> FAVORITE_COLOR_HEX;
-  public static Set<ResourceLocation> favorite_skills;
+  public static Set<Identifier> favorite_skills;
   public static int favorite_color;
   public static boolean favorite_color_is_rainbow;
 
@@ -32,7 +32,7 @@ public class ClientConfig {
   }
 
   private static boolean isValidSkillId(Object o) {
-    return o instanceof String s && ResourceLocation.tryParse(s) != null;
+    return o instanceof String s && Identifier.tryParse(s) != null;
   }
 
   @SuppressWarnings("ResultOfMethodCallIgnored")
@@ -51,7 +51,7 @@ public class ClientConfig {
   static void load(ModConfigEvent.Loading event) {
     if (event.getConfig().getSpec() != SPEC) return;
     favorite_skills =
-        FAVORITE_SKILLS.get().stream().map(ResourceLocation::parse).collect(Collectors.toSet());
+        FAVORITE_SKILLS.get().stream().map(Identifier::parse).collect(Collectors.toSet());
     favorite_color_is_rainbow = FAVORITE_COLOR_HEX.get().equals("rainbow");
     if (!favorite_color_is_rainbow) {
       favorite_color = Integer.decode(FAVORITE_COLOR_HEX.get());
@@ -65,6 +65,6 @@ public class ClientConfig {
       favorite_skills.add(skill.getId());
     }
     FAVORITE_SKILLS.set(
-        favorite_skills.stream().map(ResourceLocation::toString).collect(Collectors.toList()));
+        favorite_skills.stream().map(Identifier::toString).collect(Collectors.toList()));
   }
 }

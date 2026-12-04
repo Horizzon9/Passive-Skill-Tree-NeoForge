@@ -9,8 +9,8 @@ import org.jetbrains.annotations.NotNull;
 import java.util.List;
 
 public class DiamondQuiverItem extends QuiverItem implements ItemBonusProvider {
-  public DiamondQuiverItem() {
-    super(150);
+  public DiamondQuiverItem(Properties properties) {
+    super(properties, 150);
   }
 
   @Override

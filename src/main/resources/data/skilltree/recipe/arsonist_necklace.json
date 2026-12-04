@@ -3,12 +3,8 @@
   "category": "misc",
   "group": "arsonist_necklace",
   "key": {
-    "#": {
-      "item": "minecraft:fire_charge"
-    },
-    "n": {
-      "tag": "c:nuggets/gold"
-    }
+    "#": "minecraft:fire_charge",
+    "n": "#c:nuggets/gold"
   },
   "pattern": [
     "nnn",

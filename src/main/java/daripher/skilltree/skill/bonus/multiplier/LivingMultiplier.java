@@ -6,7 +6,7 @@ import daripher.skilltree.skill.bonus.SkillBonus;
 import java.util.Objects;
 import java.util.function.Consumer;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.LivingEntity;
 
 public interface LivingMultiplier {
@@ -15,7 +15,7 @@ public interface LivingMultiplier {
   Serializer getSerializer();
 
   default String getDescriptionId(SkillBonus.Target target) {
-    ResourceLocation id = PSTRegistries.LIVING_MULTIPLIERS.get().getKey(getSerializer());
+    Identifier id = PSTRegistries.LIVING_MULTIPLIERS.get().getKey(getSerializer());
     Objects.requireNonNull(id);
     String targetDescription = target.name().toLowerCase(java.util.Locale.ROOT);
     return "skill_bonus_multiplier.%s.%s.%s"

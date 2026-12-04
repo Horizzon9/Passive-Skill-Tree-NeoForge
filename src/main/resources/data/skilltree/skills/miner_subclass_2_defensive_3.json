@@ -18,7 +18,7 @@
     {
       "type": "skilltree:attribute",
       "amount": 0.5,
-      "attribute": "minecraft:generic.armor",
+      "attribute": "minecraft:armor",
       "id": "e89fe30b-edb8-427d-9de5-e1deefca8500",
       "name": "SkillBonus",
       "operation": 0,

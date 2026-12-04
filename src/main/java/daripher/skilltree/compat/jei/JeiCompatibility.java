@@ -8,7 +8,7 @@ import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.registration.IGuiHandlerRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.core.registries.BuiltInRegistries;
 import org.jetbrains.annotations.NotNull;
@@ -16,8 +16,8 @@ import org.jetbrains.annotations.NotNull;
 @JeiPlugin
 public class JeiCompatibility implements IModPlugin {
   @Override
-  public @NotNull ResourceLocation getPluginUid() {
-    return ResourceLocation.fromNamespaceAndPath(SkillTreeMod.MOD_ID, "jei_plugin");
+  public @NotNull Identifier getPluginUid() {
+    return Identifier.fromNamespaceAndPath(SkillTreeMod.MOD_ID, "jei_plugin");
   }
 
   @Override

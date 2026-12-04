@@ -4,25 +4,25 @@ import com.mojang.serialization.MapCodec;
 import daripher.skilltree.SkillTreeMod;
 import daripher.skilltree.init.PSTItems;
 import daripher.skilltree.init.PSTRecipeSerializers;
-import daripher.skilltree.item.ItemHelper;
 import daripher.skilltree.item.gem.GemItem;
 import java.util.Objects;
+import java.util.Optional;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.PlacementInfo;
 import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.item.crafting.SmithingRecipe;
 import net.minecraft.world.item.crafting.SmithingRecipeInput;
-import net.minecraft.world.item.crafting.SmithingTransformRecipe;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 
-public class GemInsertionRecipe extends SmithingTransformRecipe {
-  public GemInsertionRecipe() {
-    super(Ingredient.EMPTY, Ingredient.EMPTY, Ingredient.EMPTY, ItemStack.EMPTY);
-  }
+public class GemInsertionRecipe implements SmithingRecipe {
+  public GemInsertionRecipe() {}
 
   @Override
   public boolean matches(@NotNull SmithingRecipeInput input, @NotNull Level level) {
@@ -55,18 +55,25 @@ public class GemInsertionRecipe extends SmithingTransformRecipe {
   }
 
   @Override
-  public boolean isBaseIngredient(@NotNull ItemStack stack) {
-    return ItemHelper.canInsertGem(stack);
+  public @NotNull Optional<Ingredient> templateIngredient() {
+    return Optional.empty();
   }
 
   @Override
-  public boolean isAdditionIngredient(@NotNull ItemStack stack) {
-    return stack.getItem() instanceof GemItem;
+  public @NotNull Ingredient baseIngredient() {
+    // Dynamic check is done in SmithingMenuMixin (slot placement) and matches().
+    // Use an item already in vanilla SMITHING_BASE so PSTItems.GEM does not pollute slot 1.
+    return Ingredient.of(Items.DIAMOND_SWORD);
   }
 
   @Override
-  public @NotNull ItemStack getResultItem(@NotNull HolderLookup.Provider registries) {
-    return ItemStack.EMPTY;
+  public @NotNull Optional<Ingredient> additionIngredient() {
+    return Optional.of(Ingredient.of(PSTItems.GEM.get()));
+  }
+
+  @Override
+  public @NotNull PlacementInfo placementInfo() {
+    return PlacementInfo.NOT_PLACEABLE;
   }
 
   @Override
@@ -75,13 +82,8 @@ public class GemInsertionRecipe extends SmithingTransformRecipe {
   }
 
   @Override
-  public @NotNull RecipeSerializer<?> getSerializer() {
+  public @NotNull RecipeSerializer<GemInsertionRecipe> getSerializer() {
     return PSTRecipeSerializers.GEM_INSERTION.get();
-  }
-
-  @Override
-  public boolean isIncomplete() {
-    return false;
   }
 
   public static class Serializer implements RecipeSerializer<GemInsertionRecipe> {

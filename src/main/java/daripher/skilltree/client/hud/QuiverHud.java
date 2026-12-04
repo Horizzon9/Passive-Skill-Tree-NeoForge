@@ -8,29 +8,32 @@ import java.util.Optional;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.LayeredDraw;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.gui.GuiLayer;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import top.theillusivec4.curios.api.CuriosApi;
 import top.theillusivec4.curios.api.SlotResult;
 
 @EventBusSubscriber(modid = SkillTreeMod.MOD_ID, value = Dist.CLIENT)
-public enum QuiverHud implements LayeredDraw.Layer {
+public enum QuiverHud implements GuiLayer {
   INSTANCE;
 
-  private static final ResourceLocation WIDGETS_LOCATION =
-      ResourceLocation.parse("textures/gui/widgets.png");
+  private static final Identifier HOTBAR_OFFHAND_LEFT_SPRITE =
+      Identifier.withDefaultNamespace("hud/hotbar_offhand_left");
+  private static final Identifier HOTBAR_OFFHAND_RIGHT_SPRITE =
+      Identifier.withDefaultNamespace("hud/hotbar_offhand_right");
 
   @SubscribeEvent
   public static void register(RegisterGuiLayersEvent event) {
-    event.registerBelowAll(ResourceLocation.fromNamespaceAndPath(SkillTreeMod.MOD_ID, "quiver_contents"), INSTANCE);
+    event.registerBelowAll(Identifier.fromNamespaceAndPath(SkillTreeMod.MOD_ID, "quiver_contents"), INSTANCE);
   }
 
   @Override
@@ -59,7 +62,6 @@ public enum QuiverHud implements LayeredDraw.Layer {
       ItemStack quiver,
       LocalPlayer player) {
     if (!QuiverItem.containsArrows(quiver)) return;
-    graphics.setColor(1f, 1f, 1f, 1f);
     HumanoidArm offhand = player.getMainArm().getOpposite();
     int center = screenWidth / 2;
     ItemStack arrows = QuiverItem.getArrows(quiver);
@@ -68,10 +70,12 @@ public enum QuiverHud implements LayeredDraw.Layer {
     int arrowsCount = QuiverItem.getArrowsCount(quiver);
     if (offhand == HumanoidArm.LEFT) {
       int slotX = center - 91 - 29 - (hasOffhandItem ? 29 : 0);
-      graphics.blit(WIDGETS_LOCATION, slotX, screenHeight - 23, 24, 22, 29, 24);
+      graphics.blitSprite(
+          RenderPipelines.GUI_TEXTURED, HOTBAR_OFFHAND_LEFT_SPRITE, slotX, screenHeight - 23, 29, 24);
     } else {
       int slotX = center + 91 + (hasOffhandItem ? 29 : 0);
-      graphics.blit(WIDGETS_LOCATION, slotX, screenHeight - 23, 53, 22, 29, 24);
+      graphics.blitSprite(
+          RenderPipelines.GUI_TEXTURED, HOTBAR_OFFHAND_RIGHT_SPRITE, slotX, screenHeight - 23, 29, 24);
     }
     if (offhand == HumanoidArm.LEFT) {
       int slotX = center - 91 - 29 - (hasOffhandItem ? 29 : 0);
@@ -95,14 +99,14 @@ public enum QuiverHud implements LayeredDraw.Layer {
     float f = stack.getPopTime() - partialTick;
     if (f > 0) {
       float f1 = 1f + f / 5f;
-      graphics.pose().pushPose();
-      graphics.pose().translate(x + 8, y + 12, 0f);
-      graphics.pose().scale(1f / f1, f1 / 2f + 0.5f, 1f);
-      graphics.pose().translate(-x - 8, -y - 12, 0f);
+      graphics.pose().pushMatrix();
+      graphics.pose().translate(x + 8, y + 12);
+      graphics.pose().scale(1f / f1, f1 / 2f + 0.5f);
+      graphics.pose().translate(-x - 8, -y - 12);
     }
     graphics.renderItem(player, stack, x, y, seed);
     if (f > 0) {
-      graphics.pose().popPose();
+      graphics.pose().popMatrix();
     }
     graphics.renderItemDecorations(Minecraft.getInstance().font, stack, x, y, "" + count);
   }

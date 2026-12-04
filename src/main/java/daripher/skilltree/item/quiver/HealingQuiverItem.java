@@ -7,8 +7,8 @@ import java.util.List;
 import org.jetbrains.annotations.NotNull;
 
 public class HealingQuiverItem extends QuiverItem {
-  public HealingQuiverItem() {
-    super(150);
+  public HealingQuiverItem(Properties properties) {
+    super(properties, 150);
   }
 
   @Override

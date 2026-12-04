@@ -5,9 +5,9 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
-import net.neoforged.neoforge.common.util.INBTSerializable;
+import net.neoforged.neoforge.common.util.ValueIOSerializable;
 
-public interface IPlayerSkills extends INBTSerializable<CompoundTag> {
+public interface IPlayerSkills extends ValueIOSerializable {
   NonNullList<PassiveSkill> getPlayerSkills();
 
   boolean learnSkill(PassiveSkill passiveSkill);
@@ -24,9 +24,7 @@ public interface IPlayerSkills extends INBTSerializable<CompoundTag> {
 
   void resetTree(ServerPlayer player);
 
-  @Override
   CompoundTag serializeNBT(HolderLookup.Provider provider);
 
-  @Override
   void deserializeNBT(HolderLookup.Provider provider, CompoundTag tag);
 }

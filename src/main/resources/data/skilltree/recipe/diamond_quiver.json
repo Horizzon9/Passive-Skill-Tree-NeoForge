@@ -3,15 +3,9 @@
   "category": "equipment",
   "group": "diamond_quiver",
   "key": {
-    "#": {
-      "tag": "c:gems/diamond"
-    },
-    "l": {
-      "item": "minecraft:leather"
-    },
-    "s": {
-      "item": "minecraft:string"
-    }
+    "#": "#c:gems/diamond",
+    "l": "minecraft:leather",
+    "s": "minecraft:string"
   },
   "pattern": [
     "#ls",

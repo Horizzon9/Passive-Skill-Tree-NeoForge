@@ -4,7 +4,7 @@ import daripher.skilltree.SkillTreeMod;
 import daripher.skilltree.client.screen.SkillTreeScreen;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
@@ -14,12 +14,15 @@ import org.lwjgl.glfw.GLFW;
 
 @EventBusSubscriber(modid = SkillTreeMod.MOD_ID, value = Dist.CLIENT)
 public class PSTKeybinds {
+  private static final KeyMapping.Category CATEGORY =
+      new KeyMapping.Category(
+          Identifier.fromNamespaceAndPath(SkillTreeMod.MOD_ID, SkillTreeMod.MOD_ID));
   private static final KeyMapping SKILL_TREE_KEY =
-      new KeyMapping(
-          "key.display_skill_tree", GLFW.GLFW_KEY_O, "key.categories." + SkillTreeMod.MOD_ID);
+      new KeyMapping("key.display_skill_tree", GLFW.GLFW_KEY_O, CATEGORY);
 
   @SubscribeEvent
   public static void registerKeybinds(RegisterKeyMappingsEvent event) {
+    event.registerCategory(CATEGORY);
     event.register(SKILL_TREE_KEY);
   }
 
@@ -31,7 +34,7 @@ public class PSTKeybinds {
       if (minecraft.player == null || minecraft.screen != null) return;
       if (event.getKey() == SKILL_TREE_KEY.getKey().getValue()) {
         minecraft.setScreen(
-            new SkillTreeScreen(ResourceLocation.fromNamespaceAndPath(SkillTreeMod.MOD_ID, "main_tree")));
+            new SkillTreeScreen(Identifier.fromNamespaceAndPath(SkillTreeMod.MOD_ID, "main_tree")));
       }
     }
   }

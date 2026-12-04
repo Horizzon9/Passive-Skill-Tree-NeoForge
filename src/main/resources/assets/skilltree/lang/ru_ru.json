@@ -369,6 +369,7 @@
   "item_tag.c:curios/jewelry.type": "ая Бижутерия",
   "item_tag.c:curios/jewelry.where": "Бижутерии",
   "key.categories.skilltree": "Древо пассивных умений",
+  "key.category.skilltree.skilltree": "Древо пассивных умений",
   "key.display_skill_tree": "Открыть древо пассивных умений",
   "living_condition.skilltree.attribute_value.max": "%s если %s максимум %s %s",
   "living_condition.skilltree.attribute_value.min": "%s если %s минимум %s %s",

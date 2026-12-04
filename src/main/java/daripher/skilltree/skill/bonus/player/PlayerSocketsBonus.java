@@ -161,7 +161,7 @@ public final class PlayerSocketsBonus implements SkillBonus<PlayerSocketsBonus> 
     @Override
     public PlayerSocketsBonus deserialize(CompoundTag tag) {
       ItemCondition condition = SerializationHelper.deserializeItemCondition(tag);
-      int sockets = tag.getInt("sockets");
+      int sockets = tag.getIntOr("sockets", 0);
       return new PlayerSocketsBonus(condition, sockets);
     }
 

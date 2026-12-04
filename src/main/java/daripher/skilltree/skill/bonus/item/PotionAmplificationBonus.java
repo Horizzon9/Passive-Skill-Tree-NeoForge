@@ -129,7 +129,7 @@ public final class PotionAmplificationBonus implements ItemBonus<PotionAmplifica
 
     @Override
     public ItemBonus<?> deserialize(CompoundTag tag) {
-      float chance = tag.getFloat("chance");
+      float chance = tag.getFloatOr("chance", 0f);
       return new PotionAmplificationBonus(chance);
     }
 

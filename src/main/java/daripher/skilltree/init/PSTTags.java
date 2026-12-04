@@ -1,25 +1,25 @@
 package daripher.skilltree.init;
 
 import daripher.skilltree.SkillTreeMod;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 
 public class PSTTags {
   public static final TagKey<Item> GEMS =
-      ItemTags.create(ResourceLocation.fromNamespaceAndPath(SkillTreeMod.MOD_ID, "gems"));
-  public static final TagKey<Item> RINGS = ItemTags.create(ResourceLocation.fromNamespaceAndPath("curios", "ring"));
+      ItemTags.create(Identifier.fromNamespaceAndPath(SkillTreeMod.MOD_ID, "gems"));
+  public static final TagKey<Item> RINGS = ItemTags.create(Identifier.fromNamespaceAndPath("curios", "ring"));
   public static final TagKey<Item> NECKLACES =
-      ItemTags.create(ResourceLocation.fromNamespaceAndPath("curios", "necklace"));
+      ItemTags.create(Identifier.fromNamespaceAndPath("curios", "necklace"));
   public static final TagKey<Item> QUIVERS =
-      ItemTags.create(ResourceLocation.fromNamespaceAndPath("curios", "quiver"));
+      ItemTags.create(Identifier.fromNamespaceAndPath("curios", "quiver"));
   public static final TagKey<Item> JEWELRY =
-      ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "curios/jewelry"));
+      ItemTags.create(Identifier.fromNamespaceAndPath("c", "curios/jewelry"));
   public static final TagKey<Item> NUGGETS_COPPER =
-      ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "nuggets/copper"));
+      ItemTags.create(Identifier.fromNamespaceAndPath("c", "nuggets/copper"));
   public static final TagKey<Item> MELEE_WEAPON =
-      ItemTags.create(ResourceLocation.fromNamespaceAndPath("skilltree", "melee_weapon"));
+      ItemTags.create(Identifier.fromNamespaceAndPath("skilltree", "melee_weapon"));
   public static final TagKey<Item> RANGED_WEAPON =
-      ItemTags.create(ResourceLocation.fromNamespaceAndPath("skilltree", "ranged_weapon"));
+      ItemTags.create(Identifier.fromNamespaceAndPath("skilltree", "ranged_weapon"));
 }

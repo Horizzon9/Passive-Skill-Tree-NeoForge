@@ -9,33 +9,22 @@ import daripher.skilltree.item.quiver.QuiverItem;
 import daripher.skilltree.item.ring.RingItem;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.data.DataGenerator;
-import net.minecraft.data.tags.ItemTagsProvider;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.data.PackOutput;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.neoforged.neoforge.common.Tags;
-import net.neoforged.neoforge.common.data.BlockTagsProvider;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.neoforged.neoforge.common.data.ItemTagsProvider;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
 public class PSTItemTagsProvider extends ItemTagsProvider {
-  public static final ResourceLocation KNIVES = ResourceLocation.fromNamespaceAndPath("c", "tools/knife");
+  public static final Identifier KNIVES = Identifier.fromNamespaceAndPath("c", "tools/knife");
 
-  public PSTItemTagsProvider(
-      DataGenerator dataGenerator,
-      CompletableFuture<HolderLookup.Provider> provider,
-      BlockTagsProvider blockTagsProvider,
-      @Nullable ExistingFileHelper fileHelper) {
-    super(
-        dataGenerator.getPackOutput(),
-        provider,
-        blockTagsProvider.contentsGetter(),
-        SkillTreeMod.MOD_ID,
-        fileHelper);
+  public PSTItemTagsProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> provider) {
+    super(output, provider, SkillTreeMod.MOD_ID);
   }
 
   @Override
@@ -46,16 +35,13 @@ public class PSTItemTagsProvider extends ItemTagsProvider {
     add(PSTTags.QUIVERS, QuiverItem.class);
     add(PSTTags.NUGGETS_COPPER, PSTItems.COPPER_NUGGET.get());
     tag(PSTTags.JEWELRY).addTags(PSTTags.RINGS, PSTTags.NECKLACES);
-    tag(Tags.Items.TOOLS).addOptionalTag(KNIVES);
+    tag(Tags.Items.TOOLS).addOptionalTag(TagKey.create(Registries.ITEM, KNIVES));
     tag(PSTTags.MELEE_WEAPON).addTags(ItemTags.SWORDS, ItemTags.AXES, Tags.Items.TOOLS_SPEAR);
     tag(PSTTags.RANGED_WEAPON).addTags(Tags.Items.TOOLS_BOW, Tags.Items.TOOLS_CROSSBOW);
   }
 
   private void add(TagKey<Item> itemTag, Class<? extends Item> itemClass) {
-    BuiltInRegistries.ITEM.entrySet().stream()
-        .map(entry -> entry.getValue())
-        .filter(itemClass::isInstance)
-        .forEach(tag(itemTag)::add);
+    tag(itemTag).addAll(BuiltInRegistries.ITEM.stream().filter(itemClass::isInstance));
   }
 
   private void add(TagKey<Item> itemTag, Item item) {

@@ -1,6 +1,5 @@
 package daripher.skilltree.client.tooltip;
 
-import com.mojang.blaze3d.vertex.PoseStack;
 import daripher.skilltree.SkillTreeMod;
 import daripher.skilltree.item.ItemHelper;
 
@@ -11,13 +10,13 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
-import org.joml.Matrix4f;
+import org.joml.Matrix3x2fStack;
 
 public class SocketTooltipRenderer implements ClientTooltipComponent {
   private final SocketComponent component;
@@ -35,7 +34,7 @@ public class SocketTooltipRenderer implements ClientTooltipComponent {
   }
 
   @Override
-  public int getHeight() {
+  public int getHeight(@NotNull Font font) {
     return spacing * component.sockets;
   }
 
@@ -49,43 +48,36 @@ public class SocketTooltipRenderer implements ClientTooltipComponent {
   }
 
   @Override
-  public void renderImage(@NotNull Font font, int x, int y, @NotNull GuiGraphics graphics) {
-    ResourceLocation texture =
-        ResourceLocation.fromNamespaceAndPath(SkillTreeMod.MOD_ID, "textures/screen/socket.png");
+  public void renderImage(
+      @NotNull Font font, int x, int y, int width, int height, @NotNull GuiGraphics graphics) {
+    Identifier texture =
+        Identifier.fromNamespaceAndPath(SkillTreeMod.MOD_ID, "textures/screen/socket.png");
     for (int i = 0; i < component.sockets; i++) {
-      graphics.blit(texture, x, y + spacing * i, 0, 0, 0, 9, 9, 9, 9);
+      graphics.blit(
+          RenderPipelines.GUI_TEXTURED, texture, x, y + spacing * i, 0, 0, 9, 9, 9, 9);
     }
     for (ItemStack gem : component.gems) {
       if (!gem.isEmpty()) {
-        PoseStack pose = graphics.pose();
-        pose.pushPose();
-        pose.scale(0.5f, 0.5f, 1f);
+        Matrix3x2fStack pose = graphics.pose();
+        pose.pushMatrix();
+        pose.scale(0.5f, 0.5f);
         graphics.renderFakeItem(gem, 2 * x + 1, 2 * y + 1);
-        pose.popPose();
+        pose.popMatrix();
       }
       y += spacing;
     }
   }
 
   @Override
-  public void renderText(
-      @NotNull Font font,
-      int x,
-      int y,
-      @NotNull Matrix4f matrix,
-      @NotNull MultiBufferSource.BufferSource bufferSource) {
+  public void renderText(@NotNull GuiGraphics graphics, @NotNull Font font, int x, int y) {
     for (int i = 0; i < component.sockets; i++) {
-      font.drawInBatch(
+      graphics.drawString(
+          font,
           getSocketDesc(component.stack, i),
           x + 12,
           y + 1 + this.spacing * i,
-          0xAABBCC,
-          true,
-          matrix,
-          bufferSource,
-          Font.DisplayMode.NORMAL,
-          0,
-          15728880);
+          0xFFAABBCC,
+          true);
     }
   }
 

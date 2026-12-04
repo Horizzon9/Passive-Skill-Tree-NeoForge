@@ -10,8 +10,8 @@ import org.jetbrains.annotations.NotNull;
 import top.theillusivec4.curios.api.type.capability.ICurioItem;
 
 public class NecklaceItem extends Item implements ICurioItem, ItemBonusProvider {
-  public NecklaceItem() {
-    super(new Properties().stacksTo(1));
+  public NecklaceItem(Properties properties) {
+    super(properties.stacksTo(1));
   }
 
   @Override

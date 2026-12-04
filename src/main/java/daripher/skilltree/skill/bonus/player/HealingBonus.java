@@ -197,8 +197,8 @@ public final class HealingBonus implements EventListenerBonus<HealingBonus> {
 
     @Override
     public HealingBonus deserialize(CompoundTag tag) {
-      float chance = tag.getFloat("chance");
-      float amount = tag.getFloat("amount");
+      float chance = tag.getFloatOr("chance", 0f);
+      float amount = tag.getFloatOr("amount", 0f);
       HealingBonus bonus = new HealingBonus(chance, amount);
       bonus.eventListener = SerializationHelper.deserializeEventListener(tag);
       return bonus;

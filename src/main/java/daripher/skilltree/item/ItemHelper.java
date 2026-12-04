@@ -20,7 +20,7 @@ import java.util.Objects;
 import javax.annotation.Nullable;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.*;
@@ -33,7 +33,7 @@ public class ItemHelper {
   public static boolean hasSockets(ItemStack stack) {
     List<? extends String> blacklist = Config.socket_blacklist;
     if (blacklist.contains("*:*")) return false;
-    ResourceLocation itemId = BuiltInRegistries.ITEM.getKey(stack.getItem());
+    Identifier itemId = BuiltInRegistries.ITEM.getKey(stack.getItem());
     if (itemId == null) return false;
     if (blacklist.contains(itemId.toString())) return false;
     String namespace = itemId.getNamespace();
@@ -197,15 +197,15 @@ public class ItemHelper {
   private static CompoundTag serializeBonus(ItemBonus<? extends ItemBonus<?>> bonus) {
     ItemBonus.Serializer serializer = bonus.getSerializer();
     CompoundTag bonusTag = serializer.serialize(bonus);
-    ResourceLocation id = PSTRegistries.ITEM_BONUSES.get().getKey(serializer);
+    Identifier id = PSTRegistries.ITEM_BONUSES.get().getKey(serializer);
     bonusTag.putString("type", Objects.requireNonNull(id).toString());
     return bonusTag;
   }
 
   private static ItemBonus<?> deserializeBonus(CompoundTag tag) {
     if (!tag.contains("type")) return null;
-    ResourceLocation id = ResourceLocation.parse(tag.getString("type"));
-    ItemBonus.Serializer serializer = PSTRegistries.ITEM_BONUSES.get().get(id);
+    Identifier id = Identifier.parse(tag.getStringOr("type", ""));
+    ItemBonus.Serializer serializer = PSTRegistries.ITEM_BONUSES.get().getValue(id);
     if (serializer == null) return null;
     try {
       return serializer.deserialize(tag);

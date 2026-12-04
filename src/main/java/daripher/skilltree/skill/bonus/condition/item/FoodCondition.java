@@ -3,6 +3,7 @@ package daripher.skilltree.skill.bonus.condition.item;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import daripher.skilltree.init.PSTItemConditions;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.item.ItemStack;
@@ -10,7 +11,7 @@ import net.minecraft.world.item.ItemStack;
 public record FoodCondition() implements ItemCondition {
   @Override
   public boolean met(ItemStack stack) {
-    return stack.getFoodProperties(null) != null;
+    return stack.has(DataComponents.FOOD);
   }
 
   @Override

@@ -12,7 +12,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -102,7 +102,7 @@ public class TooltipHelper {
     return positive ? ITEM_BONUS_STYLE : ITEM_BONUS_STYLE_NEGATIVE;
   }
 
-  public static MutableComponent getTextureName(ResourceLocation location) {
+  public static MutableComponent getTextureName(Identifier location) {
     String texture = location.getPath();
     texture = texture.substring(texture.lastIndexOf("/") + 1);
     texture = texture.replace(".png", "");
@@ -114,7 +114,7 @@ public class TooltipHelper {
     return Component.literal(TooltipHelper.idToName(target.name().toLowerCase(java.util.Locale.ROOT)));
   }
 
-  public static String getRecipeDescriptionId(ResourceLocation recipeId) {
+  public static String getRecipeDescriptionId(Identifier recipeId) {
     return "recipe.%s.%s".formatted(recipeId.getNamespace(), recipeId.getPath());
   }
 

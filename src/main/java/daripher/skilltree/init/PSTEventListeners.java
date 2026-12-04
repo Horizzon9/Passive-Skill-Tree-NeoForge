@@ -5,13 +5,13 @@ import daripher.skilltree.client.tooltip.TooltipHelper;
 import daripher.skilltree.skill.bonus.event.*;
 import java.util.List;
 import java.util.Objects;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 public class PSTEventListeners {
-  public static final ResourceLocation REGISTRY_ID =
-      ResourceLocation.fromNamespaceAndPath(SkillTreeMod.MOD_ID, "event_listeners");
+  public static final Identifier REGISTRY_ID =
+      Identifier.fromNamespaceAndPath(SkillTreeMod.MOD_ID, "event_listeners");
   public static final DeferredRegister<SkillEventListener.Serializer> REGISTRY =
       DeferredRegister.create(REGISTRY_ID, SkillTreeMod.MOD_ID);
 
@@ -39,7 +39,7 @@ public class PSTEventListeners {
   }
 
   public static String getName(SkillEventListener eventType) {
-    ResourceLocation id = PSTRegistries.EVENT_LISTENERS.get().getKey(eventType.getSerializer());
+    Identifier id = PSTRegistries.EVENT_LISTENERS.get().getKey(eventType.getSerializer());
     return TooltipHelper.idToName(Objects.requireNonNull(id).getPath());
   }
 }

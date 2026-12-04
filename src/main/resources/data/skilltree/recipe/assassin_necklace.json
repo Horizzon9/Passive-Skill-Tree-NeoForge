@@ -3,12 +3,8 @@
   "category": "misc",
   "group": "assassin_necklace",
   "key": {
-    "#": {
-      "item": "minecraft:bone"
-    },
-    "n": {
-      "tag": "c:nuggets/gold"
-    }
+    "#": "minecraft:bone",
+    "n": "#c:nuggets/gold"
   },
   "pattern": [
     "nnn",

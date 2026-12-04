@@ -121,7 +121,7 @@ public final class EnchantmentRequirementBonus implements SkillBonus<Enchantment
 
     @Override
     public EnchantmentRequirementBonus deserialize(CompoundTag tag) {
-      float multiplier = tag.getFloat("multiplier");
+      float multiplier = tag.getFloatOr("multiplier", 0f);
       return new EnchantmentRequirementBonus(multiplier);
     }
 

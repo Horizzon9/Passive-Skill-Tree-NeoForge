@@ -5,14 +5,14 @@ import daripher.skilltree.skill.bonus.player.RecipeUnlockBonus;
 import java.util.Map;
 import java.util.WeakHashMap;
 import javax.annotation.Nullable;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.crafting.Recipe;
-import net.minecraft.world.item.crafting.RecipeHolder;
 import net.neoforged.neoforge.common.CommonHooks;
 
 public interface SkillRequiringRecipe {
-  Map<Recipe<?>, ResourceLocation> RECIPE_IDS = new WeakHashMap<>();
+  Map<Recipe<?>, Identifier> RECIPE_IDS = new WeakHashMap<>();
 
   default boolean isUncraftable(Recipe<?> recipe) {
     Player player = RecipePlayerHolder.get();
@@ -22,20 +22,21 @@ public interface SkillRequiringRecipe {
 
   default boolean isUncraftable(@Nullable Player player, Recipe<?> recipe) {
     if (player == null) return true;
-    ResourceLocation id = getRecipeId(player, recipe);
+    Identifier id = getRecipeId(player, recipe);
     if (id == null) return true;
     return SkillBonusHandler.getSkillBonuses(player, RecipeUnlockBonus.class).stream()
         .noneMatch(bonus -> id.equals(bonus.getRecipeId()));
   }
 
-  private static @Nullable ResourceLocation getRecipeId(Player player, Recipe<?> recipe) {
+  private static @Nullable Identifier getRecipeId(Player player, Recipe<?> recipe) {
     synchronized (RECIPE_IDS) {
-      ResourceLocation cached = RECIPE_IDS.get(recipe);
+      Identifier cached = RECIPE_IDS.get(recipe);
       if (cached != null) return cached;
-      ResourceLocation id =
-          player.level().getRecipeManager().getRecipes().stream()
+      if (!(player.level() instanceof ServerLevel serverLevel)) return null;
+      Identifier id =
+          serverLevel.recipeAccess().getRecipes().stream()
               .filter(holder -> holder.value() == recipe)
-              .map(RecipeHolder::id)
+              .map(holder -> holder.id().identifier())
               .findFirst()
               .orElse(null);
       if (id != null) RECIPE_IDS.put(recipe, id);

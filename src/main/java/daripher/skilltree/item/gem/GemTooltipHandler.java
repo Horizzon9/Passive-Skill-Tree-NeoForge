@@ -19,7 +19,6 @@ import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.fml.common.Mod;
 
 @EventBusSubscriber(modid = SkillTreeMod.MOD_ID, value = Dist.CLIENT)
 public class GemTooltipHandler {
@@ -57,7 +56,7 @@ public class GemTooltipHandler {
     }
   }
 
-  @EventBusSubscriber(modid = SkillTreeMod.MOD_ID)
+  @EventBusSubscriber(modid = SkillTreeMod.MOD_ID, value = Dist.CLIENT)
   public static class TooltipComponentRegistration {
     @SubscribeEvent
     public static void registerTooltipComponent(

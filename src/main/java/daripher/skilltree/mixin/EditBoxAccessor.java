@@ -1,9 +1,7 @@
 package daripher.skilltree.mixin;
 
-import java.util.function.BiFunction;
 import javax.annotation.Nullable;
 
-import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.util.FormattedCharSequence;
 import org.spongepowered.asm.mixin.Mixin;
@@ -28,9 +26,6 @@ public interface EditBoxAccessor {
   @Accessor
   int getMaxLength();
 
-  @Accessor
-  BiFunction<String, Integer, FormattedCharSequence> getFormatter();
-
   @Invoker
-  void invokeRenderHighlight(GuiGraphics graphics, int startX, int startY, int endX, int endY);
+  FormattedCharSequence invokeApplyFormat(String text, int displayPos);
 }

@@ -1,5 +1,7 @@
 package daripher.skilltree.item;
 
+import net.minecraft.world.item.component.TooltipDisplay;
+import java.util.function.Consumer;
 import daripher.skilltree.capability.skill.IPlayerSkills;
 import daripher.skilltree.capability.skill.PlayerSkillsProvider;
 import daripher.skilltree.config.Config;
@@ -11,7 +13,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -20,19 +22,19 @@ import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 
 public class AmnesiaScrollItem extends Item {
-  public AmnesiaScrollItem() {
-    super(new Properties());
+  public AmnesiaScrollItem(Properties properties) {
+    super(properties);
   }
 
   @Override
-  public @NotNull InteractionResultHolder<ItemStack> use(
+  public @NotNull InteractionResult use(
       @NotNull Level level, Player player, @NotNull InteractionHand hand) {
     ItemStack scroll = player.getItemInHand(hand);
     IPlayerSkills skills = PlayerSkillsProvider.get(player);
     if (!player.getAbilities().instabuild) {
       scroll.shrink(1);
     }
-    if (!level.isClientSide) {
+    if (!level.isClientSide()) {
       level.playSound(
           null,
           player,
@@ -49,20 +51,22 @@ public class AmnesiaScrollItem extends Item {
           0.2F + player.getRandom().nextFloat() * 0.2F);
       skills.resetTree((ServerPlayer) player);
       skills.setSkillPoints((int) (skills.getSkillPoints() * (1 - Config.amnesia_scroll_penalty)));
-      player.sendSystemMessage(
+      ((ServerPlayer) player).sendSystemMessage(
           Component.translatable("skilltree.message.reset_command")
               .withStyle(ChatFormatting.YELLOW));
       NetworkDispatcher.sendToPlayer((ServerPlayer) player, new SyncPlayerSkillsMessage(player));
     }
-    return InteractionResultHolder.sidedSuccess(scroll, level.isClientSide);
+    return InteractionResult.SUCCESS;
   }
 
   @Override
   public void appendHoverText(
-      @NotNull ItemStack itemStack,
+      ItemStack itemStack,
       Item.TooltipContext context,
-      List<Component> components,
-      @NotNull TooltipFlag tooltipFlag) {
+      TooltipDisplay tooltipDisplay,
+      Consumer<Component> tooltipAdder,
+      TooltipFlag tooltipFlag) {
+    List<Component> components = new TooltipConsumerList(tooltipAdder);
     components.add(
         Component.translatable(getDescriptionId() + ".tooltip").withStyle(ChatFormatting.GOLD));
     double penalty = Config.amnesia_scroll_penalty;

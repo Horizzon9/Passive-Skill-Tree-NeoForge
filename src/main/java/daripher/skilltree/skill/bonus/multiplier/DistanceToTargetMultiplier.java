@@ -16,7 +16,7 @@ public class DistanceToTargetMultiplier implements LivingMultiplier {
   @Override
   public float getValue(LivingEntity entity) {
     if (!(entity instanceof Player player)) return 1f;
-    int lastTargetId = player.getPersistentData().getInt("LastAttackTarget");
+    int lastTargetId = player.getPersistentData().getIntOr("LastAttackTarget", 0);
     Entity target = entity.level().getEntity(lastTargetId);
     if (target == null) return 1;
     return target.distanceTo(entity);

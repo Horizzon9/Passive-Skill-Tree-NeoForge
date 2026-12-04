@@ -294,6 +294,7 @@
   "item.skilltree.wisdom_scroll.tooltip": "获得一个被动技能点",
   "itemGroup.skilltree": "被动技能树",
   "key.categories.skilltree": "被动技能树",
+  "key.category.skilltree.skilltree": "被动技能树",
   "key.display_skill_tree": "打开技能树",
   "potion.superior": "精炼%s",
   "quiver.capacity": "• 最多可容纳%s支箭",

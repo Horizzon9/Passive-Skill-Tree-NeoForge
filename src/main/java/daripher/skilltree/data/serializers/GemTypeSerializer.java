@@ -7,7 +7,7 @@ import daripher.skilltree.skill.bonus.condition.item.ItemCondition;
 import java.lang.reflect.Type;
 import java.util.HashMap;
 import java.util.Map;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public class GemTypeSerializer implements JsonSerializer<GemType>, JsonDeserializer<GemType> {
   @Override
@@ -25,7 +25,7 @@ public class GemTypeSerializer implements JsonSerializer<GemType>, JsonDeseriali
                   SerializationHelper.deserializeGemBonusProvider(jsonBonus);
               bonuses.put(itemCondition, bonusProvider);
             });
-    ResourceLocation id = ResourceLocation.parse(jsonObj.get("id").getAsString());
+    Identifier id = Identifier.parse(jsonObj.get("id").getAsString());
     return new GemType(id, bonuses);
   }
 

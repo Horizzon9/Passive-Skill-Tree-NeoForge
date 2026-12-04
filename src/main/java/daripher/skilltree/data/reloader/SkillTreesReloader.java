@@ -9,38 +9,41 @@ import daripher.skilltree.skill.PassiveSkillTree;
 import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.util.profiling.ProfilerFiller;
-import net.neoforged.neoforge.event.AddReloadListenerEvent;
+import net.neoforged.neoforge.event.AddServerReloadListenersEvent;
+import net.minecraft.resources.FileToIdConverter;
+import net.minecraft.util.ExtraCodecs;
+import daripher.skilltree.data.serializers.IdentifierJsonSerializer;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import org.jetbrains.annotations.NotNull;
 
 @EventBusSubscriber(modid = SkillTreeMod.MOD_ID)
-public class SkillTreesReloader extends SimpleJsonResourceReloadListener {
+public class SkillTreesReloader extends SimpleJsonResourceReloadListener<JsonElement> {
   public static final Gson GSON =
       new GsonBuilder()
-          .registerTypeAdapter(ResourceLocation.class, new ResourceLocation.Serializer())
+          .registerTypeAdapter(Identifier.class, new IdentifierJsonSerializer())
           .setPrettyPrinting()
           .create();
-  private static final Map<ResourceLocation, PassiveSkillTree> SKILL_TREES = new HashMap<>();
+  private static final Map<Identifier, PassiveSkillTree> SKILL_TREES = new HashMap<>();
 
   public SkillTreesReloader() {
-    super(GSON, "skill_trees");
+    super(ExtraCodecs.JSON, FileToIdConverter.json("skill_trees"));
   }
 
   @SubscribeEvent
-  public static void reloadSkillTrees(AddReloadListenerEvent event) {
-    event.addListener(new SkillTreesReloader());
+  public static void reloadSkillTrees(AddServerReloadListenersEvent event) {
+    event.addListener(Identifier.fromNamespaceAndPath(SkillTreeMod.MOD_ID, "skill_trees"), new SkillTreesReloader());
   }
 
-  public static Map<ResourceLocation, PassiveSkillTree> getSkillTrees() {
+  public static Map<Identifier, PassiveSkillTree> getSkillTrees() {
     return SKILL_TREES;
   }
 
-  public static PassiveSkillTree getSkillTreeById(ResourceLocation id) {
+  public static PassiveSkillTree getSkillTreeById(Identifier id) {
     return SKILL_TREES.getOrDefault(id, new PassiveSkillTree(id));
   }
 
@@ -51,14 +54,15 @@ public class SkillTreesReloader extends SimpleJsonResourceReloadListener {
 
   @Override
   protected void apply(
-      Map<ResourceLocation, JsonElement> map,
+      Map<Identifier, JsonElement> map,
       @NotNull ResourceManager resourceManager,
       @NotNull ProfilerFiller profilerFiller) {
     SKILL_TREES.clear();
     map.forEach(this::readSkillTree);
+    SkillTreeMod.LOGGER.info("Loaded {} skill trees", SKILL_TREES.size());
   }
 
-  protected void readSkillTree(ResourceLocation id, JsonElement json) {
+  protected void readSkillTree(Identifier id, JsonElement json) {
     try {
       PassiveSkillTree tree = GSON.fromJson(json, PassiveSkillTree.class);
       SKILL_TREES.put(tree.getId(), tree);

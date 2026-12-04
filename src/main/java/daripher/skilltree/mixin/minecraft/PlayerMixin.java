@@ -2,10 +2,11 @@ package daripher.skilltree.mixin.minecraft;
 
 import daripher.skilltree.entity.player.PlayerExtension;
 import daripher.skilltree.skill.bonus.SkillBonusHandler;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -21,13 +22,13 @@ public abstract class PlayerMixin extends LivingEntity implements PlayerExtensio
   }
 
   @Inject(method = "readAdditionalSaveData", at = @At("TAIL"))
-  private void readRainbowJewelInsertionSeed(CompoundTag tag, CallbackInfo callbackInfo) {
-    rainbowJewelInsertionSeed = tag.getInt("RainbowJewelInsertionSeed");
+  private void readRainbowJewelInsertionSeed(ValueInput input, CallbackInfo callbackInfo) {
+    rainbowJewelInsertionSeed = input.getIntOr("RainbowJewelInsertionSeed", 0);
   }
 
   @Inject(method = "addAdditionalSaveData", at = @At("TAIL"))
-  private void writeRainbowJewelInsertionSeed(CompoundTag tag, CallbackInfo callbackInfo) {
-    tag.putInt("RainbowJewelInsertionSeed", rainbowJewelInsertionSeed);
+  private void writeRainbowJewelInsertionSeed(ValueOutput output, CallbackInfo callbackInfo) {
+    output.putInt("RainbowJewelInsertionSeed", rainbowJewelInsertionSeed);
   }
 
   @SuppressWarnings("DataFlowIssue")
