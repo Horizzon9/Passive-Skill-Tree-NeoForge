@@ -22,7 +22,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.DefaultAttributes;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -275,7 +275,7 @@ public final class AllAttributesBonus
 
   private static Set<Holder<Attribute>> getAffectedAttributes() {
     if (AFFECTED_ATTRIBUTES.isEmpty()) {
-      AttributeSupplier supplier = DefaultAttributes.getSupplier(EntityType.PLAYER);
+      AttributeSupplier supplier = DefaultAttributes.getSupplier(EntityTypes.PLAYER);
       BuiltInRegistries.ATTRIBUTE.listElements()
           .filter(supplier::hasAttribute)
           .forEach(AFFECTED_ATTRIBUTES::add);

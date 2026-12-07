@@ -31,9 +31,9 @@ public class PSTKeybinds {
     @SubscribeEvent
     public static void keyPressed(InputEvent.Key event) {
       Minecraft minecraft = Minecraft.getInstance();
-      if (minecraft.player == null || minecraft.screen != null) return;
+      if (minecraft.player == null || minecraft.gui.screen() != null) return;
       if (event.getKey() == SKILL_TREE_KEY.getKey().getValue()) {
-        minecraft.setScreen(
+        minecraft.gui.setScreen(
             new SkillTreeScreen(Identifier.fromNamespaceAndPath(SkillTreeMod.MOD_ID, "main_tree")));
       }
     }

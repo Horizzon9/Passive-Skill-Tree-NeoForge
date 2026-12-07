@@ -8,6 +8,7 @@ import daripher.skilltree.item.necklace.NecklaceItem;
 import daripher.skilltree.item.quiver.QuiverItem;
 import daripher.skilltree.item.ring.RingItem;
 import java.util.concurrent.CompletableFuture;
+import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -42,10 +43,15 @@ public class PSTItemTagsProvider extends ItemTagsProvider {
   }
 
   private void add(TagKey<Item> itemTag, Class<? extends Item> itemClass) {
-    tag(itemTag).addAll(BuiltInRegistries.ITEM.stream().filter(itemClass::isInstance));
+    tag(itemTag)
+        .addAll(
+            BuiltInRegistries.ITEM
+                .listElements()
+                .filter(holder -> itemClass.isInstance(holder.value()))
+                .map(Holder.Reference::key));
   }
 
   private void add(TagKey<Item> itemTag, Item item) {
-    tag(itemTag).add(item);
+    tag(itemTag).add(BuiltInRegistries.ITEM.getResourceKey(item).orElseThrow());
   }
 }

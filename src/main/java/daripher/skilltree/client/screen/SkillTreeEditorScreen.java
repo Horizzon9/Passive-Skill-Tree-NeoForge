@@ -37,7 +37,7 @@ public class SkillTreeEditorScreen extends Screen {
   @Override
   public void init() {
     if (skillTree == null) {
-      getMinecraft().setScreen(null);
+      getMinecraft().gui.setScreen(null);
       return;
     }
     clearWidgets();

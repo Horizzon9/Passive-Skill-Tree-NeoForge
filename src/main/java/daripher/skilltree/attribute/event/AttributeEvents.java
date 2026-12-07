@@ -96,7 +96,7 @@ public class AttributeEvents {
     if (!(attacker instanceof LivingEntity livingAttacker)) return;
     if (player.level() instanceof ServerLevel serverLevel) {
       LivingEntityAccessor entityAccessor = (LivingEntityAccessor) player;
-      entityAccessor.invokeBlockUsingItem(serverLevel, livingAttacker);
+      entityAccessor.invokeBlockUsingItem(serverLevel, livingAttacker, damageSource, damage);
     }
   }
 

@@ -498,7 +498,7 @@ public class SkillTreeScreen extends Screen {
     }
     Identifier connectedTree = skill.getConnectedTreeId();
     if (connectedTree != null) {
-      minecraft.setScreen(new SkillTreeScreen(connectedTree));
+      minecraft.gui.setScreen(new SkillTreeScreen(connectedTree));
     }
   }
 

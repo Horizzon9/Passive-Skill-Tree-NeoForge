@@ -20,7 +20,7 @@ public class ClientMessageHandler {
         .filter(Objects::nonNull)
         .forEach(skills.getPlayerSkills()::add);
     skills.setSkillPoints(message.skillPoints());
-    if (minecraft.screen instanceof SkillTreeScreen screen) {
+    if (minecraft.gui.screen() instanceof SkillTreeScreen screen) {
       screen.skillPoints = skills.getSkillPoints() - screen.newlyLearnedSkills.size();
       screen.init();
     }

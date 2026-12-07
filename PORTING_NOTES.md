@@ -1,8 +1,25 @@
-# PORTING NOTES — Passive Skill Tree 1.20.1 Forge → 26.1.2 NeoForge
+# PORTING NOTES — Passive Skill Tree 1.20.1 Forge → 26.2 NeoForge
 
 Unofficial port. Original mod by Daripher (GPL): https://github.com/Daripher/Passive-Skill-Tree
-Source reference: original v0.6.14a sources (exact match for `PassiveSkillTree-1.20.1-BETA-0.6.14a-all.jar`), ported through 1.21.1, 1.21.11, 26.1, and 26.1.1 NeoForge to 26.1.2 NeoForge (`0.6.14a.2`).
-Target: Minecraft 26.1.2, NeoForge 26.1.2.130 (stable), Java 25, Gradle 9.2.1, ModDevGradle 2.0.149 (vanilla unobfuscated — no Parchment).
+Source reference: original v0.6.14a sources (exact match for `PassiveSkillTree-1.20.1-BETA-0.6.14a-all.jar`), ported through 1.21.1, 1.21.11, 26.1, 26.1.1, and 26.1.2 NeoForge to 26.2 NeoForge (`0.6.14a.2`).
+Target: Minecraft 26.2, NeoForge 26.2.0.95, Java 25, Gradle 9.2.1, ModDevGradle 2.0.149 (vanilla unobfuscated — no Parchment).
+
+## 26.1.2 → 26.2 Migration Summary
+- **Coordinates & Metadata**: Updated `minecraft_version=26.2`, `neo_version=26.2.0.95`, `mod_file_name=PassiveSkillTree-26.2-NeoForge`, `neoforge.mods.toml` (`neoforge [26.2.0,)`, `minecraft [26.2]`, `curios [16.0,)`, `attributefix [26.2,)`, `jei [30.0,)`, `easymagic [26.2,)`). Updated Modrinth coordinates (`curios` `16.0.0+26.2`, `attributefix` `26.2.0.1`, `prickle` `26.2.0.3`, `jei` `30.48.0.244`, `easy-magic` `26.2.0`, `puzzles-lib` `26.2.5`). `pack.mcmeta` (`pack_format: 15`) verified clean against MC 26.2 (`version.json` resource 88.0 / data 107.1).
+- **Apothic Attributes Compat Disabled**: No 26.2 release of `apothic-attributes` or `placebo` exists. Removed `apothic_attributes` / `placebo` from `gradle.properties`, `build.gradle`, and `neoforge.mods.toml`; deleted `SkillModifierSource.java` and `SkillModifierSourceType.java`; replaced `AttributesLibCompatibility` with a no-op stub and removed client-setup registration in `SkillTreeMod`.
+- **GUI Reorganization (`Minecraft#screen` / `setScreen` → `Minecraft#gui`)**:
+  - Migrated `minecraft.screen` → `minecraft.gui.screen()` and `minecraft.setScreen(...)` → `minecraft.gui.setScreen(...)` in `ClientMessageHandler`, `PSTClientCommands`, `PSTKeybinds`, `SkillTreeEditorScreen`, and `SkillTreeScreen`.
+- **Core, Entity, Event, Potion & DataGen APIs**:
+  - `EntityType.PLAYER` / `EntityType.ENDER_DRAGON` moved to `net.minecraft.world.entity.EntityTypes` → updated `PSTAttributes`, `ModEvents`, and `AllAttributesBonus`.
+  - `PlayerInteractEvent.EntityInteractSpecific` removed/merged into `EntityInteract` in NeoForge 26.2 → removed the duplicate handler in `SkillBonusHandler` (`EntityInteract` handler retained).
+  - `MobEffect#isInstantenous()` typo fixed to `isInstantaneous()` → updated `PotionHelper`.
+  - `ItemTagsProvider` now extends `TagsProvider<Item>` keyed by `ResourceKey<Item>` → updated `PSTItemTagsProvider` helpers to pass `ResourceKey<Item>`.
+- **Mixins**:
+  - `LivingEntity#blockUsingItem` now takes `(ServerLevel, LivingEntity, DamageSource, float)` → updated `LivingEntityAccessor#invokeBlockUsingItem` and caller in `AttributeEvents`.
+  - All 30 mixins/accessors (27 common/server + 3 client) and `ModEnchantmentMenuMixin` (against `easy-magic-53T0C4GG.jar`) audited via `javap` against 26.2 jars; all targets match.
+- **Verification**:
+  - `./gradlew build`: exit 0 (`build/libs/PassiveSkillTree-26.2-NeoForge-0.6.14a.2.jar`, 2,190,096 B); 0 errors, only the 4 pre-existing deprecation warnings.
+  - `./gradlew runServer`: NeoForge `26.2.0.95` for MC `26.2`, `Done (4.923s)!`, 1635 recipes, 1709 advancements, 31 gem types, 588 passive skills, 1 skill tree, 12 curio slots, 1 curio entity, zero ERROR/FATAL/Exception lines in `run/logs/latest.log` (only expected skipped `ModEnchantmentMenuMixin` WARN when EasyMagic is absent). Not tested in `runClient` or in-game.
 
 ## 26.1.1 → 26.1.2 Migration Summary
 - **Coordinates & Metadata**: Updated `minecraft_version=26.1.2`, `neo_version=26.1.2.130`, `mod_file_name=PassiveSkillTree-26.1.2-NeoForge`, `neoforge.mods.toml` (`neoforge [26.1.2,)`, `minecraft [26.1.2]`, added optional `apothic_attributes [3.0,)`). Added `compileOnly` dependencies for `apothic-attributes` (`lLLTcZXk`, `26.1.2-3.1.0`) and `placebo` (`c4uzJQYp`, `26.1.2-10.0.2`).

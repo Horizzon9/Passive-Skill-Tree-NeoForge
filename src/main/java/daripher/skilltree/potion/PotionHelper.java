@@ -43,7 +43,7 @@ public class PotionHelper {
         .forEach(
             effect -> {
               int duration =
-                  effect.getEffect().value().isInstantenous()
+                  effect.getEffect().value().isInstantaneous()
                       ? effect.getDuration()
                       : (int) (effect.getDuration() * durationMultiplier);
               int amplifier = effect.getAmplifier() + amplifierBonus;

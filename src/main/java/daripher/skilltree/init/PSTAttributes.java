@@ -5,7 +5,7 @@ import java.util.Collection;
 import java.util.Objects;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.RangedAttribute;
 import net.minecraft.world.entity.ai.attributes.DefaultAttributes;
@@ -37,11 +37,11 @@ public class PSTAttributes {
   @SubscribeEvent
   public static void attachAttributes(EntityAttributeModificationEvent event) {
     REGISTRY.getEntries().stream()
-        .forEach(attribute -> event.add(EntityType.PLAYER, attribute));
+        .forEach(attribute -> event.add(EntityTypes.PLAYER, attribute));
   }
 
   public static Collection<Attribute> attributeList() {
-    AttributeSupplier supplier = DefaultAttributes.getSupplier(EntityType.PLAYER);
+    AttributeSupplier supplier = DefaultAttributes.getSupplier(EntityTypes.PLAYER);
     return BuiltInRegistries.ATTRIBUTE.listElements()
         .filter(supplier::hasAttribute)
         .map(Holder::value)

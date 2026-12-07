@@ -67,8 +67,6 @@ dependencies {
     compileOnly "maven.modrinth:curios:${curios_version}"
     compileOnly "maven.modrinth:jei:${jei_version}"
     compileOnly "maven.modrinth:easy-magic:${easymagic_version}"
-    compileOnly "maven.modrinth:apothic-attributes:${apothic_attributes_version}"
-    compileOnly "maven.modrinth:placebo:${placebo_version}"
     runtimeOnly "maven.modrinth:curios:${curios_version}"
     runtimeOnly "maven.modrinth:attributefix:${attributefix_version}"
     runtimeOnly "maven.modrinth:prickle:${prickle_version}"

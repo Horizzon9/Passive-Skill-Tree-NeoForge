@@ -48,7 +48,7 @@ public class PSTClientCommands {
       return;
     }
     if (tree_to_display != null) {
-      Minecraft.getInstance().setScreen(new SkillTreeEditorScreen(tree_to_display));
+      Minecraft.getInstance().gui.setScreen(new SkillTreeEditorScreen(tree_to_display));
       tree_to_display = null;
     }
   }

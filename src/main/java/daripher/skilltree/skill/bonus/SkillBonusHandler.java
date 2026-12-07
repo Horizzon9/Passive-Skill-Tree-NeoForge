@@ -529,11 +529,6 @@ public class SkillBonusHandler {
     cancelForbiddenItemUsage(event);
   }
 
-  @SubscribeEvent
-  public static void applyCantUseItemBonus(PlayerInteractEvent.EntityInteractSpecific event) {
-    cancelForbiddenItemUsage(event);
-  }
-
   private static void cancelForbiddenItemUsage(PlayerInteractEvent event) {
     for (CantUseItemBonus bonus : getSkillBonuses(event.getEntity(), CantUseItemBonus.class)) {
       if (bonus.getItemCondition().met(event.getItemStack())) {
