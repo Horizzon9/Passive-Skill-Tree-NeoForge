@@ -1,5 +1,6 @@
 package daripher.skilltree.client.init;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import daripher.skilltree.SkillTreeMod;
 import daripher.skilltree.client.screen.SkillTreeScreen;
 import net.minecraft.client.KeyMapping;
@@ -10,7 +11,6 @@ import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import org.lwjgl.glfw.GLFW;
 
 @EventBusSubscriber(modid = SkillTreeMod.MOD_ID, value = Dist.CLIENT)
 public class PSTKeybinds {
@@ -18,7 +18,7 @@ public class PSTKeybinds {
       new KeyMapping.Category(
           Identifier.fromNamespaceAndPath(SkillTreeMod.MOD_ID, SkillTreeMod.MOD_ID));
   private static final KeyMapping SKILL_TREE_KEY =
-      new KeyMapping("key.display_skill_tree", GLFW.GLFW_KEY_O, CATEGORY);
+      new KeyMapping("key.display_skill_tree", InputConstants.KEY_O, CATEGORY);
 
   @SubscribeEvent
   public static void registerKeybinds(RegisterKeyMappingsEvent event) {
@@ -32,7 +32,7 @@ public class PSTKeybinds {
     public static void keyPressed(InputEvent.Key event) {
       Minecraft minecraft = Minecraft.getInstance();
       if (minecraft.player == null || minecraft.gui.screen() != null) return;
-      if (event.getKey() == SKILL_TREE_KEY.getKey().getValue()) {
+      if (event.getAction() == InputConstants.PRESS && SKILL_TREE_KEY.matches(event.getKeyEvent())) {
         minecraft.gui.setScreen(
             new SkillTreeScreen(Identifier.fromNamespaceAndPath(SkillTreeMod.MOD_ID, "main_tree")));
       }

@@ -15,7 +15,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "skilltree:fiery_quiver"
+        "recipes": "skilltree:fiery_quiver"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

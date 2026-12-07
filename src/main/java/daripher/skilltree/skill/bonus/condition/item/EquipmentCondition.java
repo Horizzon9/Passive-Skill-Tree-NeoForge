@@ -101,7 +101,7 @@ public class EquipmentCondition implements ItemCondition {
   }
 
   public static boolean isShovel(ItemStack stack) {
-    return stack.getItem() instanceof ShovelItem || stack.is(ItemTags.SHOVELS);
+    return stack.is(ItemTags.SHOVELS);
   }
 
   public static boolean isShield(ItemStack stack) {
@@ -125,7 +125,7 @@ public class EquipmentCondition implements ItemCondition {
   }
 
   public static boolean isHoe(ItemStack stack) {
-    return stack.getItem() instanceof HoeItem || stack.is(ItemTags.HOES);
+    return stack.is(ItemTags.HOES);
   }
 
   public static boolean isBow(ItemStack stack) {
@@ -139,7 +139,7 @@ public class EquipmentCondition implements ItemCondition {
   }
 
   public static boolean isAxe(ItemStack stack) {
-    return stack.getItem() instanceof AxeItem || stack.is(ItemTags.AXES);
+    return stack.is(ItemTags.AXES);
   }
 
   public static boolean isArmor(ItemStack stack) {

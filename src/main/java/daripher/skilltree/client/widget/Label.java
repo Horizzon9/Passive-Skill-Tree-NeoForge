@@ -55,12 +55,12 @@ public class Label extends AbstractWidget {
           height,
           256,
           256);
-      int textColor = ARGB.color(Mth.ceil(alpha * 255F), getFGColor());
+      int textColor = ARGB.color(Mth.ceil(alpha * 255F), getLabelTextColor());
       graphics.centeredText(
           font, getMessage(), getX() + width / 2, getY() + (height - 8) / 2, textColor);
     } else {
       graphics.text(
-          font, getMessage(), getX(), getY() + 3, ScreenHelper.adjustColor(getFGColor()));
+          font, getMessage(), getX(), getY() + 3, ScreenHelper.adjustColor(getLabelTextColor()));
     }
   }
 

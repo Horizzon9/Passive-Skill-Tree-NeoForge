@@ -13,9 +13,9 @@ import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
+import com.mojang.blaze3d.platform.InputConstants;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import org.lwjgl.glfw.GLFW;
 
 public class SkillSelector extends AbstractWidget {
   private static final int SELECTION_COLOR = 0xEE95EB34;
@@ -80,7 +80,7 @@ public class SkillSelector extends AbstractWidget {
   public boolean mouseClicked(@NotNull MouseButtonEvent event, boolean doubleClick) {
     double mouseX = event.x();
     double mouseY = event.y();
-    if (event.button() != GLFW.GLFW_MOUSE_BUTTON_LEFT) {
+    if (event.button() != InputConstants.MOUSE_BUTTON_LEFT) {
       return false;
     }
     if (editor.getArea().contains(mouseX, mouseY)) {

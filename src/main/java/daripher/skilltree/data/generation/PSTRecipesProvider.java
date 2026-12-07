@@ -4,11 +4,10 @@ import daripher.skilltree.SkillTreeMod;
 import daripher.skilltree.init.PSTItems;
 import daripher.skilltree.init.PSTTags;
 import java.util.Objects;
-import java.util.concurrent.CompletableFuture;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.advancements.Advancement;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.*;
+import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
@@ -18,28 +17,12 @@ import net.minecraft.world.item.crafting.Recipe;
 import net.neoforged.neoforge.common.Tags;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.neoforged.neoforge.registries.DeferredHolder;
-import org.jetbrains.annotations.NotNull;
 
 public class PSTRecipesProvider extends RecipeProvider {
-  protected PSTRecipesProvider(HolderLookup.Provider registries, RecipeOutput output) {
-    super(registries, output);
-  }
-
-  public static class Runner extends RecipeProvider.Runner {
-    public Runner(PackOutput packOutput, CompletableFuture<HolderLookup.Provider> registries) {
-      super(packOutput, registries);
-    }
-
-    @Override
-    protected @NotNull RecipeProvider createRecipeProvider(
-        HolderLookup.@NotNull Provider registries, @NotNull RecipeOutput output) {
-      return new PSTRecipesProvider(registries, output);
-    }
-
-    @Override
-    public @NotNull String getName() {
-      return "Skill Tree Recipes";
-    }
+  public PSTRecipesProvider(
+      BootstrapContext<Recipe<?>> recipeOutput,
+      BootstrapContext<Advancement> advancementOutput) {
+    super(recipeOutput, advancementOutput);
   }
 
   @Override

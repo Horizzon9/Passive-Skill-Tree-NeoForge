@@ -6,25 +6,25 @@ import daripher.skilltree.data.generation.PSTGemTypesProvider;
 import daripher.skilltree.item.gem.GemType;
 import daripher.skilltree.item.gem.loot.GemLootPoolEntry;
 import java.util.Map;
-import java.util.function.BiConsumer;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.loot.LootTableSubProvider;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.LootTable;
-import org.jetbrains.annotations.NotNull;
 
 public class PSTBlockLoot implements LootTableSubProvider {
   private final Map<ResourceKey<LootTable>, LootTable.Builder> lootTables = Maps.newHashMap();
+  private final LootTableSubProvider.Context output;
   private final PSTGemTypesProvider gemTypesProvider;
 
-  public PSTBlockLoot(PSTGemTypesProvider gemTypesProvider) {
+  public PSTBlockLoot(LootTableSubProvider.Context output, PSTGemTypesProvider gemTypesProvider) {
+    this.output = output;
     this.gemTypesProvider = gemTypesProvider;
   }
 
   @Override
-  public void generate(@NotNull BiConsumer<ResourceKey<LootTable>, LootTable.Builder> consumer) {
+  public void run() {
     lootTables.put(
         ResourceKey.create(
             Registries.LOOT_TABLE,
@@ -35,7 +35,7 @@ public class PSTBlockLoot implements LootTableSubProvider {
             Registries.LOOT_TABLE,
             Identifier.fromNamespaceAndPath(SkillTreeMod.MOD_ID, "apotheosis_gems")),
         apotheosisGemsLootTable());
-    lootTables.forEach(consumer);
+    lootTables.forEach(output::accept);
   }
 
   protected LootTable.Builder gemsLootTable() {

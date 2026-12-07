@@ -15,7 +15,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "skilltree:scholar_necklace"
+        "recipes": "skilltree:scholar_necklace"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

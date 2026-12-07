@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "skilltree:copper_ring"
+        "recipes": "skilltree:copper_ring"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

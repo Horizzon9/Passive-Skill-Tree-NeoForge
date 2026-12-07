@@ -29,6 +29,7 @@ import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.RenderPipelines;
@@ -224,16 +225,18 @@ public class SkillTreeScreen extends Screen {
     int button = event.button();
     Optional<GuiEventListener> widget = getWidgetAt(mouseX, mouseY);
     if (widget.isPresent()) {
+      textFields().filter(tf -> tf != widget.get()).forEach(tf -> tf.setFocused(false));
       widget.get().setFocused(true);
       return widget.get().mouseClicked(event, doubleClick);
     }
+    textFields().forEach(tf -> tf.setFocused(false));
     SkillButton skill = getSkillAt(mouseX, mouseY);
     if (skill == null) return false;
-    if (button == 0) {
+    if (button == InputConstants.MOUSE_BUTTON_LEFT) {
       playButtonSound();
       skillButtonPressed(skill);
       return true;
-    } else if (button == 1) {
+    } else if (button == InputConstants.MOUSE_BUTTON_RIGHT) {
       ClientConfig.toggleFavoriteSkill(skill.skill);
       playButtonSound();
       return true;
@@ -561,7 +564,8 @@ public class SkillTreeScreen extends Screen {
   public boolean mouseDragged(
       @NotNull MouseButtonEvent event, double dragAmountX, double dragAmountY) {
     int mouseButton = event.button();
-    if (mouseButton != 0 && mouseButton != 2) return false;
+    if (mouseButton != InputConstants.MOUSE_BUTTON_LEFT
+        && mouseButton != InputConstants.MOUSE_BUTTON_MIDDLE) return false;
     scrollX += dragAmountX;
     scrollY += dragAmountY;
     clampScroll();

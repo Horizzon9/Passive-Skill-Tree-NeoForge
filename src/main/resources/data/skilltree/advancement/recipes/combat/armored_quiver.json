@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "skilltree:armored_quiver"
+        "recipes": "skilltree:armored_quiver"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

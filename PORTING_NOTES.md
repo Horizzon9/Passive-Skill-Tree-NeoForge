@@ -1,8 +1,32 @@
-# PORTING NOTES — Passive Skill Tree 1.20.1 Forge → 26.2 NeoForge
+# PORTING NOTES — Passive Skill Tree 1.20.1 Forge → 26.3 NeoForge
 
 Unofficial port. Original mod by Daripher (GPL): https://github.com/Daripher/Passive-Skill-Tree
-Source reference: original v0.6.14a sources (exact match for `PassiveSkillTree-1.20.1-BETA-0.6.14a-all.jar`), ported through 1.21.1, 1.21.11, 26.1, 26.1.1, and 26.1.2 NeoForge to 26.2 NeoForge (`0.6.14a.2`).
-Target: Minecraft 26.2, NeoForge 26.2.0.95, Java 25, Gradle 9.2.1, ModDevGradle 2.0.149 (vanilla unobfuscated — no Parchment).
+Source reference: original v0.6.14a sources (exact match for `PassiveSkillTree-1.20.1-BETA-0.6.14a-all.jar`), ported through 1.21.1, 1.21.11, 26.1, 26.1.1, 26.1.2, and 26.2 NeoForge to 26.3 NeoForge (`0.6.14a.2`).
+Target: Minecraft 26.3, NeoForge 26.3.0.119, Java 25, Gradle 9.2.1, ModDevGradle 2.0.149 (vanilla unobfuscated — no Parchment).
+
+## 26.2 → 26.3 Migration Summary
+- **Coordinates & Metadata**: Updated `minecraft_version=26.3`, `neo_version=26.3.0.119`, `mod_file_name=PassiveSkillTree-26.3-NeoForge`, `neoforge.mods.toml` (`neoforge [26.3.0,)`, `minecraft [26.3]`, `curios [17.0,)`, `attributefix [26.3,)`, `jei [31.0,)`, `easymagic [26.3,)`). Updated Modrinth coordinates (`curios` `bSnCUKKF` / `17.0.2+26.3`, `attributefix` `FY3iBTbW` / `26.3.0.1`, `prickle` `DeR1vFsN` / `26.3.0.2`, `jei` `Hod891eG` / `31.24.0.132`, `easy-magic` `yR6ULA9W` / `26.3.1`, `puzzles-lib` `CgGKiu2a` / `26.3.19`). `pack.mcmeta` (`pack_format: 15`) verified clean against MC 26.3 (`version.json` resource `97.1` / data `121.0`). Apothic Attributes remains disabled (no 26.3 release).
+- **LWJGL GLFW → SDL Input & Text Focus Migration**:
+  - Removed all `org.lwjgl.glfw.GLFW` imports and migrated all 7 files to 26.3 SDL-backed `InputConstants`: `PSTKeybinds` (`InputConstants.KEY_O`, `InputConstants.PRESS` + `KeyMapping#matches(KeyEvent)`), `SkillTreeEditorScreen` (`InputConstants.KEY_ESCAPE`, `InputConstants.KEY_N`), `SelectionList` (`InputConstants.KEY_BACKSPACE`, `InputConstants.KEY_ESCAPE`), `TextField` (`InputConstants.KEY_TAB`), `SkillSelector` (`InputConstants.MOUSE_BUTTON_LEFT`), `SkillTreeEditor` (`InputConstants.KEY_ESCAPE`), and `ScrollableZoomableWidgetGroup` (`InputConstants.MOUSE_BUTTON_MIDDLE`).
+  - Migrated hardcoded GLFW mouse button integers (`0`/`1`/`2` → SDL `1`/`3`/`2`) to `InputConstants.MOUSE_BUTTON_LEFT/RIGHT/MIDDLE` in `SkillTreeScreen` and `SkillDragger`.
+  - Verified vanilla `EditBox#setFocused` (`TextField`) and `MultiLineEditBox#setFocused` (`TextArea`) invoke `Minecraft#onTextInputFocusChange` for SDL text input; added `Minecraft.getInstance().onTextInputFocusChange(this, focused)` in `SelectionList#setFocused` (live search typing) and unfocused text fields when clicking outside widgets in `SkillTreeScreen`.
+  - `AbstractWidget#getFGColor()` → `getLabelTextColor()` in `Button` and `Label`.
+- **Core, Config, Curios 17.x, Loot, Datapack & DataGen APIs**:
+  - FML 12 (`ModConfig.Type.COMMON` removed) → `ModConfig.Type.LOCAL` in `SkillTreeMod`; guarded `ModConfigEvent.Unloading` in `Config`.
+  - Curios `17.0.2+26.3`: `ICuriosItemHandler#getEquippedCurios()` returns NeoForge `ResourceHandler<ItemResource>` → migrated `PlayerHelper#getCurios` to `inv.size()`, `inv.getResource(i)`, `inv.getAmountAsInt(i)`, and `ItemResource#toStack(int)`.
+  - `ShovelItem`/`HoeItem`/`AxeItem` removed in 26.3 → `EquipmentCondition` now relies on `ItemTags.SHOVELS`/`HOES`/`AXES`.
+  - `LootPoolSingletonContainer` split into `SingleEntryContainerBase`/`UniformContainerBase` → migrated `GemLootPoolEntry` (`uniformFields`, `Optional<Holder<LootItemCondition>>`, `Optional<Holder<LootItemFunction>>`, `UniformContainerBase.Builder`, `getCondition()`, `getModifier()`).
+  - Reloadable registry datagen overhaul: migrated `PSTBlockLoot` (`LootTableSubProvider.Context` + `run()`), `PSTLootTablesProvider` (`SingleRegistryBootstrap`), `PSTRecipesProvider` (`BootstrapContext<Recipe<?>>`, `BootstrapContext<Advancement>`, `RecipeProvider.asBootstrap`), and `PSTDataGenerator` (`event.getDefaultPackGenerator().createReloadableRegistryObjects(...)`).
+  - Recipe advancements: MC 26.3 `minecraft:recipe_unlocked` trigger renamed `"recipe"` → `"recipes"` → migrated all 21 recipe advancement JSONs under `data/skilltree/advancement/recipes/`.
+- **Mixins (Full 30-mixin + `ModEnchantmentMenuMixin` bytecode audit against 26.3 jars)**:
+  - `BrewingStandBlockEntity#doBrew` changed to `(ServerLevel, BlockPos, BrewingStandBlockEntity)V` (datapack brewing recipes) → updated `BrewingStandBlockEntityMixin`.
+  - `LivingEntity#blockUsingItem` added 5th `boolean fullyBlocked` parameter → updated `LivingEntityAccessor` and `AttributeEvents#applyBlockingBonus` (passes `true`).
+  - `ItemStack#addToTooltip` split into 5-arg delegator + 6-arg `TooltipProvider.Getter` overload → updated `ItemStackMixin#applyPotionTooltipBonuses` to `@ModifyExpressionValue` targeting `TooltipProvider$Getter#get(Object)TooltipProvider` on the 6-arg overload.
+  - All other 27 mixins/accessors and `ModEnchantmentMenuMixin` (against `easy-magic-yR6ULA9W.jar`) verified matching 26.3 bytecode.
+- **Verification**:
+  - `./gradlew build`: exit 0 (`build/libs/PassiveSkillTree-26.3-NeoForge-0.6.14a.2.jar`); 0 errors, only 12 deprecation warnings.
+  - `./gradlew runServer`: NeoForge `26.3.0.119` for MC `26.3`, `Done (2.520s)!`, 1887 advancements, 31 gem types, 588 passive skills, 1 skill tree, 12 curio slots, 1 curio entity, zero ERROR/FATAL/Exception lines (only expected skipped `ModEnchantmentMenuMixin` WARN when EasyMagic is absent).
+  - `./gradlew runClient`: clean startup to title screen (LWJGL `3.4.3+4`, SDL video driver `windows`, OpenGL 3.3.0 on RX 560, all 12 texture atlases including `items.png-atlas` built, zero mod/resource/mixin ERROR/FATAL/Exception/Missing/Couldn't lines; only harmless FML early-display `SDL_Init` timing note and expected skipped `ModEnchantmentMenuMixin` WARN). Not tested interactively in-game or with JEI/EasyMagic loaded at runtime.
 
 ## 26.1.2 → 26.2 Migration Summary
 - **Coordinates & Metadata**: Updated `minecraft_version=26.2`, `neo_version=26.2.0.95`, `mod_file_name=PassiveSkillTree-26.2-NeoForge`, `neoforge.mods.toml` (`neoforge [26.2.0,)`, `minecraft [26.2]`, `curios [16.0,)`, `attributefix [26.2,)`, `jei [30.0,)`, `easymagic [26.2,)`). Updated Modrinth coordinates (`curios` `16.0.0+26.2`, `attributefix` `26.2.0.1`, `prickle` `26.2.0.3`, `jei` `30.48.0.244`, `easy-magic` `26.2.0`, `puzzles-lib` `26.2.5`). `pack.mcmeta` (`pack_format: 15`) verified clean against MC 26.2 (`version.json` resource 88.0 / data 107.1).

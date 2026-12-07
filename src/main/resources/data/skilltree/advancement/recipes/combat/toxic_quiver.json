@@ -15,7 +15,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "skilltree:toxic_quiver"
+        "recipes": "skilltree:toxic_quiver"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

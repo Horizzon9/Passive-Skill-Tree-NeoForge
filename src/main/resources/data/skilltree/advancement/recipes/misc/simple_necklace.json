@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "skilltree:simple_necklace"
+        "recipes": "skilltree:simple_necklace"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

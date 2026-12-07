@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "skilltree:diamond_quiver"
+        "recipes": "skilltree:diamond_quiver"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

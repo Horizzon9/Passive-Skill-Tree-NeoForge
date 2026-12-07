@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "skilltree:iron_ring"
+        "recipes": "skilltree:iron_ring"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

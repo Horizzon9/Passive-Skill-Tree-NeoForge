@@ -15,7 +15,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "skilltree:silent_quiver"
+        "recipes": "skilltree:silent_quiver"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

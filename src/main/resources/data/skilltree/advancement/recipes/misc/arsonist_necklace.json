@@ -15,7 +15,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "skilltree:arsonist_necklace"
+        "recipes": "skilltree:arsonist_necklace"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

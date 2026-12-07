@@ -3,7 +3,7 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "skilltree:fisherman_necklace"
+        "recipes": "skilltree:fisherman_necklace"
       },
       "trigger": "minecraft:recipe_unlocked"
     },

@@ -22,6 +22,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.server.level.ServerLevel;
 import net.neoforged.neoforge.common.ItemAbilities;
 import net.neoforged.neoforge.event.EventHooks;
+import net.neoforged.neoforge.transfer.item.ItemResource;
 import org.jetbrains.annotations.NotNull;
 import top.theillusivec4.curios.api.CuriosApi;
 import top.theillusivec4.curios.api.type.capability.ICuriosItemHandler;
@@ -99,8 +100,11 @@ public class PlayerHelper {
         .map(ICuriosItemHandler::getEquippedCurios)
         .ifPresent(
             inv -> {
-              for (int i = 0; i < inv.getSlots(); i++) {
-                curios.add(inv.getStackInSlot(i));
+              for (int i = 0; i < inv.size(); i++) {
+                ItemResource resource = inv.getResource(i);
+                int amount = inv.getAmountAsInt(i);
+                curios.add(
+                    resource.isEmpty() || amount <= 0 ? ItemStack.EMPTY : resource.toStack(amount));
               }
             });
     return curios.stream();

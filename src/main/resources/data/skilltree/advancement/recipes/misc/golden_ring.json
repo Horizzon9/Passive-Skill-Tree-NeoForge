@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "skilltree:golden_ring"
+        "recipes": "skilltree:golden_ring"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -15,7 +15,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "skilltree:traveler_necklace"
+        "recipes": "skilltree:traveler_necklace"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -10,5 +10,9 @@ import org.spongepowered.asm.mixin.gen.Invoker;
 public interface LivingEntityAccessor {
   @Invoker("blockUsingItem")
   void invokeBlockUsingItem(
-      ServerLevel level, LivingEntity attacker, DamageSource source, float damage);
+      ServerLevel level,
+      LivingEntity attacker,
+      DamageSource source,
+      float damage,
+      boolean fullyBlocked);
 }

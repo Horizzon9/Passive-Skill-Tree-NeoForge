@@ -15,7 +15,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "skilltree:assassin_necklace"
+        "recipes": "skilltree:assassin_necklace"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

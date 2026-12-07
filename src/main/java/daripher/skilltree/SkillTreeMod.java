@@ -35,7 +35,7 @@ public class SkillTreeMod {
     PSTEventListeners.REGISTRY.register(modEventBus);
     PSTAttachments.REGISTRY.register(modEventBus);
     PSTComponents.REGISTRY.register(modEventBus);
-    modContainer.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
+    modContainer.registerConfig(ModConfig.Type.LOCAL, Config.SPEC);
     modContainer.registerConfig(ModConfig.Type.CLIENT, ClientConfig.SPEC);
     addCompatibilities();
   }
@@ -58,6 +58,6 @@ public class SkillTreeMod {
   protected void addCompatibilities() {
     if (isModLoaded("apotheosis")) ApotheosisCompatibility.INSTANCE.register();
     if (isModLoaded("tetra")) TetraCompatibility.INSTANCE.register();
-    // Apothic Attributes has no 26.2 release; AttributesLibCompatibility is a no-op stub.
+    // Apothic Attributes has no 26.3 release; AttributesLibCompatibility is a no-op stub.
   }
 }

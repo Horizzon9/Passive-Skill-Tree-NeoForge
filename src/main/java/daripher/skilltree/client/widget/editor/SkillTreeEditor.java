@@ -35,9 +35,9 @@ import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.core.registries.BuiltInRegistries;
+import com.mojang.blaze3d.platform.InputConstants;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import org.lwjgl.glfw.GLFW;
 
 public class SkillTreeEditor extends WidgetGroup<AbstractWidget> {
   private final SkillButtons skillButtons;
@@ -75,7 +75,7 @@ public class SkillTreeEditor extends WidgetGroup<AbstractWidget> {
 
   @Override
   public boolean keyPressed(@NotNull KeyEvent event) {
-    if (event.key() != GLFW.GLFW_KEY_ESCAPE) {
+    if (event.key() != InputConstants.KEY_ESCAPE) {
       return super.keyPressed(event);
     }
     if (selectedMenu.previousMenu != null) {

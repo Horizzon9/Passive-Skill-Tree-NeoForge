@@ -62,7 +62,7 @@ public class Button extends net.minecraft.client.gui.components.Button {
   protected void renderText(@NotNull GuiGraphicsExtractor graphics) {
     Minecraft minecraft = Minecraft.getInstance();
     Font font = minecraft.font;
-    int textColor = ARGB.color(Mth.ceil(alpha * 255F), getFGColor());
+    int textColor = ARGB.color(Mth.ceil(alpha * 255F), getLabelTextColor());
     graphics.centeredText(
         font, getMessage(), getX() + width / 2, getY() + (height - 8) / 2, textColor);
   }

@@ -16,8 +16,8 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
+import com.mojang.blaze3d.platform.InputConstants;
 import org.jetbrains.annotations.NotNull;
-import org.lwjgl.glfw.GLFW;
 
 public class SkillTreeEditorScreen extends Screen {
   private final PassiveSkillTree skillTree;
@@ -179,18 +179,18 @@ public class SkillTreeEditorScreen extends Screen {
   public boolean keyPressed(@NotNull KeyEvent event) {
     int keyCode = event.key();
     if (editorWidgets.keyPressed(event)) {
-      if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
+      if (keyCode == InputConstants.KEY_ESCAPE) {
         shouldCloseOnEsc = false;
       }
       return true;
     }
-    if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
+    if (keyCode == InputConstants.KEY_ESCAPE) {
       if (shouldCloseOnEsc()) {
         onClose();
         return true;
       }
     }
-    if (keyCode == GLFW.GLFW_KEY_N && event.hasControlDown()) {
+    if (keyCode == InputConstants.KEY_N && event.hasControlDown()) {
       createBlankSkill();
       rebuildWidgets();
       return true;

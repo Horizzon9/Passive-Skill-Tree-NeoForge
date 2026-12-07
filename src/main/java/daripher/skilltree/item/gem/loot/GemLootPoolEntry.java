@@ -7,18 +7,20 @@ import daripher.skilltree.compat.apotheosis.ApotheosisCompatibility;
 import daripher.skilltree.data.reloader.GemTypesReloader;
 import daripher.skilltree.item.gem.GemItem;
 import daripher.skilltree.item.gem.GemType;
-import java.util.List;
+import java.util.Optional;
 import java.util.function.Consumer;
+import net.minecraft.core.Holder;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.entries.LootPoolEntryContainer;
-import net.minecraft.world.level.storage.loot.entries.LootPoolSingletonContainer;
+import net.minecraft.world.level.storage.loot.entries.SingleEntryContainerBase;
+import net.minecraft.world.level.storage.loot.entries.UniformContainerBase;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import org.jetbrains.annotations.NotNull;
 
-public class GemLootPoolEntry extends LootPoolSingletonContainer {
+public class GemLootPoolEntry extends SingleEntryContainerBase {
   public static final MapCodec<GemLootPoolEntry> CODEC =
       RecordCodecBuilder.mapCodec(
           instance ->
@@ -27,7 +29,7 @@ public class GemLootPoolEntry extends LootPoolSingletonContainer {
                       Identifier.CODEC
                           .fieldOf("gem")
                           .forGetter(entry -> entry.gemTypeId))
-                  .and(singletonFields(instance))
+                  .and(uniformFields(instance))
                   .apply(instance, GemLootPoolEntry::new));
   private final Identifier gemTypeId;
 
@@ -35,9 +37,9 @@ public class GemLootPoolEntry extends LootPoolSingletonContainer {
       Identifier gemTypeId,
       int weight,
       int quality,
-      List<LootItemCondition> conditions,
-      List<LootItemFunction> functions) {
-    super(weight, quality, conditions, functions);
+      Optional<Holder<LootItemCondition>> condition,
+      Optional<Holder<LootItemFunction>> modifier) {
+    super(weight, quality, condition, modifier);
     this.gemTypeId = gemTypeId;
   }
 
@@ -57,7 +59,7 @@ public class GemLootPoolEntry extends LootPoolSingletonContainer {
     return CODEC;
   }
 
-  public static class Builder extends LootPoolSingletonContainer.Builder<GemLootPoolEntry.Builder> {
+  public static class Builder extends UniformContainerBase.Builder<GemLootPoolEntry.Builder> {
     private final Identifier gemTypeId;
 
     public Builder(Identifier gemTypeId) {
@@ -75,8 +77,8 @@ public class GemLootPoolEntry extends LootPoolSingletonContainer {
           gemTypeId,
           GemLootHandler.getGemLootWeight(gemTypeId),
           GemLootHandler.getGemLootQuality(gemTypeId),
-          getConditions(),
-          getFunctions());
+          getCondition(),
+          getModifier());
     }
   }
 }

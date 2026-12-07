@@ -1,5 +1,6 @@
 package daripher.skilltree.client.widget.editor;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import daripher.skilltree.skill.PassiveSkill;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -22,7 +23,9 @@ public class SkillDragger extends AbstractWidget {
 
   @Override
   public boolean mouseDragged(@NotNull MouseButtonEvent event, double dragX, double dragY) {
-    if (event.button() == 0 && event.hasControlDown() && !editor.getSelectedSkills().isEmpty()) {
+    if (event.button() == InputConstants.MOUSE_BUTTON_LEFT
+        && event.hasControlDown()
+        && !editor.getSelectedSkills().isEmpty()) {
       dragSelectedSkills((float) dragX / editor.getZoom(), (float) dragY / editor.getZoom());
       return true;
     }

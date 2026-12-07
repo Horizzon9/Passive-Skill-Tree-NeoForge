@@ -5,8 +5,8 @@ import javax.annotation.Nullable;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.input.MouseButtonEvent;
+import com.mojang.blaze3d.platform.InputConstants;
 import org.jetbrains.annotations.NotNull;
-import org.lwjgl.glfw.GLFW;
 
 public class ScrollableZoomableWidgetGroup<T extends AbstractWidget> extends WidgetGroup<T> {
   protected float scrollSpeedX;
@@ -44,7 +44,7 @@ public class ScrollableZoomableWidgetGroup<T extends AbstractWidget> extends Wid
 
   @Override
   public boolean mouseDragged(@NotNull MouseButtonEvent event, double dragX, double dragY) {
-    if (event.button() != GLFW.GLFW_MOUSE_BUTTON_MIDDLE) return false;
+    if (event.button() != InputConstants.MOUSE_BUTTON_MIDDLE) return false;
     if (maxScrollX > 0) scrollSpeedX += (float) (dragX * 0.25f);
     if (maxScrollY > 0) scrollSpeedY += (float) (dragY * 0.25f);
     return super.mouseDragged(event, dragX, dragY);

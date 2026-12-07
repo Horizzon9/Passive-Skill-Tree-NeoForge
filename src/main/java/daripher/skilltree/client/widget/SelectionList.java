@@ -18,8 +18,9 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
+import com.mojang.blaze3d.platform.InputConstants;
+import net.minecraft.client.Minecraft;
 import org.jetbrains.annotations.NotNull;
-import org.lwjgl.glfw.GLFW;
 
 public class SelectionList<T> extends AbstractButton {
   public static final Identifier WIDGETS_TEXTURE =
@@ -192,15 +193,21 @@ public class SelectionList<T> extends AbstractButton {
   }
 
   @Override
+  public void setFocused(boolean focused) {
+    super.setFocused(focused);
+    Minecraft.getInstance().onTextInputFocusChange(this, focused);
+  }
+
+  @Override
   public boolean keyPressed(@NotNull KeyEvent event) {
     int keyCode = event.key();
     if (search.isEmpty()) return false;
-    if (keyCode == GLFW.GLFW_KEY_BACKSPACE) {
+    if (keyCode == InputConstants.KEY_BACKSPACE) {
       search = search.substring(0, search.length() - 1);
       setScrollToSelection();
       return true;
     }
-    if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
+    if (keyCode == InputConstants.KEY_ESCAPE) {
       search = "";
       setScrollToSelection();
       return true;

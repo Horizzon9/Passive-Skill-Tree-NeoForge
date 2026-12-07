@@ -16,10 +16,10 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
+import com.mojang.blaze3d.platform.InputConstants;
 import daripher.skilltree.client.screen.ScreenHelper;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import org.lwjgl.glfw.GLFW;
 
 public class TextField extends EditBox implements TickingWidget {
   public static final int INVALID_TEXT_COLOR = 0xD80000;
@@ -37,7 +37,7 @@ public class TextField extends EditBox implements TickingWidget {
   @Override
   public boolean keyPressed(@NotNull KeyEvent event) {
     EditBoxAccessor accessor = (EditBoxAccessor) this;
-    if (event.key() == GLFW.GLFW_KEY_TAB && accessor.getSuggestion() != null) {
+    if (event.key() == InputConstants.KEY_TAB && accessor.getSuggestion() != null) {
       setValue(getValue() + accessor.getSuggestion());
       setSuggestion(null);
       return true;
