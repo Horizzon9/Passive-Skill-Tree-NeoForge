@@ -1,8 +1,12 @@
-# PORTING NOTES — Passive Skill Tree 1.20.1 Forge → 26.1 NeoForge
+# PORTING NOTES — Passive Skill Tree 1.20.1 Forge → 26.1.1 NeoForge
 
 Unofficial port. Original mod by Daripher (GPL): https://github.com/Daripher/Passive-Skill-Tree
-Source reference: original v0.6.14a sources (exact match for `PassiveSkillTree-1.20.1-BETA-0.6.14a-all.jar`), ported through 1.21.1 and 1.21.11 NeoForge to 26.1 NeoForge (`0.6.14a.2`).
-Target: Minecraft 26.1, NeoForge 26.1.0.19-beta, Java 25, Gradle 9.2.1, ModDevGradle 2.0.149 (vanilla unobfuscated — no Parchment).
+Source reference: original v0.6.14a sources (exact match for `PassiveSkillTree-1.20.1-BETA-0.6.14a-all.jar`), ported through 1.21.1 and 1.21.11 NeoForge to 26.1.1 NeoForge (`0.6.14a.2`; the 26.1 port was carried over to 26.1.1).
+Target: Minecraft 26.1.1, NeoForge 26.1.1.15-beta, Java 25, Gradle 9.2.1, ModDevGradle 2.0.149 (vanilla unobfuscated — no Parchment).
+
+## 26.1 → 26.1.1 (patch update)
+- Only coordinates changed: `minecraft_version=26.1.1`, `neo_version=26.1.1.15-beta`, `mod_file_name=PassiveSkillTree-26.1.1-NeoForge`, `neoforge.mods.toml` (`neoforge [26.1.1,)`, `minecraft [26.1.1]`). No source, mixin or data changes were needed; `pack.mcmeta` unchanged. Dependency jars stay the 26.1.x Modrinth builds (they are tagged for 26.1/26.1.1/26.1.2).
+- **Verification**: `./gradlew build` exit 0 (`build/libs/PassiveSkillTree-26.1.1-NeoForge-0.6.14a.2.jar`); `./gradlew runServer` `Done (12.012s)!` with 588 passive skills, 31 gem types, 1 skill tree, 1565 recipes, no ERROR/FATAL/Exception lines. Only mixin WARN is the expected skipped `ModEnchantmentMenuMixin` (EasyMagic absent). Not tested in `runClient`.
 
 ## 1.21.11 → 26.1 Migration Summary
 - **Build & Toolchain**: Upgraded Gradle wrapper to `9.2.1`, Java toolchain to `25` (with `org.gradle.toolchains.foojay-resolver-convention` `1.0.0`), `minecraft_version=26.1`, `neo_version=26.1.0.19-beta`, removed Parchment block/properties (26.1 ships unobfuscated official names), `skilltree.mixins.json` `compatibilityLevel` → `JAVA_25`, `neoforge.mods.toml` updated for `26.1` (`neoforge [26.1.0,)`, `minecraft [26.1]`, `curios [15.0,)`, `attributefix [26.1,)`, `jei [29.0,)`, `easymagic [26.1,)`).
