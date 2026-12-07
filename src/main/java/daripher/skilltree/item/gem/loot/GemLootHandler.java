@@ -19,7 +19,7 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.Tags;
-import net.neoforged.neoforge.event.level.BlockEvent;
+import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import org.jetbrains.annotations.NotNull;
@@ -27,7 +27,7 @@ import org.jetbrains.annotations.NotNull;
 @EventBusSubscriber(modid = SkillTreeMod.MOD_ID)
 public class GemLootHandler {
   @SubscribeEvent
-  public static void dropGemFromOre(BlockEvent.BreakEvent event) {
+  public static void dropGemFromOre(BreakBlockEvent event) {
     Player player = event.getPlayer();
     if (!canDropGem(event, player)) return;
     ServerLevel level = (ServerLevel) player.level();
@@ -78,7 +78,7 @@ public class GemLootHandler {
     };
   }
 
-  private static boolean canDropGem(BlockEvent.BreakEvent event, Player player) {
+  private static boolean canDropGem(BreakBlockEvent event, Player player) {
     if (player.isCreative()) return false;
     if (player.level().isClientSide()) return false;
     if (Config.gem_drop_chance == 0) return false;
@@ -99,7 +99,7 @@ public class GemLootHandler {
 
   @NotNull
   private static LootParams createGemsLootParams(
-      BlockEvent.BreakEvent event, ServerLevel serverLevel, Player player) {
+      BreakBlockEvent event, ServerLevel serverLevel, Player player) {
     return new LootParams.Builder(serverLevel)
         .withParameter(LootContextParams.BLOCK_STATE, event.getState())
         .withParameter(LootContextParams.THIS_ENTITY, player)

@@ -1,8 +1,19 @@
-# PORTING NOTES — Passive Skill Tree 1.20.1 Forge → 26.1.1 NeoForge
+# PORTING NOTES — Passive Skill Tree 1.20.1 Forge → 26.1.2 NeoForge
 
 Unofficial port. Original mod by Daripher (GPL): https://github.com/Daripher/Passive-Skill-Tree
-Source reference: original v0.6.14a sources (exact match for `PassiveSkillTree-1.20.1-BETA-0.6.14a-all.jar`), ported through 1.21.1 and 1.21.11 NeoForge to 26.1.1 NeoForge (`0.6.14a.2`; the 26.1 port was carried over to 26.1.1).
-Target: Minecraft 26.1.1, NeoForge 26.1.1.15-beta, Java 25, Gradle 9.2.1, ModDevGradle 2.0.149 (vanilla unobfuscated — no Parchment).
+Source reference: original v0.6.14a sources (exact match for `PassiveSkillTree-1.20.1-BETA-0.6.14a-all.jar`), ported through 1.21.1, 1.21.11, 26.1, and 26.1.1 NeoForge to 26.1.2 NeoForge (`0.6.14a.2`).
+Target: Minecraft 26.1.2, NeoForge 26.1.2.130 (stable), Java 25, Gradle 9.2.1, ModDevGradle 2.0.149 (vanilla unobfuscated — no Parchment).
+
+## 26.1.1 → 26.1.2 Migration Summary
+- **Coordinates & Metadata**: Updated `minecraft_version=26.1.2`, `neo_version=26.1.2.130`, `mod_file_name=PassiveSkillTree-26.1.2-NeoForge`, `neoforge.mods.toml` (`neoforge [26.1.2,)`, `minecraft [26.1.2]`, added optional `apothic_attributes [3.0,)`). Added `compileOnly` dependencies for `apothic-attributes` (`lLLTcZXk`, `26.1.2-3.1.0`) and `placebo` (`c4uzJQYp`, `26.1.2-10.0.2`).
+- **NeoForge 26.1.2 Event API**: `BlockEvent.BreakEvent` moved/replaced by `net.neoforged.neoforge.event.level.block.BreakBlockEvent` → updated `GemLootHandler`.
+- **Apothic Attributes Compat Re-enabled**:
+  - Restored `AttributesLibCompatibility`, `SkillModifierSource`, and `SkillModifierSourceType` against `apothic-attributes` `26.1.2-3.1.0`.
+  - Updated `SkillModifierSource#render` for 26.1.2 `GuiGraphicsExtractor` + `Matrix3x2fStack` (`pushMatrix`/`scale`/`translate`/`popMatrix`) + `RenderPipelines.GUI_TEXTURED`.
+  - Registered client-only safely in `SkillTreeMod#addCompatibilities` via `isModLoaded("apothic_attributes") && FMLEnvironment.getDist().isClient()` → `FMLClientSetupEvent` + `event.enqueueWork(...)` (main-thread safe against `ModifierSourceType.SOURCE_TYPES` `ArrayList`, never class-loaded on dedicated server).
+- **Verification**:
+  - `./gradlew build`: exit 0 (`build/libs/PassiveSkillTree-26.1.2-NeoForge-0.6.14a.2.jar`, 2,193,734 B); only the 4 pre-existing deprecation warnings.
+  - `./gradlew runServer`: NeoForge `26.1.2.130` for MC `26.1.2`, `Done (1.125s)!`, 1565 recipes, 1638 advancements, 31 gem types, 588 passive skills, 1 skill tree, 12 curio slots, zero ERROR/FATAL/Exception lines in `run/logs/latest.log` (only expected skipped `ModEnchantmentMenuMixin` WARN when EasyMagic is absent). Not tested in `runClient` or with Apothic Attributes installed at runtime.
 
 ## 26.1 → 26.1.1 (patch update)
 - Only coordinates changed: `minecraft_version=26.1.1`, `neo_version=26.1.1.15-beta`, `mod_file_name=PassiveSkillTree-26.1.1-NeoForge`, `neoforge.mods.toml` (`neoforge [26.1.1,)`, `minecraft [26.1.1]`). No source, mixin or data changes were needed; `pack.mcmeta` unchanged. Dependency jars stay the 26.1.x Modrinth builds (they are tagged for 26.1/26.1.1/26.1.2).
