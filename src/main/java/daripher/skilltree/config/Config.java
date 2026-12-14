@@ -137,8 +137,10 @@ public class Config {
   }
 
   static boolean validateItemName(Object object) {
-    return object instanceof String name
-        && BuiltInRegistries.ITEM.containsKey(ResourceLocation.parse(name));
+    if (!(object instanceof String name)) return false;
+    if (name.endsWith(":*")) return true;
+    ResourceLocation itemId = ResourceLocation.tryParse(name);
+    return itemId != null && BuiltInRegistries.ITEM.containsKey(itemId);
   }
 
   @SubscribeEvent
