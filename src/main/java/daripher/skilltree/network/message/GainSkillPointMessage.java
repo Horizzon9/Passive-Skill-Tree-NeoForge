@@ -27,6 +27,7 @@ public record GainSkillPointMessage() implements CustomPacketPayload {
     ServerPlayer player = (ServerPlayer) context.player();
     context.enqueueWork(
         () -> {
+          if (!Config.enable_exp_exchange) return;
           IPlayerSkills skills = PlayerSkillsProvider.get(player);
           int learnedSkills = skills.getPlayerSkills().size();
           int points = skills.getSkillPoints();
