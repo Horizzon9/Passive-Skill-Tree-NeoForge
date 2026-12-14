@@ -1,8 +1,16 @@
-# PORTING NOTES — Passive Skill Tree 1.20.1 Forge → 26.3 NeoForge
+# PORTING NOTES — Passive Skill Tree 1.20.1 Forge → 26.4 NeoForge
 
 Unofficial port. Original mod by Daripher (GPL): https://github.com/Daripher/Passive-Skill-Tree
-Source reference: original v0.6.14a sources (exact match for `PassiveSkillTree-1.20.1-BETA-0.6.14a-all.jar`), ported through 1.21.1, 1.21.11, 26.1, 26.1.1, 26.1.2, and 26.2 NeoForge to 26.3 NeoForge (`0.6.14a.2`).
-Target: Minecraft 26.3, NeoForge 26.3.0.119, Java 25, Gradle 9.2.1, ModDevGradle 2.0.149 (vanilla unobfuscated — no Parchment).
+Source reference: original v0.6.14a sources (exact match for `PassiveSkillTree-1.20.1-BETA-0.6.14a-all.jar`), ported through 1.21.1, 1.21.11, 26.1, 26.1.1, 26.1.2, 26.2, and 26.3 NeoForge to 26.4 NeoForge (`0.6.14a.2`).
+Target: Minecraft 26.4, NeoForge 26.4.0.9-beta, Java 25, Gradle 9.2.1, ModDevGradle 2.0.150 (vanilla unobfuscated — no Parchment).
+
+## 26.3 → 26.4 Migration Summary
+- **Coordinates & Metadata**: `minecraft_version=26.4`, `neo_version=26.4.0.9-beta`, `mod_file_name=PassiveSkillTree-26.4-NeoForge`, ModDevGradle `2.0.150`; `neoforge.mods.toml` (`neoforge [26.4.0,)`, `minecraft [26.4]`, `attributefix [26.4,)`, `easymagic [26.4,)`). The Modrinth coordinates of Curios, AttributeFix, Prickle, JEI, Easy Magic and Puzzles Lib are still the 26.3 builds and must be replaced with their 26.4 builds. `pack.mcmeta` is unchanged (`pack_format: 15`); MC 26.4 uses data pack format 129 and resource pack format 104.
+- **Commands**: `PSTCommands` uses `Commands.hasPermission(new PermissionCheck.Require(new Permission.HasCommandLevel(PermissionLevel.byId(2))))` and `IntegerArgument` (`net.minecraft.commands.arguments`). `PSTClientCommands` uses `StringArgument.greedyString()` and wraps the tree id suggestions in `SuggestionProviders.serverOnly`.
+- **GUI**: `Screen#extractRenderState(GuiGraphicsExtractor)` (mouse position and partial tick from `mouseX()`, `mouseY()`, `partialTicks()`) and `Screen#extractBackground(GuiGraphicsExtractor)` in `SkillTreeScreen` and `SkillTreeEditorScreen`. `RenderPipelines.GUI_TEXTURED` → `GuiPipeline.TEXTURED` in 12 files. `QuiverHud`: `RegisterGuiLayersEvent`/`GuiLayer` → `RegisterHudLayersEvent`/`HudLayer#render(GuiGraphicsExtractor)`; the partial tick comes from `Minecraft#getDeltaTracker()`.
+- **Mixins**: `Slot` constructor takes a `Slot.Section` → dummy constructors of `ArmorSlotMixin` and `ResultSlotMixin` pass `Slot.Section.INVENTORY`. The other mixin targets were not checked against 26.4 jars.
+- **Not applicable**: the mod has no blocks, block entities, entities, menus, fluids, spawn eggs or dispenser behaviours, so the `SoundType`/`BlockSoundSets`, renderer/screen registration, `getUpdateTag`, `spawns`, `DeferredBlock#key`, `Fluid.Properties` and `Item.Properties#dispensed` changes need no code.
+- **Verification**: not built and not run (the NeoForge maven was not reachable). See the list of unverified API names in the commit that made this port.
 
 ## 26.2 → 26.3 Migration Summary
 - **Coordinates & Metadata**: Updated `minecraft_version=26.3`, `neo_version=26.3.0.119`, `mod_file_name=PassiveSkillTree-26.3-NeoForge`, `neoforge.mods.toml` (`neoforge [26.3.0,)`, `minecraft [26.3]`, `curios [17.0,)`, `attributefix [26.3,)`, `jei [31.0,)`, `easymagic [26.3,)`). Updated Modrinth coordinates (`curios` `bSnCUKKF` / `17.0.2+26.3`, `attributefix` `FY3iBTbW` / `26.3.0.1`, `prickle` `DeR1vFsN` / `26.3.0.2`, `jei` `Hod891eG` / `31.24.0.132`, `easy-magic` `yR6ULA9W` / `26.3.1`, `puzzles-lib` `CgGKiu2a` / `26.3.19`). `pack.mcmeta` (`pack_format: 15`) verified clean against MC 26.3 (`version.json` resource `97.1` / data `121.0`). Apothic Attributes remains disabled (no 26.3 release).

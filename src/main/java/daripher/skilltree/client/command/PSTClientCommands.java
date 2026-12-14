@@ -1,6 +1,5 @@
 package daripher.skilltree.client.command;
 
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
@@ -11,6 +10,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.StringArgument;
+import net.minecraft.commands.synchronization.SuggestionProviders;
 import net.minecraft.resources.Identifier;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
@@ -21,10 +22,11 @@ import net.neoforged.fml.common.EventBusSubscriber;
 @EventBusSubscriber(modid = SkillTreeMod.MOD_ID, value = Dist.CLIENT)
 public class PSTClientCommands {
   public static final SuggestionProvider<CommandSourceStack> SKILL_TREE_ID_PROVIDER =
-      (ctx, builder) ->
-          SharedSuggestionProvider.suggest(
-              SkillTreesReloader.getSkillTrees().keySet().stream().map(Identifier::toString),
-              builder);
+      SuggestionProviders.serverOnly(
+          (ctx, builder) ->
+              SharedSuggestionProvider.suggest(
+                  SkillTreesReloader.getSkillTrees().keySet().stream().map(Identifier::toString),
+                  builder));
   private static Identifier tree_to_display;
   private static int timer;
 
@@ -35,7 +37,7 @@ public class PSTClientCommands {
             .then(
                 Commands.literal("editor")
                     .then(
-                        Commands.argument("treeId", StringArgumentType.greedyString())
+                        Commands.argument("treeId", StringArgument.greedyString())
                             .suggests(SKILL_TREE_ID_PROVIDER)
                             .executes(PSTClientCommands::displaySkillTreeEditor)));
     event.getDispatcher().register(editorCommand);

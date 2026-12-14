@@ -32,7 +32,7 @@ import net.minecraft.client.input.KeyEvent;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.render.GuiPipeline;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -162,8 +162,10 @@ public class SkillTreeScreen extends Screen {
   }
 
   @Override
-  public void extractRenderState(
-      @NotNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+  public void extractRenderState(@NotNull GuiGraphicsExtractor graphics) {
+    int mouseX = graphics.mouseX();
+    int mouseY = graphics.mouseY();
+    float partialTick = graphics.partialTicks();
     updateScreen(partialTick);
     renderAnimation += partialTick;
     // background is rendered by Screen#extractRenderStateWithTooltipAndSubtitles
@@ -535,19 +537,18 @@ public class SkillTreeScreen extends Screen {
     Identifier texture =
         Identifier.parse("skilltree:textures/screen/skill_tree_overlay.png");
     graphics.blit(
-        RenderPipelines.GUI_TEXTURED, texture, 0, 0, 0F, 0F, width, height, width, height);
+        GuiPipeline.TEXTURED, texture, 0, 0, 0F, 0F, width, height, width, height);
   }
 
   @Override
-  public void extractBackground(
-      @NotNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+  public void extractBackground(@NotNull GuiGraphicsExtractor graphics) {
     Identifier texture =
         Identifier.parse("skilltree:textures/screen/skill_tree_background.png");
     graphics.pose().pushMatrix();
     graphics.pose().translate((float) (scrollX / 3F), (float) (scrollY / 3F));
     int size = BACKGROUND_SIZE;
     graphics.blit(
-        RenderPipelines.GUI_TEXTURED,
+        GuiPipeline.TEXTURED,
         texture,
         (width - size) / 2,
         (height - size) / 2,

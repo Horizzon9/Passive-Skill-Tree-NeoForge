@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class ArmorSlotMixin extends Slot {
   @SuppressWarnings("DataFlowIssue")
   public ArmorSlotMixin() {
-    super(null, 0, 0, 0);
+    super(null, 0, 0, 0, Slot.Section.INVENTORY);
   }
 
   @Inject(

@@ -10,7 +10,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.render.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
@@ -54,7 +54,7 @@ public class SocketTooltipRenderer implements ClientTooltipComponent {
         Identifier.fromNamespaceAndPath(SkillTreeMod.MOD_ID, "textures/screen/socket.png");
     for (int i = 0; i < component.sockets; i++) {
       graphics.blit(
-          RenderPipelines.GUI_TEXTURED, texture, x, y + spacing * i, 0, 0, 9, 9, 9, 9);
+          GuiPipeline.TEXTURED, texture, x, y + spacing * i, 0, 0, 9, 9, 9, 9);
     }
     for (ItemStack gem : component.gems) {
       if (!gem.isEmpty()) {

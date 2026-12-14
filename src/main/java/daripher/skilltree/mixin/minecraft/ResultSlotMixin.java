@@ -21,7 +21,7 @@ public abstract class ResultSlotMixin extends Slot {
 
   @SuppressWarnings("DataFlowIssue")
   public ResultSlotMixin() {
-    super(null, 0, 0, 0);
+    super(null, 0, 0, 0, Slot.Section.INVENTORY);
   }
 
   @Override

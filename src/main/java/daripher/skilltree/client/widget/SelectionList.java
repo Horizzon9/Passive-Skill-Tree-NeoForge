@@ -14,7 +14,7 @@ import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.render.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
@@ -116,7 +116,7 @@ public class SelectionList<T> extends AbstractButton {
   private void renderLineBackground(
       @NotNull GuiGraphicsExtractor graphics, int rowY, int vOffset, int height) {
     graphics.blit(
-        RenderPipelines.GUI_TEXTURED,
+        GuiPipeline.TEXTURED,
         WIDGETS_TEXTURE,
         getX(),
         rowY,
@@ -127,7 +127,7 @@ public class SelectionList<T> extends AbstractButton {
         256,
         256);
     graphics.blit(
-        RenderPipelines.GUI_TEXTURED,
+        GuiPipeline.TEXTURED,
         WIDGETS_TEXTURE,
         getX() + width / 2,
         rowY,

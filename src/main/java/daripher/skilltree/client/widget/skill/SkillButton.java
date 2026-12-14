@@ -15,7 +15,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.render.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
@@ -108,7 +108,7 @@ public class SkillButton extends Button {
     graphics.pose().rotate(animationFunction.get() * Mth.DEG_TO_RAD);
     graphics.pose().translate(-size / 2f, -size / 2f);
     graphics.blit(
-        RenderPipelines.GUI_TEXTURED,
+        GuiPipeline.TEXTURED,
         texture,
         0,
         0,
@@ -127,7 +127,7 @@ public class SkillButton extends Button {
   private void renderFrame(GuiGraphicsExtractor graphics, int color) {
     Identifier texture = skill.getFrameTexture();
     graphics.blit(
-        RenderPipelines.GUI_TEXTURED,
+        GuiPipeline.TEXTURED,
         texture,
         0,
         0,
@@ -145,7 +145,7 @@ public class SkillButton extends Button {
   private void renderDarkening(GuiGraphicsExtractor graphics, int color) {
     Identifier texture = skill.getFrameTexture();
     graphics.blit(
-        RenderPipelines.GUI_TEXTURED,
+        GuiPipeline.TEXTURED,
         texture,
         0,
         0,
@@ -163,7 +163,7 @@ public class SkillButton extends Button {
   private void renderIcon(GuiGraphicsExtractor graphics) {
     Identifier texture = skill.getIconTexture();
     graphics.blit(
-        RenderPipelines.GUI_TEXTURED,
+        GuiPipeline.TEXTURED,
         texture,
         0,
         0,
@@ -180,7 +180,7 @@ public class SkillButton extends Button {
   private void renderBackground(GuiGraphicsExtractor graphics) {
     Identifier texture = skill.getFrameTexture();
     graphics.blit(
-        RenderPipelines.GUI_TEXTURED,
+        GuiPipeline.TEXTURED,
         texture,
         0,
         0,

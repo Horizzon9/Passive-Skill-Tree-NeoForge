@@ -9,7 +9,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.render.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
@@ -46,10 +46,10 @@ public class ProgressBar extends Button {
     int filledBarWidth = (int) (experienceProgress * 183);
     Identifier texture = Identifier.parse("skilltree:textures/screen/progress_bars.png");
     graphics.blit(
-        RenderPipelines.GUI_TEXTURED, texture, getX() + 26, getY() + 7, 0, 0, 182, 5, 256, 256);
+        GuiPipeline.TEXTURED, texture, getX() + 26, getY() + 7, 0, 0, 182, 5, 256, 256);
     if (filledBarWidth == 0) return;
     graphics.blit(
-        RenderPipelines.GUI_TEXTURED,
+        GuiPipeline.TEXTURED,
         texture,
         getX() + 26,
         getY() + 7,

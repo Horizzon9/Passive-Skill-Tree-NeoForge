@@ -10,7 +10,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.render.GuiPipeline;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
@@ -100,15 +100,15 @@ public class ScreenHelper {
     int textX = 5;
     int textY = 2;
     Identifier texture = button.skill.getTooltipFrameTexture();
-    graphics.blit(RenderPipelines.GUI_TEXTURED, texture, -4, -4, 0, 0, 21, 20, 110, 20);
+    graphics.blit(GuiPipeline.TEXTURED, texture, -4, -4, 0, 0, 21, 20, 110, 20);
     graphics.blit(
-        RenderPipelines.GUI_TEXTURED, texture, tooltipWidth + 4 - 21, -4, -21, 0, 21, 20, 110, 20);
+        GuiPipeline.TEXTURED, texture, tooltipWidth + 4 - 21, -4, -21, 0, 21, 20, 110, 20);
     int centerWidth = tooltipWidth + 8 - 42;
     int centerX = -4 + 21;
     while (centerWidth > 0) {
       int partWidth = Math.min(centerWidth, 68);
       graphics.blit(
-          RenderPipelines.GUI_TEXTURED, texture, centerX, -4, 21, 0, partWidth, 20, 110, 20);
+          GuiPipeline.TEXTURED, texture, centerX, -4, 21, 0, partWidth, 20, 110, 20);
       centerX += partWidth;
       centerWidth -= partWidth;
     }
@@ -143,10 +143,10 @@ public class ScreenHelper {
     int length = (int) (ScreenHelper.getDistanceBetweenButtons(button1, button2) / zoom);
     graphics.pose().scale(zoom, zoom);
     graphics.blit(
-        RenderPipelines.GUI_TEXTURED,
+        GuiPipeline.TEXTURED,
         texture, 0, -8, -animation, highlighted ? 0 : 6, length, 6, length, 6, 30, 12);
     graphics.blit(
-        RenderPipelines.GUI_TEXTURED,
+        GuiPipeline.TEXTURED,
         texture, 0, 2, animation, highlighted ? 0 : 6, length, 6, length, 6, -30, 12);
     graphics.pose().popMatrix();
   }
@@ -172,7 +172,7 @@ public class ScreenHelper {
     int length = (int) (ScreenHelper.getDistanceBetweenButtons(button1, button2) / zoom);
     graphics.pose().scale(zoom, zoom);
     graphics.blit(
-        RenderPipelines.GUI_TEXTURED,
+        GuiPipeline.TEXTURED,
         texture, 0, -3, -animation, highlighted ? 0 : 6, length, 6, length, 6, 30, 12);
     graphics.pose().popMatrix();
   }
@@ -198,14 +198,14 @@ public class ScreenHelper {
     boolean highlighted = button1.skillLearned && button2.skillLearned;
     graphics.pose().scale(1F, zoom);
     graphics.blit(
-        RenderPipelines.GUI_TEXTURED,
+        GuiPipeline.TEXTURED,
         texture, 0, -3, 0, highlighted ? 0 : 6, length, 6, length, 6, 50, 12);
     boolean shouldAnimate =
         button1.skillLearned && button2.canLearn || button2.skillLearned && button1.canLearn;
     if (!highlighted && shouldAnimate) {
       int color = ARGB.white((Mth.sin(animation / 3F) + 1) / 2);
       graphics.blit(
-          RenderPipelines.GUI_TEXTURED, texture, 0, -3, 0, 0, length, 6, length, 6, 50, 12, color);
+          GuiPipeline.TEXTURED, texture, 0, -3, 0, 0, length, 6, length, 6, 50, 12, color);
     }
     graphics.pose().popMatrix();
   }

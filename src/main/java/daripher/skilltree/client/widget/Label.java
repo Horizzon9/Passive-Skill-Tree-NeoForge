@@ -5,7 +5,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.render.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
@@ -34,7 +34,7 @@ public class Label extends AbstractWidget {
     Font font = minecraft.font;
     if (hasBackground) {
       graphics.blit(
-          RenderPipelines.GUI_TEXTURED,
+          GuiPipeline.TEXTURED,
           WIDGETS_TEXTURE,
           getX(),
           getY(),
@@ -45,7 +45,7 @@ public class Label extends AbstractWidget {
           256,
           256);
       graphics.blit(
-          RenderPipelines.GUI_TEXTURED,
+          GuiPipeline.TEXTURED,
           WIDGETS_TEXTURE,
           getX() + width / 2,
           getY(),
