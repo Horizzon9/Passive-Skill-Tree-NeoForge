@@ -58,8 +58,11 @@ public class ItemHelper {
   public static void refreshGemsAmount(ItemStack stack) {}
 
   public static void setPoisons(ItemStack result, ItemStack poisonStack) {
-    List<MobEffectInstance> effects = PotionHelper.getMobEffects(poisonStack);
-    result.set(PSTComponents.POISONS.get(), new ArrayList<>(effects));
+    List<MobEffectInstance> effects = new ArrayList<>();
+    for (MobEffectInstance effect : PotionHelper.getMobEffects(poisonStack)) {
+      effects.add(new MobEffectInstance(effect));
+    }
+    result.set(PSTComponents.POISONS.get(), effects);
   }
 
   public static boolean hasPoisons(ItemStack stack) {
