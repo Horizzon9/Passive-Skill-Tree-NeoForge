@@ -1,6 +1,5 @@
 package daripher.skilltree.command;
 
-import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -13,8 +12,12 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.commands.arguments.IntegerArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.Permission;
+import net.minecraft.server.permissions.PermissionCheck;
+import net.minecraft.server.permissions.PermissionLevel;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -30,7 +33,10 @@ public class PSTCommands {
                     .then(
                         Commands.argument("player", EntityArgument.player())
                             .executes(PSTCommands::executeResetCommand)))
-            .requires(PSTCommands::hasPermission);
+            .requires(
+                Commands.hasPermission(
+                    new PermissionCheck.Require(
+                        new Permission.HasCommandLevel(PermissionLevel.byId(2)))));
     event.getDispatcher().register(resetCommand);
     LiteralArgumentBuilder<CommandSourceStack> addPointsCommand =
         Commands.literal("skilltree")
@@ -41,9 +47,12 @@ public class PSTCommands {
                             .then(
                                 Commands.argument("player", EntityArgument.player())
                                     .then(
-                                        Commands.argument("chance", IntegerArgumentType.integer())
+                                        Commands.argument("chance", IntegerArgument.integer())
                                             .executes(PSTCommands::executeAddPointsCommand)))))
-            .requires(PSTCommands::hasPermission);
+            .requires(
+                Commands.hasPermission(
+                    new PermissionCheck.Require(
+                        new Permission.HasCommandLevel(PermissionLevel.byId(2)))));
     event.getDispatcher().register(addPointsCommand);
     LiteralArgumentBuilder<CommandSourceStack> setPointsCommand =
         Commands.literal("skilltree")
@@ -54,9 +63,12 @@ public class PSTCommands {
                             .then(
                                 Commands.argument("player", EntityArgument.player())
                                     .then(
-                                        Commands.argument("chance", IntegerArgumentType.integer())
+                                        Commands.argument("chance", IntegerArgument.integer())
                                             .executes(PSTCommands::executeSetPointsCommand)))))
-            .requires(PSTCommands::hasPermission);
+            .requires(
+                Commands.hasPermission(
+                    new PermissionCheck.Require(
+                        new Permission.HasCommandLevel(PermissionLevel.byId(2)))));
     event.getDispatcher().register(setPointsCommand);
   }
 
@@ -74,7 +86,7 @@ public class PSTCommands {
   private static int executeAddPointsCommand(CommandContext<CommandSourceStack> ctx)
       throws CommandSyntaxException {
     ServerPlayer player = EntityArgument.getPlayer(ctx, "player");
-    int amount = IntegerArgumentType.getInteger(ctx, "chance");
+    int amount = IntegerArgument.getInteger(ctx, "chance");
     IPlayerSkills skillsCapability = PlayerSkillsProvider.get(player);
     skillsCapability.setSkillPoints(amount + skillsCapability.getSkillPoints());
     player.sendSystemMessage(
@@ -86,14 +98,10 @@ public class PSTCommands {
   private static int executeSetPointsCommand(CommandContext<CommandSourceStack> ctx)
       throws CommandSyntaxException {
     ServerPlayer player = EntityArgument.getPlayer(ctx, "player");
-    int amount = IntegerArgumentType.getInteger(ctx, "chance");
+    int amount = IntegerArgument.getInteger(ctx, "chance");
     IPlayerSkills skillsCapability = PlayerSkillsProvider.get(player);
     skillsCapability.setSkillPoints(amount);
     NetworkDispatcher.sendToPlayer((ServerPlayer) player, new SyncPlayerSkillsMessage(player));
     return 1;
-  }
-
-  private static boolean hasPermission(CommandSourceStack commandSourceStack) {
-    return Commands.<CommandSourceStack>hasPermission(Commands.LEVEL_GAMEMASTERS).test(commandSourceStack);
   }
 }

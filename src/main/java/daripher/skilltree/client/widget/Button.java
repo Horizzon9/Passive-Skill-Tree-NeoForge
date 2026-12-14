@@ -6,7 +6,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.render.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
@@ -45,9 +45,9 @@ public class Button extends net.minecraft.client.gui.components.Button {
     Identifier texture = Identifier.parse("skilltree:textures/screen/widgets.png");
     int v = getTextureVariant() * 14;
     graphics.blit(
-        RenderPipelines.GUI_TEXTURED, texture, getX(), getY(), 0, v, width / 2, height, 256, 256);
+        GuiPipeline.TEXTURED, texture, getX(), getY(), 0, v, width / 2, height, 256, 256);
     graphics.blit(
-        RenderPipelines.GUI_TEXTURED,
+        GuiPipeline.TEXTURED,
         texture,
         getX() + width / 2,
         getY(),

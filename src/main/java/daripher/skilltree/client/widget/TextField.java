@@ -12,7 +12,7 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.render.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
@@ -80,9 +80,9 @@ public class TextField extends EditBox implements TickingWidget {
     Identifier texture = Identifier.parse("skilltree:textures/screen/widgets.png");
     int v = isHoveredOrFocused() ? 42 : 56;
     graphics.blit(
-        RenderPipelines.GUI_TEXTURED, texture, getX(), getY(), 0, v, width / 2, height, 256, 256);
+        GuiPipeline.TEXTURED, texture, getX(), getY(), 0, v, width / 2, height, 256, 256);
     graphics.blit(
-        RenderPipelines.GUI_TEXTURED,
+        GuiPipeline.TEXTURED,
         texture,
         getX() + width / 2,
         getY(),

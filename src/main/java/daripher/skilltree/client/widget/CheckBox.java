@@ -2,7 +2,7 @@ package daripher.skilltree.client.widget;
 
 import java.util.function.Consumer;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.render.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
@@ -27,7 +27,7 @@ public class CheckBox extends Button {
     super.renderBackground(graphics);
     Identifier texture = Identifier.parse("skilltree:textures/screen/widgets.png");
     if (value) {
-      graphics.blit(RenderPipelines.GUI_TEXTURED, texture, getX(), getY(), 0, 242, width, height, 256, 256);
+      graphics.blit(GuiPipeline.TEXTURED, texture, getX(), getY(), 0, 242, width, height, 256, 256);
     }
   }
 

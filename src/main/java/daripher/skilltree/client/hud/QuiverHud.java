@@ -5,25 +5,24 @@ import daripher.skilltree.item.ItemHelper;
 import daripher.skilltree.item.quiver.QuiverItem;
 import java.util.Objects;
 import java.util.Optional;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.render.GuiPipeline;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
-import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
-import net.neoforged.neoforge.client.gui.GuiLayer;
+import net.neoforged.neoforge.client.event.RegisterHudLayersEvent;
+import net.neoforged.neoforge.client.gui.HudLayer;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import top.theillusivec4.curios.api.CuriosApi;
 import top.theillusivec4.curios.api.SlotResult;
 
 @EventBusSubscriber(modid = SkillTreeMod.MOD_ID, value = Dist.CLIENT)
-public enum QuiverHud implements GuiLayer {
+public enum QuiverHud implements HudLayer {
   INSTANCE;
 
   private static final Identifier HOTBAR_OFFHAND_LEFT_SPRITE =
@@ -32,15 +31,15 @@ public enum QuiverHud implements GuiLayer {
       Identifier.withDefaultNamespace("hud/hotbar_offhand_right");
 
   @SubscribeEvent
-  public static void register(RegisterGuiLayersEvent event) {
+  public static void register(RegisterHudLayersEvent event) {
     event.registerBelowAll(Identifier.fromNamespaceAndPath(SkillTreeMod.MOD_ID, "quiver_contents"), INSTANCE);
   }
 
   @Override
-  public void render(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
+  public void render(GuiGraphicsExtractor graphics) {
     LocalPlayer player = Minecraft.getInstance().player;
     Objects.requireNonNull(player);
-    float partialTick = deltaTracker.getGameTimeDeltaPartialTick(false);
+    float partialTick = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
     int screenWidth = Minecraft.getInstance().getWindow().getGuiScaledWidth();
     int screenHeight = Minecraft.getInstance().getWindow().getGuiScaledHeight();
     CuriosApi.getCuriosInventory(player)
@@ -71,11 +70,11 @@ public enum QuiverHud implements GuiLayer {
     if (offhand == HumanoidArm.LEFT) {
       int slotX = center - 91 - 29 - (hasOffhandItem ? 29 : 0);
       graphics.blitSprite(
-          RenderPipelines.GUI_TEXTURED, HOTBAR_OFFHAND_LEFT_SPRITE, slotX, screenHeight - 23, 29, 24);
+          GuiPipeline.TEXTURED, HOTBAR_OFFHAND_LEFT_SPRITE, slotX, screenHeight - 23, 29, 24);
     } else {
       int slotX = center + 91 + (hasOffhandItem ? 29 : 0);
       graphics.blitSprite(
-          RenderPipelines.GUI_TEXTURED, HOTBAR_OFFHAND_RIGHT_SPRITE, slotX, screenHeight - 23, 29, 24);
+          GuiPipeline.TEXTURED, HOTBAR_OFFHAND_RIGHT_SPRITE, slotX, screenHeight - 23, 29, 24);
     }
     if (offhand == HumanoidArm.LEFT) {
       int slotX = center - 91 - 29 - (hasOffhandItem ? 29 : 0);
