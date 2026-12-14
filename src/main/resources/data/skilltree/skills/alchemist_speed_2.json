@@ -5,7 +5,7 @@
       "type": "skilltree:attribute",
       "amount": 0.05,
       "attribute": "minecraft:attack_speed",
-      "id": "0f6a34ce-5319-420f-8676-31b03fcdbf32",
+      "id": "7b07b897-862f-5227-8beb-3a4bf2da75fd",
       "name": "SkillBonus",
       "operation": 1,
       "player_condition": {
