@@ -103,7 +103,10 @@ public class AttributeEvents {
     ItemStack weapon = player.getMainHandItem();
     if (!ItemHelper.hasPoisons(weapon)) return;
     List<MobEffectInstance> poisons = ItemHelper.getPoisons(weapon);
-    poisons.forEach(event.getEntity()::addEffect);
+    LivingEntity target = event.getEntity();
+    for (MobEffectInstance poison : poisons) {
+      target.addEffect(new MobEffectInstance(poison));
+    }
   }
 
   @SubscribeEvent
@@ -140,6 +143,7 @@ public class AttributeEvents {
     Player player = event.getEntity();
     if (player.level().isClientSide) return;
     float bonus = (float) (player.getAttributeValue(PSTAttributes.EXP_PER_MINUTE));
+    if (bonus <= 0) return;
     int frequency = Math.max((int) (1200 / bonus), 1);
     if (player.tickCount % frequency == 0) {
       ExperienceOrb expOrb =
