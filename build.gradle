@@ -45,6 +45,11 @@ neoForge {
             gameDirectory = project.file('run')
             programArgument '--nogui'
         }
+        gameTestServer {
+            type = 'gameTestServer'
+            gameDirectory = project.file('run/gametest')
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        }
         data {
             clientData()
             gameDirectory = project.file('run')
@@ -52,9 +57,12 @@ neoForge {
         }
     }
 
+    addModdingDependenciesTo sourceSets.test
+
     mods {
         "${mod_id}" {
             sourceSet(sourceSets.main)
+            sourceSet(sourceSets.test)
         }
     }
 }
@@ -107,4 +115,8 @@ jar {
                 'Implementation-Vendor' : mod_authors
         ])
     }
+}
+
+tasks.named('test', Test) {
+    failOnNoDiscoveredTests = false
 }
