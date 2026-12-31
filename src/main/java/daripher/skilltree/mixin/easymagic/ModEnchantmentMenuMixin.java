@@ -8,20 +8,15 @@ import java.util.List;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.EnchantmentInstance;
-import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
 
 @Mixin(targets = "fuzs.easymagic.world.inventory.ModEnchantmentMenu")
 public class ModEnchantmentMenuMixin {
-  private @Shadow @Final DataSlot enchantmentSeed;
-
   @Redirect(
       method = "updateLevelsAndClues",
       at =
@@ -59,7 +54,7 @@ public class ModEnchantmentMenuMixin {
         extension.skilltree$getEnchantmentList(registryAccess, itemStack, slot, cost);
     Player player = ContainerHelper.getViewingPlayer(menu);
     if (player == null) return enchantments;
-    RandomSource random = RandomSource.create(enchantmentSeed.get());
+    RandomSource random = RandomSource.create(menu.getEnchantmentSeed());
     SkillBonusHandler.amplifyEnchantments(itemStack, enchantments, random, player);
     return enchantments;
   }
