@@ -122,3 +122,7 @@ jar {
         ])
     }
 }
+
+tasks.named('test', Test) {
+    failOnNoDiscoveredTests = false
+}
