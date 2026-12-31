@@ -20,6 +20,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(SmithingMenu.class)
 public abstract class SmithingMenuMixin extends ItemCombinerMenu {
@@ -58,6 +59,18 @@ public abstract class SmithingMenuMixin extends ItemCombinerMenu {
 
   @Inject(method = "createResult", at = @At("RETURN"))
   private void clearRecipePlayer(CallbackInfo callbackInfo) {
+    RecipePlayerHolder.clear();
+  }
+
+  @Inject(method = "mayPickup", at = @At("HEAD"))
+  private void setPickupPlayer(
+      Player player, boolean hasStack, CallbackInfoReturnable<Boolean> callbackInfo) {
+    RecipePlayerHolder.set(player);
+  }
+
+  @Inject(method = "mayPickup", at = @At("RETURN"))
+  private void clearPickupPlayer(
+      Player player, boolean hasStack, CallbackInfoReturnable<Boolean> callbackInfo) {
     RecipePlayerHolder.clear();
   }
 
